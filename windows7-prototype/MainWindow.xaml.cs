@@ -1408,11 +1408,13 @@ namespace OptikLentera.Win7
                 if (dialog.PrintQueue == null)
                     throw new InvalidOperationException("Printer belum dipilih.");
 
-                // Preserve the paper/form selected in the Epson driver. Only ask
-                // for orientation; do not overwrite media dimensions with guessed
-                // portrait/landscape axes (that caused double-rotation on some drivers).
+                // Explicitly request the application's required custom form.
+                // The Epson driver can expose Letter as the PrintDialog ticket even
+                // when the 220 x 140 mm user form exists in Printing Preferences.
+                // Orientation alone therefore is not enough: request media size too.
                 var selectedTicket = dialog.PrintTicket ?? dialog.PrintQueue.UserPrintTicket;
                 var requestedTicket = new System.Printing.PrintTicket();
+                requestedTicket.PageMediaSize = new System.Printing.PageMediaSize(formWidth, formHeight);
                 requestedTicket.PageOrientation = landscape
                     ? System.Printing.PageOrientation.Landscape
                     : System.Printing.PageOrientation.Portrait;
