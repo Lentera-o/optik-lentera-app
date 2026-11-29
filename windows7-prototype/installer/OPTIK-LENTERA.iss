@@ -71,10 +71,13 @@ begin
       exit;
     end;
 
-    if not Exec(ExpandConstant('{tmp}\NDP48-x86-x64-AllOS-ENU.exe'),
+    { .NET Framework 4.8 needs elevation on Windows 7. Use ShellExecute's
+      runas verb so Windows can display the UAC prompt when required. }
+    if not ShellExec('runas',
+      ExpandConstant('{tmp}\\NDP48-x86-x64-AllOS-ENU.exe'),
       '/passive /norestart', '', SW_SHOW, ewWaitUntilTerminated, ResultCode) then
     begin
-      MsgBox('Penginstal .NET Framework 4.8 tidak dapat dijalankan. Instalasi OPTIK LENTERA dibatalkan.', mbError, MB_OK);
+      MsgBox('Windows gagal menjalankan installer .NET Framework 4.8. Tutup installer, jalankan OPTIK-LENTERA-Setup-Windows7.exe dengan klik kanan > Run as administrator, lalu coba lagi.', mbError, MB_OK);
       Result := False;
       exit;
     end;
