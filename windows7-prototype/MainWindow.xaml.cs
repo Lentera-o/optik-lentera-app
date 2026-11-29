@@ -1312,69 +1312,40 @@ namespace OptikLentera.Win7
         {
             try
             {
-                // All three documents use the continuous form: landscape 22 cm wide x 14 cm high.
-                // Preview is a detached bitmap only. Printer APIs are not touched until approval.
-                // The paper is 22 cm wide x 14 cm high in landscape.
-                // Respect the caller's orientation instead of silently ignoring it.
+                // Digital preview is a fixed 220 x 140 mm sheet. It is not used
+                // as the physical printer layout because every driver has a
+                // different imageable area.
                 double formWidth = (landscape ? 22.0 : 14.0) * 96.0 / 2.54;
                 double formHeight = (landscape ? 14.0 : 22.0) * 96.0 / 2.54;
 
-                // Epson LQ-300+II driver-reported printable rectangle for this
-                // 220 x 140 mm continuous form: 203.2 x 131.5 mm.
-                // Its landscape origin is left=3.1 mm, top=4.2 mm (right=13.7,
-                // bottom=4.3 mm). Fit the artwork to this exact printable rectangle.
-                const double printableWidthMm = 203.2;
-                const double printableHeightMm = 131.5;
-                const double printableLeftMm = 3.1;
-                const double printableTopMm = 4.2;
-                double horizontalMargin = printableLeftMm * 96.0 / 25.4;
-                double verticalMargin = printableTopMm * 96.0 / 25.4;
-                double safeWidth = printableWidthMm * 96.0 / 25.4;
-                double safeHeight = printableHeightMm * 96.0 / 25.4;
-                // The document artwork is designed on a full 220 x 140 mm canvas.
-                // The Epson-safe printable rectangle is smaller, so fit the complete
-                // artwork uniformly inside it instead of clipping the fixed-size page.
                 content.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-                double contentWidth = content.DesiredSize.Width;
-                double contentHeight = content.DesiredSize.Height;
-                if (contentWidth <= 0 || contentHeight <= 0 ||
-                    contentWidth > formWidth + 1.0 || contentHeight > formHeight + 1.0)
+                if (content.DesiredSize.Width <= 0 || content.DesiredSize.Height <= 0 ||
+                    content.DesiredSize.Width > formWidth + 1.0 ||
+                    content.DesiredSize.Height > formHeight + 1.0)
                 {
-                    MessageBox.Show("Ukuran isi dokumen tidak valid untuk kertas 22 × 14 cm. Pencetakan dibatalkan agar tidak memotong dokumen.", "OPTIK LENTERA",
-                        MessageBoxButton.OK, MessageBoxImage.Warning);
+                    MessageBox.Show("Ukuran isi dokumen tidak valid untuk kertas 22 × 14 cm. Pencetakan dibatalkan.",
+                        "OPTIK LENTERA", MessageBoxButton.OK, MessageBoxImage.Warning);
                     return;
                 }
 
-                var fittedContent = new Viewbox
+                var previewPage = new Viewbox
                 {
-                    Width = safeWidth,
-                    Height = safeHeight,
+                    Width = formWidth,
+                    Height = formHeight,
                     Stretch = Stretch.Uniform,
                     StretchDirection = StretchDirection.DownOnly,
                     Child = content
                 };
-                var printable = new Border
-                {
-                    Background = Brushes.White,
-                    Padding = new Thickness(horizontalMargin, verticalMargin, horizontalMargin, verticalMargin),
-                    Width = formWidth,
-                    Height = formHeight,
-                    ClipToBounds = true,
-                    Child = fittedContent
-                };
-                printable.Measure(new Size(formWidth, formHeight));
-                printable.Arrange(new Rect(0, 0, formWidth, formHeight));
-                printable.UpdateLayout();
+                previewPage.Measure(new Size(formWidth, formHeight));
+                previewPage.Arrange(new Rect(0, 0, formWidth, formHeight));
+                previewPage.UpdateLayout();
 
-                // Keep the preview independent from printer output, but render it at
-                // 300 DPI so small text, table rules, and QR modules can be inspected
-                // on screen or in the saved PNG before any paper is used.
                 const double previewDpi = 300.0;
                 var previewBitmap = new RenderTargetBitmap(
                     (int)Math.Ceiling(formWidth * previewDpi / 96.0),
                     (int)Math.Ceiling(formHeight * previewDpi / 96.0),
                     previewDpi, previewDpi, PixelFormats.Pbgra32);
-                previewBitmap.Render(printable);
+                previewBitmap.Render(previewPage);
                 previewBitmap.Freeze();
 
                 var previewWindow = new Window
@@ -1432,152 +1403,87 @@ namespace OptikLentera.Win7
 
                 if (!continueToPrint) return;
 
-                // Create the printable page only after explicit user approval.
-                printable.Measure(new Size(formWidth, formHeight));
-                printable.Arrange(new Rect(0, 0, formWidth, formHeight));
-                printable.UpdateLayout();
-
                 var dialog = new PrintDialog();
                 if (dialog.ShowDialog() != true) return;
                 if (dialog.PrintQueue == null)
                     throw new InvalidOperationException("Printer belum dipilih.");
 
-                // Ask the selected driver to validate the exact physical form.
-                // Do not silently fall back to A4/Letter or let the driver shrink
-                // the 22 x 14 cm document onto a different media size.
-                // PrintTicket media dimensions are expressed in the driver's
-                // unrotated (portrait) media axes. Landscape rotates that media.
-                // Supplying 220 x 140 mm AND Landscape double-rotates some Epson
-                // ESC/P2 drivers, producing a physically portrait output.
-                double ticketMediaWidth = landscape ? formHeight : formWidth;
-                double ticketMediaHeight = landscape ? formWidth : formHeight;
+                // Preserve the paper/form selected in the Epson driver. Only ask
+                // for orientation; do not overwrite media dimensions with guessed
+                // portrait/landscape axes (that caused double-rotation on some drivers).
+                var selectedTicket = dialog.PrintTicket ?? dialog.PrintQueue.UserPrintTicket;
                 var requestedTicket = new System.Printing.PrintTicket();
-                requestedTicket.PageMediaSize = new System.Printing.PageMediaSize(ticketMediaWidth, ticketMediaHeight);
                 requestedTicket.PageOrientation = landscape
                     ? System.Printing.PageOrientation.Landscape
                     : System.Printing.PageOrientation.Portrait;
-                // Start from the ticket selected in the just-completed PrintDialog,
-                // not the queue's saved default ticket. The saved default can still be
-                // Portrait even when the user selected Landscape in the dialog.
-                var selectedTicket = dialog.PrintTicket ?? dialog.PrintQueue.UserPrintTicket;
-                var validation = dialog.PrintQueue.MergeAndValidatePrintTicket(
-                    selectedTicket, requestedTicket);
+                var validation = dialog.PrintQueue.MergeAndValidatePrintTicket(selectedTicket, requestedTicket);
                 var validatedTicket = validation.ValidatedPrintTicket;
                 if (validatedTicket == null)
                     throw new InvalidOperationException("Driver tidak menghasilkan pengaturan cetak yang valid.");
 
-                // Re-assert the requested orientation on the ticket that will
-                // actually be sent to PrintVisual. Some Epson ESC/P2 drivers
-                // return a valid custom form but silently reset orientation to
-                // Portrait during MergeAndValidatePrintTicket.
                 validatedTicket.PageOrientation = landscape
                     ? System.Printing.PageOrientation.Landscape
                     : System.Printing.PageOrientation.Portrait;
-                validatedTicket.PageMediaSize = new System.Printing.PageMediaSize(ticketMediaWidth, ticketMediaHeight);
 
                 var media = validatedTicket.PageMediaSize;
-                double acceptedWidth = media == null || !media.Width.HasValue ? 0 : media.Width.Value;
-                double acceptedHeight = media == null || !media.Height.HasValue ? 0 : media.Height.Value;
-                // Some printer drivers report custom landscape media with the
-                // dimensions transposed. Both representations describe the same
-                // physical 22 cm (width) x 14 cm (height) sheet.
-                bool exactMediaAccepted =
-                    (Math.Abs(acceptedWidth - formWidth) <= 1.0 &&
-                     Math.Abs(acceptedHeight - formHeight) <= 1.0) ||
-                    (Math.Abs(acceptedWidth - formHeight) <= 1.0 &&
-                     Math.Abs(acceptedHeight - formWidth) <= 1.0);
-                if (!exactMediaAccepted)
+                double mediaWidth = media == null || !media.Width.HasValue ? 0 : media.Width.Value;
+                double mediaHeight = media == null || !media.Height.HasValue ? 0 : media.Height.Value;
+                double expectedWidth = formWidth;
+                double expectedHeight = formHeight;
+                bool correctMedia =
+                    (Math.Abs(mediaWidth - expectedWidth) <= 2.0 && Math.Abs(mediaHeight - expectedHeight) <= 2.0) ||
+                    (Math.Abs(mediaWidth - expectedHeight) <= 2.0 && Math.Abs(mediaHeight - expectedWidth) <= 2.0);
+                if (!correctMedia)
                 {
                     MessageBox.Show(
-                        "Driver printer tidak menerima ukuran kertas khusus 22 × 14 cm. " +
-                        "Pencetakan dihentikan agar dokumen tidak mengecil atau berubah bentuk. " +
-                        "Atur ukuran kertas khusus 22 cm (lebar) × 14 cm (tinggi) pada pengaturan driver printer, lalu coba lagi.",
-                        "Ukuran kertas tidak cocok", MessageBoxButton.OK, MessageBoxImage.Warning);
+                        "Ukuran kertas pada driver bukan 22 × 14 cm. Pilih ukuran formulir khusus 220 × 140 mm di pengaturan Epson. " +
+                        "Ukuran yang terbaca: " + (mediaWidth * 25.4 / 96.0).ToString("0.0") + " × " +
+                        (mediaHeight * 25.4 / 96.0).ToString("0.0") + " mm. Pencetakan dihentikan agar dokumen tidak salah skala.",
+                        "Ukuran kertas Epson tidak cocok", MessageBoxButton.OK, MessageBoxImage.Warning);
                     return;
                 }
 
-                // Epson LQ-300 can accept a custom form size while still exposing
-                // a smaller imageable (actually printable) rectangle. Check that
-                // rectangle before sending a job, otherwise the driver can clip the
-                // right/bottom edges even though PageMediaSize was accepted.
                 var capabilities = dialog.PrintQueue.GetPrintCapabilities(validatedTicket);
                 var imageable = capabilities == null ? null : capabilities.PageImageableArea;
                 if (imageable == null)
+                    throw new InvalidOperationException("Driver Epson tidak memberikan data area cetak.");
+
+                // WPF's PageImageableArea is already expressed for the validated
+                // ticket. Use its real extents for the print visual; do not rotate
+                // or replace them with hard-coded Epson margins.
+                double printableWidth = imageable.ExtentWidth;
+                double printableHeight = imageable.ExtentHeight;
+                if (printableWidth <= 0 || printableHeight <= 0)
+                    throw new InvalidOperationException("Ukuran area cetak dari driver Epson tidak valid.");
+
+                if (landscape && printableWidth <= printableHeight)
                 {
                     MessageBox.Show(
-                        "Driver Epson LQ-300 tidak memberikan data area cetak. " +
-                        "Pencetakan dihentikan agar kertas 2-ply tidak terbuang.",
-                        "Area cetak tidak dapat diverifikasi", MessageBoxButton.OK, MessageBoxImage.Warning);
+                        "Driver Epson masih melaporkan area cetak portrait setelah orientasi Landscape dipilih. " +
+                        "Pencetakan dihentikan agar kertas tidak terbuang. Periksa pilihan Landscape dan formulir 220 × 140 mm pada driver.",
+                        "Orientasi printer belum landscape", MessageBoxButton.OK, MessageBoxImage.Warning);
                     return;
                 }
 
-                // The driver reports its imageable rectangle. The document canvas
-                // above is deliberately sized to the reported Epson 203.5 x 131.5 mm
-                // printable area, not the former arbitrary 194 x 122 mm safe box.
-                double imageableLeft = imageable.OriginWidth;
-                double imageableTop = imageable.OriginHeight;
-                double imageableWidth = imageable.ExtentWidth;
-                double imageableHeight = imageable.ExtentHeight;
-
-                // Some Epson LQ-300+II ESC/P2 drivers expose the imageable
-                // rectangle in portrait-axis order even after accepting landscape.
-                // Rotate the complete rectangle including its origin to landscape.
-                if (landscape && imageableWidth < imageableHeight)
+                // PrintVisual starts at the driver's imageable origin. Fit the
+                // complete document into the actual printable extents, rather
+                // than adding guessed offsets a second time.
+                var physicalVisual = new Viewbox
                 {
-                    // Rotate the complete portrait-coordinate rectangle clockwise
-                    // into landscape page coordinates, including its origin.
-                    // For the reported Epson values this becomes:
-                    // left=3.1 mm, top=4.2 mm, extent=203.2 x 131.5 mm.
-                    double portraitLeft = imageableLeft;
-                    double portraitTop = imageableTop;
-                    double portraitWidth = imageableWidth;
-                    double portraitHeight = imageableHeight;
-                    imageableLeft = formWidth - (portraitTop + portraitHeight);
-                    imageableTop = portraitLeft;
-                    imageableWidth = portraitHeight;
-                    imageableHeight = portraitWidth;
-                }
-
-                double imageableRight = imageableLeft + imageableWidth;
-                double imageableBottom = imageableTop + imageableHeight;
-                double contentLeft = horizontalMargin;
-                double contentTop = verticalMargin;
-                double contentRight = contentLeft + safeWidth;
-                double contentBottom = contentTop + safeHeight;
-                const double driverTolerance = 1.0;
-                bool imageableFits =
-                    imageableLeft <= contentLeft + driverTolerance &&
-                    imageableTop <= contentTop + driverTolerance &&
-                    imageableRight >= contentRight - driverTolerance &&
-                    imageableBottom >= contentBottom - driverTolerance;
-                if (!imageableFits)
-                {
-                    double printableMmWide = imageable.ExtentWidth * 25.4 / 96.0;
-                    double printableMmHigh = imageable.ExtentHeight * 25.4 / 96.0;
-                    double offsetXmm = imageableLeft * 25.4 / 96.0;
-                    double offsetYmm = imageableTop * 25.4 / 96.0;
-                    MessageBox.Show(
-                        "Area cetak yang dilaporkan driver Epson tidak mencakup seluruh area isi dokumen. " +
-                        "Area driver: " + printableMmWide.ToString("0.0") + " × " + printableMmHigh.ToString("0.0") +
-                        " mm, mulai dari kiri " + offsetXmm.ToString("0.0") + " mm dan atas " +
-                        offsetYmm.ToString("0.0") + " mm. " +
-                        "Dokumen memerlukan area isi " + (safeWidth * 25.4 / 96.0).ToString("0.0") +
-                        " × " + (safeHeight * 25.4 / 96.0).ToString("0.0") +
-                        " mm pada posisi yang sudah ditentukan. Pencetakan dihentikan agar hasil tidak bergeser atau terpotong.",
-                        "Area cetak Epson LQ-300 tidak cocok", MessageBoxButton.OK, MessageBoxImage.Warning);
-                    return;
-                }
+                    Width = printableWidth,
+                    Height = printableHeight,
+                    Stretch = Stretch.Uniform,
+                    StretchDirection = StretchDirection.DownOnly,
+                    Child = content
+                };
+                physicalVisual.Measure(new Size(printableWidth, printableHeight));
+                physicalVisual.Arrange(new Rect(0, 0, printableWidth, printableHeight));
+                physicalVisual.UpdateLayout();
 
                 dialog.PrintTicket = validatedTicket;
-
-                // Print the arranged WPF visual directly. Do not rasterize the whole
-                // 22 x 14 cm page to a 96-DPI bitmap: that softens small text and thin
-                // table rules on a 9-pin dot-matrix printer. WPF sends text and vector
-                // geometry through its print pipeline; only the logo remains a bitmap.
-                // The same fixed-size visual used for the preview is sent to the driver.
-                dialog.PrintVisual(printable, title);
+                dialog.PrintVisual(physicalVisual, title);
                 if (documentStatus != null)
-                    documentStatus.Text = "Dokumen landscape 22 x 14 cm dikirim ke printer setelah pratinjau.";
+                    documentStatus.Text = "Dokumen dikirim dengan orientasi dan area cetak yang dilaporkan driver Epson.";
             }
             catch (Exception ex)
             {
