@@ -1348,6 +1348,13 @@ namespace OptikLentera.Win7
                 previewBitmap.Render(previewPage);
                 previewBitmap.Freeze();
 
+                // The preview page temporarily owns the document visual.
+                // Detach it after rasterizing so the same content can be
+                // attached to the physical-printer Viewbox later. WPF throws
+                // "Specified element is already the logical child of another
+                // element" if a visual is assigned to a second parent.
+                previewPage.Child = null;
+
                 var previewWindow = new Window
                 {
                     Title = "Pratinjau 22 x 14 cm - " + title,
