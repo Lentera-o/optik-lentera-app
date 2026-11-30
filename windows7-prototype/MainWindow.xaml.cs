@@ -497,8 +497,7 @@ namespace OptikLentera.Win7
             var frameGrid = MakeInputGrid();
             frameBrandBox = AddField(frameGrid, "Merek frame", 0, 0);
             frameModelBox = AddField(frameGrid, "Model", 0, 1);
-            frameColorBox = AddField(frameGrid, "Warna", 0, 2);
-            framePriceBox = AddField(frameGrid, "Harga frame (Rp)", 1, 0);
+            frameColorBox = AddField(frameGrid, "Warna", 0, 2);            framePriceBox = AddField(frameGrid, "Harga frame (Rp)", 1, 0);
             formStack.Children.Add(frameGrid);
 
             formStack.Children.Add(SectionCaption("DETAIL LENSA"));
@@ -803,8 +802,11 @@ namespace OptikLentera.Win7
             page.RowDefinitions.Add(new RowDefinition { Height = new GridLength(115) });
             page.RowDefinitions.Add(new RowDefinition { Height = new GridLength(36) });
             page.RowDefinitions.Add(new RowDefinition { Height = new GridLength(payment == null ? 88 : 108) });
+            // Let product cards take only the height their text needs. The flexible
+            // remainder belongs below them so the QR/signature footer stays at the
+            // bottom of the fixed 220 x 140 mm form without giant empty product boxes.
+            page.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
             page.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
-            page.RowDefinitions.Add(new RowDefinition { Height = new GridLength(90) });
 
             var header = MakeLetterhead(printMode);
             Grid.SetRow(header, 0);
@@ -873,7 +875,11 @@ namespace OptikLentera.Win7
             page.Children.Add(details);
 
             // Frame and lens are intentionally side-by-side, not stacked vertically.
-            var products = new Grid { Margin = new Thickness(12, 2, 12, 4) };
+            var products = new Grid
+            {
+                Margin = new Thickness(12, 2, 12, 4),
+                VerticalAlignment = VerticalAlignment.Top
+            };
             products.ColumnDefinitions.Add(new ColumnDefinition());
             products.ColumnDefinitions.Add(new ColumnDefinition());
             products.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(0.72, GridUnitType.Star) });
@@ -902,7 +908,12 @@ namespace OptikLentera.Win7
             Grid.SetRow(products, 3);
             page.Children.Add(products);
 
-            var footer = new Grid { Margin = new Thickness(14, 2, 14, 7) };
+            var footer = new Grid
+            {
+                Height = 90,
+                Margin = new Thickness(14, 2, 14, 7),
+                VerticalAlignment = VerticalAlignment.Bottom
+            };
             footer.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.2, GridUnitType.Star) });
             footer.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(0.65, GridUnitType.Star) });
             footer.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(0.8, GridUnitType.Star) });
@@ -997,8 +1008,7 @@ namespace OptikLentera.Win7
                                 (y + quiet) * moduleSize,
                                 moduleSize,
                                 moduleSize)));
-                        }
-                    }
+                        }                    }
                 }
 
                 var drawing = new DrawingGroup();
@@ -1497,8 +1507,7 @@ namespace OptikLentera.Win7
                 physicalVisual.UpdateLayout();
 
                 dialog.PrintTicket = validatedTicket;
-                dialog.PrintVisual(physicalVisual, title);
-                if (documentStatus != null)
+                dialog.PrintVisual(physicalVisual, title);                if (documentStatus != null)
                     documentStatus.Text = "Dokumen dikirim dengan orientasi dan area cetak yang dilaporkan driver Epson.";
             }
             catch (Exception ex)
