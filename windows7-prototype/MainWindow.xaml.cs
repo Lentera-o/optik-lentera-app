@@ -697,8 +697,7 @@ namespace OptikLentera.Win7
             examWrap.Children.Add(documentExamBox);
             stack.Children.Add(examWrap);
             var actions = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0,8,0,12) };
-            var ib = MakeActionButton("Cetak Invoice"); ib.Click += PrintInvoice_Click; actions.Children.Add(ib);
-            var rb = MakeActionButton("Cetak Kuitansi"); rb.Margin = new Thickness(10,0,0,0); rb.Click += PrintReceipt_Click; actions.Children.Add(rb);
+            var ib = MakeActionButton("Cetak Invoice"); ib.Click += PrintInvoice_Click; actions.Children.Add(ib);            var rb = MakeActionButton("Cetak Kuitansi"); rb.Margin = new Thickness(10,0,0,0); rb.Click += PrintReceipt_Click; actions.Children.Add(rb);
             var eb = MakeActionButton("Cetak Resep"); eb.Margin = new Thickness(10,0,0,0); eb.Click += PrintSelectedExamination_Click; actions.Children.Add(eb);
             documentStatus = new TextBlock { Text = "Pilih pesanan atau pemeriksaan untuk mencetak dokumen.", FontSize = 11, Foreground = Brush("#777168"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12,0,0,0) };
             actions.Children.Add(documentStatus);
@@ -1397,8 +1396,7 @@ namespace OptikLentera.Win7
                 var pageFrame = new Border
                 {
                     Background = Brushes.White,
-                    BorderBrush = Brush("#B9AD98"),
-                    BorderThickness = new Thickness(1),
+                    BorderBrush = Brush("#B9AD98"),                    BorderThickness = new Thickness(1),
                     Padding = new Thickness(8),
                     HorizontalAlignment = HorizontalAlignment.Stretch,
                     VerticalAlignment = VerticalAlignment.Stretch,
@@ -1457,40 +1455,35 @@ namespace OptikLentera.Win7
                 if (imageable == null)
                     throw new InvalidOperationException("Driver Epson tidak memberikan data area cetak.");
 
-                // Detect the driver's actual coordinate orientation. A few Epson
-                // LQ-300+II drivers report portrait imageable extents even when the
-                // selected custom paper is landscape. Swapping numbers alone is
-                // insufficient: the document itself must be rotated in that case.
+                // Keep the document and driver in the same requested orientation.
+                // Never guess a 90-degree rotation from imageable extents: some
+                // Epson drivers report portrait extents for a landscape custom form.
+                // Guessing here can rotate a correctly-landscape document and clip it.
                 double printableWidth = imageable.ExtentWidth;
                 double printableHeight = imageable.ExtentHeight;
+                double imageableOriginX = imageable.OriginWidth;
+                double imageableOriginY = imageable.OriginHeight;
                 if (printableWidth <= 0 || printableHeight <= 0)
-                    throw new InvalidOperationException("Ukuran area cetak dari driver Epson tidak valid.");
+                    throw new InvalidOperationException("Area cetak Epson tidak valid.");
 
-                bool rotateForDriver = landscape && printableWidth < printableHeight;
-                if (rotateForDriver)
+                if (landscape && printableWidth < printableHeight)
                 {
-                    double swap = printableWidth;
-                    printableWidth = printableHeight;
-                    printableHeight = swap;
+                    throw new InvalidOperationException(
+                        "Driver Epson masih melaporkan area cetak tegak, padahal kertas diminta mendatar. " +
+                        "Pencetakan dihentikan agar invoice tidak terputar atau terpotong. " +
+                        "Media: " + (mediaWidth * 25.4 / 96.0).ToString("0.0") + " × " +
+                        (mediaHeight * 25.4 / 96.0).ToString("0.0") + " mm; area cetak: " +
+                        (printableWidth * 25.4 / 96.0).ToString("0.0") + " × " +
+                        (printableHeight * 25.4 / 96.0).ToString("0.0") + " mm; titik awal: " +
+                        (imageableOriginX * 25.4 / 96.0).ToString("0.0") + ", " +
+                        (imageableOriginY * 25.4 / 96.0).ToString("0.0") + " mm. " +
+                        "Periksa ukuran formulir dan orientasi Landscape di preferensi printer Epson.");
                 }
 
+                // PrintVisual is placed in the driver's printable area. The origin
+                // is retained for diagnostics; do not add it again as a translation,
+                // because that would shift content twice on drivers applying it.
                 FrameworkElement printContent = content;
-                if (rotateForDriver)
-                {
-                    // Rotate the complete landscape document 90 degrees in the
-                    // driver's portrait coordinate space, then fit its rotated
-                    // bounds into the normalized landscape printable rectangle.
-                    var rotated = new Grid
-                    {
-                        Width = formHeight,
-                        Height = formWidth,
-                        RenderTransform = new RotateTransform(90),
-                        RenderTransformOrigin = new Point(0.5, 0.5)
-                    };
-                    rotated.Children.Add(content);
-                    printContent = rotated;
-                }
-
                 var physicalVisual = new Viewbox
                 {
                     Width = printableWidth,
