@@ -1460,16 +1460,19 @@ namespace OptikLentera.Win7
 
                 if (landscape && printableWidth <= printableHeight)
                 {
-                    MessageBox.Show(
-                        "Driver Epson masih melaporkan area cetak portrait setelah orientasi Landscape dipilih. " +
-                        "Pencetakan dihentikan agar kertas tidak terbuang. Periksa pilihan Landscape dan formulir 220 × 140 mm pada driver.",
-                        "Orientasi printer belum landscape", MessageBoxButton.OK, MessageBoxImage.Warning);
-                    return;
+                    // Some Epson LQ-300+II driver versions return the imageable
+                    // rectangle in portrait coordinates even though the validated
+                    // physical media is 220 x 140 mm and the ticket is Landscape.
+                    // The media-size check above has already rejected Letter/A4.
+                    // Normalize the printable rectangle to the landscape ticket
+                    // instead of aborting every print job.
+                    double swap = printableWidth;
+                    printableWidth = printableHeight;
+                    printableHeight = swap;
                 }
 
                 // PrintVisual starts at the driver's imageable origin. Fit the
-                // complete document into the actual printable extents, rather
-                // than adding guessed offsets a second time.
+                // complete document into the normalized printable extents.
                 var physicalVisual = new Viewbox
                 {
                     Width = printableWidth,
