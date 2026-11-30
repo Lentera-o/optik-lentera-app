@@ -1457,36 +1457,47 @@ namespace OptikLentera.Win7
                 if (imageable == null)
                     throw new InvalidOperationException("Driver Epson tidak memberikan data area cetak.");
 
-                // WPF's PageImageableArea is already expressed for the validated
-                // ticket. Use its real extents for the print visual; do not rotate
-                // or replace them with hard-coded Epson margins.
+                // Detect the driver's actual coordinate orientation. A few Epson
+                // LQ-300+II drivers report portrait imageable extents even when the
+                // selected custom paper is landscape. Swapping numbers alone is
+                // insufficient: the document itself must be rotated in that case.
                 double printableWidth = imageable.ExtentWidth;
                 double printableHeight = imageable.ExtentHeight;
                 if (printableWidth <= 0 || printableHeight <= 0)
                     throw new InvalidOperationException("Ukuran area cetak dari driver Epson tidak valid.");
 
-                if (landscape && printableWidth <= printableHeight)
+                bool rotateForDriver = landscape && printableWidth < printableHeight;
+                if (rotateForDriver)
                 {
-                    // Some Epson LQ-300+II driver versions return the imageable
-                    // rectangle in portrait coordinates even though the validated
-                    // physical media is 220 x 140 mm and the ticket is Landscape.
-                    // The media-size check above has already rejected Letter/A4.
-                    // Normalize the printable rectangle to the landscape ticket
-                    // instead of aborting every print job.
                     double swap = printableWidth;
                     printableWidth = printableHeight;
                     printableHeight = swap;
                 }
 
-                // PrintVisual starts at the driver's imageable origin. Fit the
-                // complete document into the normalized printable extents.
+                FrameworkElement printContent = content;
+                if (rotateForDriver)
+                {
+                    // Rotate the complete landscape document 90 degrees in the
+                    // driver's portrait coordinate space, then fit its rotated
+                    // bounds into the normalized landscape printable rectangle.
+                    var rotated = new Grid
+                    {
+                        Width = formHeight,
+                        Height = formWidth,
+                        RenderTransform = new RotateTransform(90),
+                        RenderTransformOrigin = new Point(0.5, 0.5)
+                    };
+                    rotated.Children.Add(content);
+                    printContent = rotated;
+                }
+
                 var physicalVisual = new Viewbox
                 {
                     Width = printableWidth,
                     Height = printableHeight,
                     Stretch = Stretch.Uniform,
                     StretchDirection = StretchDirection.DownOnly,
-                    Child = content
+                    Child = printContent
                 };
                 physicalVisual.Measure(new Size(printableWidth, printableHeight));
                 physicalVisual.Arrange(new Rect(0, 0, printableWidth, printableHeight));
