@@ -1490,25 +1490,67 @@ namespace OptikLentera.Win7
                         "Periksa ukuran formulir dan orientasi Landscape di preferensi printer Epson.");
                 }
 
-                // PrintVisual is placed in the driver's printable area. The origin
-                // is retained for diagnostics; do not add it again as a translation,
-                // because that would shift content twice on drivers applying it.
-                FrameworkElement printContent = content;
+                // Build a true media-sized XPS page. PrintVisual writes a visual
+                // without giving this code an explicit page coordinate system;
+                // FixedPage lets us place content at the driver's reported imageable
+                // origin while preserving the physical 220 x 140 mm landscape sheet.
+                double rightEdge = imageableOriginX + printableWidth;
+                double bottomEdge = imageableOriginY + printableHeight;
+                if (imageableOriginX < 0 || imageableOriginY < 0 ||
+                    rightEdge > formWidth + 2.0 || bottomEdge > formHeight + 2.0)
+                {
+                    throw new InvalidOperationException(
+                        "Area cetak Epson berada di luar media 220 × 140 mm. " +
+                        "Media: 220 × 140 mm; area: " +
+                        (printableWidth * 25.4 / 96.0).ToString("0.0") + " × " +
+                        (printableHeight * 25.4 / 96.0).ToString("0.0") + " mm; titik awal: " +
+                        (imageableOriginX * 25.4 / 96.0).ToString("0.0") + ", " +
+                        (imageableOriginY * 25.4 / 96.0).ToString("0.0") + " mm. " +
+                        "Pencetakan dihentikan agar tidak bergeser atau terpotong.");
+                }
+
                 var physicalVisual = new Viewbox
                 {
                     Width = printableWidth,
                     Height = printableHeight,
                     Stretch = Stretch.Uniform,
                     StretchDirection = StretchDirection.DownOnly,
-                    Child = printContent
+                    Child = content
                 };
                 physicalVisual.Measure(new Size(printableWidth, printableHeight));
                 physicalVisual.Arrange(new Rect(0, 0, printableWidth, printableHeight));
                 physicalVisual.UpdateLayout();
 
+                var imageableCanvas = new Canvas
+                {
+                    Width = printableWidth,
+                    Height = printableHeight,
+                    ClipToBounds = true
+                };
+                imageableCanvas.Children.Add(physicalVisual);
+
+                var fixedPage = new FixedPage
+                {
+                    Width = formWidth,
+                    Height = formHeight,
+                    Background = Brushes.White
+                };
+                FixedPage.SetLeft(imageableCanvas, imageableOriginX);
+                FixedPage.SetTop(imageableCanvas, imageableOriginY);
+                fixedPage.Children.Add(imageableCanvas);
+                fixedPage.Measure(new Size(formWidth, formHeight));
+                fixedPage.Arrange(new Rect(0, 0, formWidth, formHeight));
+                fixedPage.UpdateLayout();
+
+                var pageContent = new PageContent { Child = fixedPage };
+                var fixedDocument = new FixedDocument();
+                fixedDocument.Pages.Add(pageContent);
+                fixedDocument.DocumentPaginator.PageSize = new Size(formWidth, formHeight);
+
                 dialog.PrintTicket = validatedTicket;
-                dialog.PrintVisual(physicalVisual, title);                if (documentStatus != null)
-                    documentStatus.Text = "Dokumen dikirim dengan orientasi dan area cetak yang dilaporkan driver Epson.";
+                dialog.PrintDocument(fixedDocument.DocumentPaginator, title);
+                if (documentStatus != null)
+                    documentStatus.Text = "Dokumen dikirim pada halaman 220 × 140 mm dengan posisi area cetak Epson.";
             }
             catch (Exception ex)
             {
