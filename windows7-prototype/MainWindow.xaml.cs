@@ -1465,10 +1465,11 @@ namespace OptikLentera.Win7
                 if (imageable == null)
                     throw new InvalidOperationException("Driver Epson tidak memberikan data area cetak.");
 
-                // Keep the document and driver in the same requested orientation.
-                // Never guess a 90-degree rotation from imageable extents: some
-                // Epson drivers report portrait extents for a landscape custom form.
-                // Guessing here can rotate a correctly-landscape document and clip it.
+                // Epson's legacy dot-matrix driver can return PageImageableArea
+                // in portrait coordinates even when the validated media is landscape.
+                // PageOrientation.Landscape rotates the portrait coordinate system
+                // 90 degrees counterclockwise. Transform both the extents and origin
+                // into the fixed 220 x 140 mm landscape page before laying out content.
                 double printableWidth = imageable.ExtentWidth;
                 double printableHeight = imageable.ExtentHeight;
                 double imageableOriginX = imageable.OriginWidth;
@@ -1478,16 +1479,15 @@ namespace OptikLentera.Win7
 
                 if (landscape && printableWidth < printableHeight)
                 {
-                    throw new InvalidOperationException(
-                        "Driver Epson masih melaporkan area cetak tegak, padahal kertas diminta mendatar. " +
-                        "Pencetakan dihentikan agar invoice tidak terputar atau terpotong. " +
-                        "Media: " + (mediaWidth * 25.4 / 96.0).ToString("0.0") + " × " +
-                        (mediaHeight * 25.4 / 96.0).ToString("0.0") + " mm; area cetak: " +
-                        (printableWidth * 25.4 / 96.0).ToString("0.0") + " × " +
-                        (printableHeight * 25.4 / 96.0).ToString("0.0") + " mm; titik awal: " +
-                        (imageableOriginX * 25.4 / 96.0).ToString("0.0") + ", " +
-                        (imageableOriginY * 25.4 / 96.0).ToString("0.0") + " mm. " +
-                        "Periksa ukuran formulir dan orientasi Landscape di preferensi printer Epson.");
+                    double portraitOriginX = imageableOriginX;
+                    double portraitOriginY = imageableOriginY;
+                    double portraitExtentWidth = printableWidth;
+                    double portraitExtentHeight = printableHeight;
+
+                    printableWidth = portraitExtentHeight;
+                    printableHeight = portraitExtentWidth;
+                    imageableOriginX = portraitOriginY;
+                    imageableOriginY = formHeight - (portraitOriginX + portraitExtentWidth);
                 }
 
                 // Build a true media-sized XPS page. PrintVisual writes a visual
