@@ -1477,24 +1477,38 @@ namespace OptikLentera.Win7
 
                 int paperWidth = (int)Math.Round(220.0 / 25.4 * 100.0);
                 int paperHeight = (int)Math.Round(140.0 / 25.4 * 100.0);
+                // GDI PaperSize stores the unrotated form dimensions. For a
+                // 220 x 140 mm landscape sheet, request the 140 x 220 mm base
+                // form and let Landscape rotate it once into 220 x 140 mm.
                 System.Drawing.Printing.PaperSize selectedPaper = null;
+                bool selectedBasePortrait = false;
                 foreach (System.Drawing.Printing.PaperSize candidate in printerDocument.PrinterSettings.PaperSizes)
                 {
-                    bool direct = Math.Abs(candidate.Width - paperWidth) <= 2 &&
-                                  Math.Abs(candidate.Height - paperHeight) <= 2;
-                    bool swapped = Math.Abs(candidate.Width - paperHeight) <= 2 &&
-                                   Math.Abs(candidate.Height - paperWidth) <= 2;
-                    if (direct || swapped)
+                    bool portraitBase = Math.Abs(candidate.Width - paperHeight) <= 2 &&
+                                        Math.Abs(candidate.Height - paperWidth) <= 2;
+                    if (portraitBase)
                     {
                         selectedPaper = candidate;
+                        selectedBasePortrait = true;
                         break;
+                    }
+                    bool alreadyLandscape = Math.Abs(candidate.Width - paperWidth) <= 2 &&
+                                            Math.Abs(candidate.Height - paperHeight) <= 2;
+                    if (alreadyLandscape && selectedPaper == null)
+                    {
+                        selectedPaper = candidate;
+                        selectedBasePortrait = false;
                     }
                 }
                 if (selectedPaper == null)
-                    selectedPaper = new System.Drawing.Printing.PaperSize("OPTIK LENTERA 220x140 mm", paperWidth, paperHeight);
+                {
+                    selectedPaper = new System.Drawing.Printing.PaperSize(
+                        "OPTIK LENTERA 140x220 mm base", paperHeight, paperWidth);
+                    selectedBasePortrait = true;
+                }
 
                 printerDocument.DefaultPageSettings.PaperSize = selectedPaper;
-                printerDocument.DefaultPageSettings.Landscape = landscape;
+                printerDocument.DefaultPageSettings.Landscape = landscape && selectedBasePortrait;
                 printerDocument.DefaultPageSettings.Margins = new System.Drawing.Printing.Margins(0, 0, 0, 0);
                 printerDocument.OriginAtMargins = false;
                 printerDocument.PrintController = new System.Drawing.Printing.StandardPrintController();
