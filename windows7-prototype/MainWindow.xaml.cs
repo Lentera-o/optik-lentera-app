@@ -1465,90 +1465,84 @@ namespace OptikLentera.Win7
                 if (imageable == null)
                     throw new InvalidOperationException("Driver Epson tidak memberikan data area cetak.");
 
-                // Epson's legacy dot-matrix driver can return PageImageableArea
-                // in portrait coordinates even when the validated media is landscape.
-                // PageOrientation.Landscape rotates the portrait coordinate system
-                // 90 degrees counterclockwise. Transform both the extents and origin
-                // into the fixed 220 x 140 mm landscape page before laying out content.
-                double printableWidth = imageable.ExtentWidth;
-                double printableHeight = imageable.ExtentHeight;
-                double imageableOriginX = imageable.OriginWidth;
-                double imageableOriginY = imageable.OriginHeight;
-                if (printableWidth <= 0 || printableHeight <= 0)
-                    throw new InvalidOperationException("Area cetak Epson tidak valid.");
+                // Use the classic GDI PrintDocument pipeline for the physical print.
+                // WPF FixedDocument has a known landscape pagination/orientation issue
+                // on some .NET Framework / legacy printer-driver combinations: a
+                // landscape FixedPage can still be sent as portrait. GDI exposes the
+                // final printable bounds after applying DEVMODE Landscape.
+                var printerDocument = new System.Drawing.Printing.PrintDocument();
+                printerDocument.PrinterSettings.PrinterName = dialog.PrintQueue.FullName;
+                if (!printerDocument.PrinterSettings.IsValid)
+                    throw new InvalidOperationException("Printer Epson tidak tersedia pada jalur cetak Windows.");
 
-                if (landscape && printableWidth < printableHeight)
+                int paperWidth = (int)Math.Round(220.0 / 25.4 * 100.0);
+                int paperHeight = (int)Math.Round(140.0 / 25.4 * 100.0);
+                System.Drawing.Printing.PaperSize selectedPaper = null;
+                foreach (System.Drawing.Printing.PaperSize candidate in printerDocument.PrinterSettings.PaperSizes)
                 {
-                    double portraitOriginX = imageableOriginX;
-                    double portraitOriginY = imageableOriginY;
-                    double portraitExtentWidth = printableWidth;
-                    double portraitExtentHeight = printableHeight;
-
-                    printableWidth = portraitExtentHeight;
-                    printableHeight = portraitExtentWidth;
-                    imageableOriginX = portraitOriginY;
-                    imageableOriginY = formHeight - (portraitOriginX + portraitExtentWidth);
+                    bool direct = Math.Abs(candidate.Width - paperWidth) <= 2 &&
+                                  Math.Abs(candidate.Height - paperHeight) <= 2;
+                    bool swapped = Math.Abs(candidate.Width - paperHeight) <= 2 &&
+                                   Math.Abs(candidate.Height - paperWidth) <= 2;
+                    if (direct || swapped)
+                    {
+                        selectedPaper = candidate;
+                        break;
+                    }
                 }
+                if (selectedPaper == null)
+                    selectedPaper = new System.Drawing.Printing.PaperSize("OPTIK LENTERA 220x140 mm", paperWidth, paperHeight);
 
-                // Build a true media-sized XPS page. PrintVisual writes a visual
-                // without giving this code an explicit page coordinate system;
-                // FixedPage lets us place content at the driver's reported imageable
-                // origin while preserving the physical 220 x 140 mm landscape sheet.
-                double rightEdge = imageableOriginX + printableWidth;
-                double bottomEdge = imageableOriginY + printableHeight;
-                if (imageableOriginX < 0 || imageableOriginY < 0 ||
-                    rightEdge > formWidth + 2.0 || bottomEdge > formHeight + 2.0)
-                {
-                    throw new InvalidOperationException(
-                        "Area cetak Epson berada di luar media 220 × 140 mm. " +
-                        "Media: 220 × 140 mm; area: " +
-                        (printableWidth * 25.4 / 96.0).ToString("0.0") + " × " +
-                        (printableHeight * 25.4 / 96.0).ToString("0.0") + " mm; titik awal: " +
-                        (imageableOriginX * 25.4 / 96.0).ToString("0.0") + ", " +
-                        (imageableOriginY * 25.4 / 96.0).ToString("0.0") + " mm. " +
-                        "Pencetakan dihentikan agar tidak bergeser atau terpotong.");
-                }
+                printerDocument.DefaultPageSettings.PaperSize = selectedPaper;
+                printerDocument.DefaultPageSettings.Landscape = landscape;
+                printerDocument.DefaultPageSettings.Margins = new System.Drawing.Printing.Margins(0, 0, 0, 0);
+                printerDocument.OriginAtMargins = false;
+                printerDocument.PrintController = new System.Drawing.Printing.StandardPrintController();
 
-                var physicalVisual = new Viewbox
+                Exception physicalPrintError = null;
+                printerDocument.PrintPage += (sender, printArgs) =>
                 {
-                    Width = printableWidth,
-                    Height = printableHeight,
-                    Stretch = Stretch.Uniform,
-                    StretchDirection = StretchDirection.DownOnly,
-                    Child = content
+                    System.Drawing.RectangleF printable = printArgs.Graphics.VisibleClipBounds;
+                    if (landscape && printable.Width <= printable.Height)
+                    {
+                        physicalPrintError = new InvalidOperationException(
+                            "Windows/Epson masih memberikan bidang cetak tegak (" +
+                            printable.Width.ToString("0") + " × " + printable.Height.ToString("0") +
+                            " dalam 1/100 inci). Job dihentikan; desain tidak diputar paksa.");
+                        printArgs.Cancel = true;
+                        return;
+                    }
+
+                    // Fit the complete 220 x 140 mm preview inside the driver's
+                    // actual landscape imageable area without stretching or cropping.
+                    float scale = Math.Min(printable.Width / (float)previewBitmap.PixelWidth,
+                                           printable.Height / (float)previewBitmap.PixelHeight);
+                    float drawWidth = previewBitmap.PixelWidth * scale;
+                    float drawHeight = previewBitmap.PixelHeight * scale;
+                    float drawX = printable.Left + (printable.Width - drawWidth) / 2f;
+                    float drawY = printable.Top + (printable.Height - drawHeight) / 2f;
+
+                    var bitmapEncoder = new BmpBitmapEncoder();
+                    bitmapEncoder.Frames.Add(BitmapFrame.Create(previewBitmap));
+                    using (var bitmapStream = new MemoryStream())
+                    {
+                        bitmapEncoder.Save(bitmapStream);
+                        bitmapStream.Position = 0;
+                        using (var sourceBitmap = new System.Drawing.Bitmap(bitmapStream))
+                        using (var printBitmap = new System.Drawing.Bitmap(sourceBitmap))
+                        {
+                            printArgs.Graphics.DrawImage(
+                                printBitmap,
+                                new System.Drawing.RectangleF(drawX, drawY, drawWidth, drawHeight));
+                        }
+                    }
+                    printArgs.HasMorePages = false;
                 };
-                physicalVisual.Measure(new Size(printableWidth, printableHeight));
-                physicalVisual.Arrange(new Rect(0, 0, printableWidth, printableHeight));
-                physicalVisual.UpdateLayout();
 
-                var imageableCanvas = new Canvas
-                {
-                    Width = printableWidth,
-                    Height = printableHeight,
-                    ClipToBounds = true
-                };
-                imageableCanvas.Children.Add(physicalVisual);
-
-                var fixedPage = new FixedPage
-                {
-                    Width = formWidth,
-                    Height = formHeight,
-                    Background = Brushes.White
-                };
-                FixedPage.SetLeft(imageableCanvas, imageableOriginX);
-                FixedPage.SetTop(imageableCanvas, imageableOriginY);
-                fixedPage.Children.Add(imageableCanvas);
-                fixedPage.Measure(new Size(formWidth, formHeight));
-                fixedPage.Arrange(new Rect(0, 0, formWidth, formHeight));
-                fixedPage.UpdateLayout();
-
-                var pageContent = new PageContent { Child = fixedPage };
-                var fixedDocument = new FixedDocument();
-                fixedDocument.Pages.Add(pageContent);
-                fixedDocument.DocumentPaginator.PageSize = new Size(formWidth, formHeight);
-
-                dialog.PrintTicket = validatedTicket;
-                dialog.PrintDocument(fixedDocument.DocumentPaginator, title);
+                printerDocument.DocumentName = title;
+                printerDocument.Print();
+                if (physicalPrintError != null)
+                    throw physicalPrintError;
                 if (documentStatus != null)
                     documentStatus.Text = "Dokumen dikirim pada halaman 220 × 140 mm dengan posisi area cetak Epson.";
             }
