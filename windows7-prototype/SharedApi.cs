@@ -140,13 +140,30 @@ namespace OptikLentera.Win7
             lock (CacheLock) Cache.Remove(sheetName);
         }
 
+        private static string NormalizeHeader(string value)
+        {
+            if (String.IsNullOrWhiteSpace(value)) return "";
+            var result = new StringBuilder();
+            foreach (var ch in value.Trim().ToLowerInvariant())
+                if (Char.IsLetterOrDigit(ch)) result.Append(ch);
+            return result.ToString();
+        }
+
         public static string Text(Dictionary<string, string> row, params string[] names)
         {
+            if (row == null || names == null) return "";
             foreach (var name in names)
             {
                 string value;
                 if (row.TryGetValue(name, out value) && !String.IsNullOrWhiteSpace(value)) return value.Trim();
             }
+
+            // Header Google Sheets kadang berbeda pada spasi, titik, garis miring,
+            // kapitalisasi, atau tanda baca. Cocokkan juga bentuk normalisasinya.
+            var normalizedNames = new HashSet<string>(names.Select(NormalizeHeader), StringComparer.OrdinalIgnoreCase);
+            foreach (var pair in row)
+                if (normalizedNames.Contains(NormalizeHeader(pair.Key)) && !String.IsNullOrWhiteSpace(pair.Value))
+                    return pair.Value.Trim();
             return "";
         }
 
