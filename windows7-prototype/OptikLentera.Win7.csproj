@@ -47,6 +47,7 @@
     <Resource Include="Assets\optik_lentera_launcher_emblem.png" />
     <Resource Include="Assets\optik_lentera_official.ico" />
     <Compile Include="MainWindow.xaml.cs"><DependentUpon>MainWindow.xaml</DependentUpon></Compile>
+    <Compile Include="AdditionalPages.cs" />
     <Compile Include="SharedApi.cs" />
     <None Include="App.config" />
     <Compile Include="IAddChild.cs" />
