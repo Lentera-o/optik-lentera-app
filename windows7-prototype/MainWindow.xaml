@@ -76,6 +76,8 @@
      <Button Style="{StaticResource NavButton}" Tag="Invoice &amp; Kuitansi" Click="Navigate_Click"><TextBlock Text="▧   Invoice &amp; Kuitansi"/></Button>
      <TextBlock Text="RINGKASAN" Foreground="#8C877D" FontSize="10" FontWeight="Bold" Margin="10,16,0,8"/>
      <Button Style="{StaticResource NavButton}" Tag="Laporan" Click="Navigate_Click"><TextBlock Text="▥   Laporan"/></Button>
+     <Button Style="{StaticResource NavButton}" Tag="Status Pesanan" Click="NavigateStatus_Click"><TextBlock Text="◷   Status Pesanan"/></Button>
+     <Button Style="{StaticResource NavButton}" Tag="Pengaturan" Click="NavigateSettings_Click"><TextBlock Text="⚙   Pengaturan"/></Button>
     </StackPanel>
     <StackPanel DockPanel.Dock="Bottom" Margin="0,20,0,4">
      <Border Height="1" Background="#393832" Margin="0,0,0,14"/>
