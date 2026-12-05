@@ -168,14 +168,39 @@ namespace OptikLentera.Win7
             return "";
         }
 
-        public static decimal Money(Dictionary<string, string> row, params string[] names)
+        // Fallback for older live Sheets whose labels contain the same business terms
+        // but arrange them differently (for example "SPH OD" instead of "OD SPH").
+        public static string TextByTokens(Dictionary<string, string> row, params string[] tokens)
         {
-            var value = Text(row, names);
+            if (row == null || tokens == null || tokens.Length == 0) return "";
+            var wanted = tokens.Select(NormalizeHeader).Where(x => x.Length > 0).ToArray();
+            foreach (var pair in row)
+            {
+                var header = NormalizeHeader(pair.Key);
+                if (String.IsNullOrWhiteSpace(pair.Value)) continue;
+                if (wanted.All(token => header.Contains(token))) return pair.Value.Trim();
+            }
+            return "";
+        }
+
+        public static decimal MoneyByTokens(Dictionary<string, string> row, params string[] tokens)
+        {
+            return ParseMoney(TextByTokens(row, tokens));
+        }
+
+        private static decimal ParseMoney(string value)
+        {
             if (String.IsNullOrWhiteSpace(value)) return 0;
             var digits = new StringBuilder();
             foreach (var ch in value) if (Char.IsDigit(ch) || ch == '-') digits.Append(ch);
             decimal amount;
-            return Decimal.TryParse(digits.ToString(), out amount) ? amount : 0;
+            return Decimal.TryParse(digits.ToString(), System.Globalization.NumberStyles.Integer,
+                System.Globalization.CultureInfo.InvariantCulture, out amount) ? amount : 0;
+        }
+
+        public static decimal Money(Dictionary<string, string> row, params string[] names)
+        {
+            return ParseMoney(Text(row, names));
         }
     }
 }
