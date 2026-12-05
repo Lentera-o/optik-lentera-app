@@ -25,6 +25,7 @@ namespace OptikLentera.Win7
         private TextBlock customerStatus, customerCount;
 
         private readonly ObservableCollection<Examination> examinations = new ObservableCollection<Examination>();
+        private readonly Dictionary<Control, Control> enterNextControls = new Dictionary<Control, Control>();
         private TextBox examCustomerBox, examDateBox, odSphBox, odCylBox, odAxisBox, odAddBox, odPdBox;
         private TextBox osSphBox, osCylBox, osAxisBox, osAddBox, osPdBox, examNotesBox, examSearchBox;
         private DataGrid examGrid;
@@ -420,6 +421,18 @@ namespace OptikLentera.Win7
             osAxisBox = AddEyeField(osPanel, "AXIS", 2);
             osAddBox = AddEyeField(osPanel, "ADD", 3);
             osPdBox = AddEyeField(osPanel, "PD", 4);
+            // Urutan resep dibuat eksplisit: seluruh OD dahulu, kemudian seluruh OS.
+            enterNextControls[examCustomerBox] = examDateBox;
+            enterNextControls[examDateBox] = odSphBox;
+            enterNextControls[odSphBox] = odCylBox;
+            enterNextControls[odCylBox] = odAxisBox;
+            enterNextControls[odAxisBox] = odAddBox;
+            enterNextControls[odAddBox] = odPdBox;
+            enterNextControls[odPdBox] = osSphBox;
+            enterNextControls[osSphBox] = osCylBox;
+            enterNextControls[osCylBox] = osAxisBox;
+            enterNextControls[osAxisBox] = osAddBox;
+            enterNextControls[osAddBox] = osPdBox;
             formStack.Children.Add(eyeGrid);
 
             examNotesBox = new TextBox { Height = 58, Padding = new Thickness(9,7,9,7), FontSize = 12, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Margin = new Thickness(0,8,0,0) };
@@ -430,6 +443,12 @@ namespace OptikLentera.Win7
 
             var actions = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0,14,0,0) };
             var save = MakeActionButton("Simpan pemeriksaan");
+            examNotesBox.KeyDown += (sender, e) =>
+            {
+                if (e.Key != System.Windows.Input.Key.Enter || (System.Windows.Input.Keyboard.Modifiers & System.Windows.Input.ModifierKeys.Shift) == System.Windows.Input.ModifierKeys.Shift) return;
+                e.Handled = true;
+                save.Focus();
+            };
             save.Click += AddExamination_Click;
             actions.Children.Add(save);
             examStatus = new TextBlock { Text = "Data hanya tersimpan di komputer ini.", Foreground = Brush("#777168"), FontSize = 11, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(14,0,0,0) };
@@ -1877,7 +1896,9 @@ namespace OptikLentera.Win7
                 if (combo != null && combo.IsDropDownOpen) return;
 
                 e.Handled = true;
-                control.MoveFocus(new System.Windows.Input.TraversalRequest(
+                Control next;
+                if (enterNextControls.TryGetValue(control, out next) && next != null) next.Focus();
+                else control.MoveFocus(new System.Windows.Input.TraversalRequest(
                     System.Windows.Input.FocusNavigationDirection.Next));
             };
         }
