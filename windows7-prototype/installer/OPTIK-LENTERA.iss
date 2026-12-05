@@ -18,7 +18,7 @@ Compression=lzma
 SolidCompression=yes
 WizardStyle=modern
 UninstallDisplayIcon={app}\{#MyAppExeName}
-SetupIconFile=..\Assets\optik_lentera.ico
+SetupIconFile=..\Assets\optik_lentera_official.ico
 ArchitecturesInstallIn64BitMode=x64
 
 [Languages]
