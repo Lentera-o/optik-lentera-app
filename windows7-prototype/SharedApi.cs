@@ -16,6 +16,17 @@ namespace OptikLentera.Win7
         private static readonly Dictionary<string, Tuple<DateTime, List<Dictionary<string, string>>>> Cache =
             new Dictionary<string, Tuple<DateTime, List<Dictionary<string, string>>>>(StringComparer.OrdinalIgnoreCase);
         private static readonly object CacheLock = new object();
+        public static string LastError { get; private set; }
+        public static bool IsOnline { get; private set; }
+        public static string StatusText
+        {
+            get
+            {
+                if (!IsConfigured) return "OFFLINE • Kunci API belum terpasang pada aplikasi";
+                if (IsOnline) return "ONLINE • Terhubung ke database bersama Android / Google Sheets";
+                return "OFFLINE • " + (String.IsNullOrWhiteSpace(LastError) ? "Belum ada koneksi API yang berhasil" : LastError);
+            }
+        }
 
         public static bool IsConfigured
         {
@@ -80,36 +91,47 @@ namespace OptikLentera.Win7
                 { "requestId", requestId ?? Guid.NewGuid().ToString("N") },
                 { "data", data ?? new Dictionary<string, object>() }
             };
-            var bytes = Encoding.UTF8.GetBytes(Json.Serialize(payload));
-            var request = (HttpWebRequest)WebRequest.Create(Endpoint);
-            request.Method = "POST";
-            request.ContentType = "application/json; charset=utf-8";
-            request.Accept = "application/json";
-            request.ContentLength = bytes.Length;
-            request.Timeout = 25000;
-            request.ReadWriteTimeout = 25000;
-            request.AllowAutoRedirect = true;
-            ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
-            using (var stream = request.GetRequestStream()) stream.Write(bytes, 0, bytes.Length);
-
-            string body;
-            using (var response = (HttpWebResponse)request.GetResponse())
-            using (var reader = new StreamReader(response.GetResponseStream(), Encoding.UTF8))
-                body = reader.ReadToEnd();
-
-            var result = Json.DeserializeObject(body) as Dictionary<string, object>;
-            if (result == null) throw new InvalidOperationException("Respons API bukan JSON objek yang valid.");
-            object ok;
-            if (!result.TryGetValue("ok", out ok) || !Convert.ToBoolean(ok))
+            try
             {
-                object error;
-                var message = result.TryGetValue("error", out error) ? Convert.ToString(error) : "Permintaan API gagal.";
-                throw new InvalidOperationException(message);
+                var bytes = Encoding.UTF8.GetBytes(Json.Serialize(payload));
+                var request = (HttpWebRequest)WebRequest.Create(Endpoint);
+                request.Method = "POST";
+                request.ContentType = "application/json; charset=utf-8";
+                request.Accept = "application/json";
+                request.ContentLength = bytes.Length;
+                request.Timeout = 25000;
+                request.ReadWriteTimeout = 25000;
+                request.AllowAutoRedirect = true;
+                ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
+                using (var stream = request.GetRequestStream()) stream.Write(bytes, 0, bytes.Length);
+
+                string body;
+                using (var response = (HttpWebResponse)request.GetResponse())
+                using (var reader = new StreamReader(response.GetResponseStream(), Encoding.UTF8))
+                    body = reader.ReadToEnd();
+
+                var result = Json.DeserializeObject(body) as Dictionary<string, object>;
+                if (result == null) throw new InvalidOperationException("Respons API bukan JSON objek yang valid.");
+                object ok;
+                if (!result.TryGetValue("ok", out ok) || !Convert.ToBoolean(ok))
+                {
+                    object error;
+                    var message = result.TryGetValue("error", out error) ? Convert.ToString(error) : "Permintaan API gagal.";
+                    throw new InvalidOperationException(message);
+                }
+                IsOnline = true;
+                LastError = null;
+                Invalidate(action == "createOrder" ? "Data pesanan" :
+                    action == "createPayment" ? "Data pembayaran" :
+                    action == "saveExamination" ? "DATA_PEMERIKSAAN" : null);
+                return result;
             }
-            Invalidate(action == "createOrder" ? "DATA_PESANAN" :
-                action == "createPayment" ? "DATA_PEMBAYARAN" :
-                action == "saveExamination" ? "DATA_PEMERIKSAAN" : null);
-            return result;
+            catch (Exception ex)
+            {
+                IsOnline = false;
+                LastError = ex.Message;
+                throw;
+            }
         }
 
         public static void Invalidate(string sheetName)

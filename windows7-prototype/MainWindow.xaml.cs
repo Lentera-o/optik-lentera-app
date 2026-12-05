@@ -101,19 +101,19 @@ namespace OptikLentera.Win7
             }
             if (page == "Pelanggan")
             {
-                PageSubtitle.Text = "Data pelanggan tersimpan lokal di komputer ini";
+                PageSubtitle.Text = "Data pelanggan dari database bersama Android / Google Sheets";
                 BuildCustomerPage();
                 return;
             }
             if (page == "Pemeriksaan Mata")
             {
-                PageSubtitle.Text = "Catat resep OD dan OS secara lokal di komputer ini";
+                PageSubtitle.Text = "Riwayat pemeriksaan tersinkron dengan database bersama";
                 BuildExaminationPage();
                 return;
             }
             if (page == "Pesanan")
             {
-                PageSubtitle.Text = "Kelola detail frame, lensa, dan nilai pesanan secara lokal";
+                PageSubtitle.Text = "Pesanan tersimpan pada database bersama Android / Google Sheets";
                 BuildOrderPage();
                 return;
             }
@@ -131,7 +131,7 @@ namespace OptikLentera.Win7
             }
             if (page == "Laporan")
             {
-                PageSubtitle.Text = "Ringkasan pesanan dan pembayaran lokal";
+                PageSubtitle.Text = "Ringkasan data pesanan dan pembayaran bersama";
                 BuildReportPage();
                 return;
             }
@@ -141,7 +141,7 @@ namespace OptikLentera.Win7
             var stack = new StackPanel();
             stack.Children.Add(new TextBlock { Text = page, FontSize = 21, FontWeight = FontWeights.Bold, Foreground = Brush("#23221E"), Margin = new Thickness(0,0,0,10) });
             stack.Children.Add(new TextBlock { Text = "Menu ini sudah masuk dalam rancangan prototipe OPTIK LENTERA.", FontSize = 13, Foreground = Brush("#69645B"), Margin = new Thickness(0,0,0,8) });
-            stack.Children.Add(new TextBlock { Text = "Tahap pengembangan berikutnya akan mengaktifkan fungsi menu ini satu per satu. Belum ada koneksi ke Android, Google Sheets, atau internet.", FontSize = 12, TextWrapping = TextWrapping.Wrap, Foreground = Brush("#847D72"), MaxWidth = 680 });
+            stack.Children.Add(new TextBlock { Text = "Menu transaksi yang sudah aktif menggunakan database bersama Android / Google Sheets. Menu ini belum diaktifkan pada versi desktop.", FontSize = 12, TextWrapping = TextWrapping.Wrap, Foreground = Brush("#847D72"), MaxWidth = 680 });
             panel.Child = stack;
             DashboardContent.Children.Add(panel);
         }
@@ -155,6 +155,20 @@ namespace OptikLentera.Win7
             LoadExaminations();
 
             var root = new StackPanel();
+            var connectionBanner = new Border
+            {
+                Background = SharedApi.IsOnline ? Brush("#EAF5EC") : Brush("#FCEDEA"),
+                BorderBrush = SharedApi.IsOnline ? Brush("#8DBB94") : Brush("#D9A39A"),
+                BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(9),
+                Padding = new Thickness(12,9,12,9), Margin = new Thickness(0,0,0,14)
+            };
+            connectionBanner.Child = new TextBlock
+            {
+                Text = SharedApi.StatusText,
+                Foreground = SharedApi.IsOnline ? Brush("#28633A") : Brush("#8B352B"),
+                FontSize = 11, FontWeight = FontWeights.Bold, TextWrapping = TextWrapping.Wrap
+            };
+            root.Children.Add(connectionBanner);
             var today = DateTime.Today;
             var todayOrders = orders.Where(o => DashboardDate(o.Date).Date == today).ToList();
             var todayPayments = payments.Where(p => DashboardDate(p.Date).Date == today).ToList();
@@ -1857,7 +1871,7 @@ namespace OptikLentera.Win7
             catch { MessageBox.Show("Data pembayaran lokal belum dapat dibaca. File tidak dihapus.", "OPTIK LENTERA", MessageBoxButton.OK, MessageBoxImage.Warning); }
             try
             {
-                foreach (var row in SharedApi.ReadTable("DATA_PEMBAYARAN"))
+                foreach (var row in SharedApi.ReadTable("Data pembayaran"))
                 {
                     var receipt = SharedApi.Text(row, "Nomor Kuitansi", "No. Kuitansi", "Nomor Kwitansi", "No Kwitansi");
                     var invoice = SharedApi.Text(row, "Nomor Invoice", "No. Invoice", "Invoice");
@@ -1974,7 +1988,7 @@ namespace OptikLentera.Win7
             catch { MessageBox.Show("Data pesanan lokal belum dapat dibaca. File tidak dihapus.", "OPTIK LENTERA", MessageBoxButton.OK, MessageBoxImage.Warning); }
             try
             {
-                foreach (var row in SharedApi.ReadTable("DATA_PESANAN"))
+                foreach (var row in SharedApi.ReadTable("Data pesanan"))
                 {
                     var invoice = SharedApi.Text(row, "Nomor Invoice", "No. Invoice", "Invoice");
                     var item = new Order {
@@ -2221,7 +2235,7 @@ namespace OptikLentera.Win7
                 if (String.IsNullOrWhiteSpace(order.InvoiceVerificationUrl)) order.InvoiceVerificationUrl = ApiResultText(result, "verificationUrl");
                 if (String.IsNullOrWhiteSpace(order.InvoiceNumber)) throw new InvalidOperationException("Server tidak mengembalikan nomor invoice.");
                 order.ApiSynced = true;
-                SharedApi.Invalidate("DATA_PESANAN");
+                SharedApi.Invalidate("Data pesanan");
                 return true;
             }
             catch { return false; }
@@ -2243,7 +2257,7 @@ namespace OptikLentera.Win7
                 payment.ReceiptNumber = receipt;
                 payment.ReceiptPdf = ApiResultText(result, "receiptPdf");
                 payment.ApiSynced = true;
-                SharedApi.Invalidate("DATA_PEMBAYARAN");
+                SharedApi.Invalidate("Data pembayaran");
                 return true;
             }
             catch { return false; }
@@ -2283,7 +2297,7 @@ namespace OptikLentera.Win7
             catch { MessageBox.Show("Data pelanggan lokal belum dapat dibaca. File tidak dihapus.", "OPTIK LENTERA", MessageBoxButton.OK, MessageBoxImage.Warning); }
             try
             {
-                foreach (var row in SharedApi.ReadTable("DATA_PESANAN"))
+                foreach (var row in SharedApi.ReadTable("Data pesanan"))
                 {
                     var name = SharedApi.Text(row, "Nama pelanggan", "Nama Pelanggan");
                     var phone = SharedApi.Text(row, "Nomor HP / WhatsApp", "Nomor HP/WA", "No. WhatsApp", "Nomor WhatsApp");
