@@ -1500,38 +1500,15 @@ namespace OptikLentera.Win7
     
                     int paperWidth = (int)Math.Round(220.0 / 25.4 * 100.0);
                     int paperHeight = (int)Math.Round(140.0 / 25.4 * 100.0);
-                    // GDI PaperSize stores the unrotated form dimensions. For a
-                    // 220 x 140 mm landscape sheet, request the 140 x 220 mm base
-                    // form and let Landscape rotate it once into 220 x 140 mm.
-                    System.Drawing.Printing.PaperSize selectedPaper = null;
-                    bool selectedBasePortrait = false;
-                    foreach (System.Drawing.Printing.PaperSize candidate in printerDocument.PrinterSettings.PaperSizes)
-                    {
-                        bool portraitBase = Math.Abs(candidate.Width - paperHeight) <= 2 &&
-                                            Math.Abs(candidate.Height - paperWidth) <= 2;
-                        if (portraitBase)
-                        {
-                            selectedPaper = candidate;
-                            selectedBasePortrait = true;
-                            break;
-                        }
-                        bool alreadyLandscape = Math.Abs(candidate.Width - paperWidth) <= 2 &&
-                                                Math.Abs(candidate.Height - paperHeight) <= 2;
-                        if (alreadyLandscape && selectedPaper == null)
-                        {
-                            selectedPaper = candidate;
-                            selectedBasePortrait = false;
-                        }
-                    }
-                    if (selectedPaper == null)
-                    {
-                        selectedPaper = new System.Drawing.Printing.PaperSize(
-                            "OPTIK LENTERA 140x220 mm base", paperHeight, paperWidth);
-                        selectedBasePortrait = true;
-                    }
-    
+
+                    // Request the actual media in its final landscape dimensions.
+                    // Do not depend on driver-side portrait-to-landscape rotation:
+                    // legacy Epson continuous-form drivers can otherwise retain
+                    // the portrait feed length and emit a trailing edge-only page.
+                    var selectedPaper = new System.Drawing.Printing.PaperSize(
+                        "OPTIK LENTERA 220x140 mm LANDSCAPE", paperWidth, paperHeight);
                     printerDocument.DefaultPageSettings.PaperSize = selectedPaper;
-                    printerDocument.DefaultPageSettings.Landscape = landscape && selectedBasePortrait;
+                    printerDocument.DefaultPageSettings.Landscape = false;
                     printerDocument.DefaultPageSettings.Margins = new System.Drawing.Printing.Margins(0, 0, 0, 0);
                     printerDocument.OriginAtMargins = false;
                     printerDocument.PrintController = new System.Drawing.Printing.StandardPrintController();
