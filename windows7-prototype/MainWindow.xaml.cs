@@ -1871,7 +1871,7 @@ namespace OptikLentera.Win7
             catch { MessageBox.Show("Data pembayaran lokal belum dapat dibaca. File tidak dihapus.", "OPTIK LENTERA", MessageBoxButton.OK, MessageBoxImage.Warning); }
             try
             {
-                foreach (var row in SharedApi.ReadTable("Data pembayaran"))
+                foreach (var row in SharedApi.ReadTable("DATA_PEMBAYARAN"))
                 {
                     var receipt = SharedApi.Text(row, "Nomor Kuitansi", "No. Kuitansi", "Nomor Kwitansi", "No Kwitansi");
                     var invoice = SharedApi.Text(row, "Nomor Invoice", "No. Invoice", "Invoice");
@@ -1988,7 +1988,7 @@ namespace OptikLentera.Win7
             catch { MessageBox.Show("Data pesanan lokal belum dapat dibaca. File tidak dihapus.", "OPTIK LENTERA", MessageBoxButton.OK, MessageBoxImage.Warning); }
             try
             {
-                foreach (var row in SharedApi.ReadTable("Data pesanan"))
+                foreach (var row in SharedApi.ReadTable("DATA_PESANAN"))
                 {
                     var invoice = SharedApi.Text(row, "Nomor Invoice", "No. Invoice", "Invoice");
                     var item = new Order {
@@ -2235,7 +2235,7 @@ namespace OptikLentera.Win7
                 if (String.IsNullOrWhiteSpace(order.InvoiceVerificationUrl)) order.InvoiceVerificationUrl = ApiResultText(result, "verificationUrl");
                 if (String.IsNullOrWhiteSpace(order.InvoiceNumber)) throw new InvalidOperationException("Server tidak mengembalikan nomor invoice.");
                 order.ApiSynced = true;
-                SharedApi.Invalidate("Data pesanan");
+                SharedApi.Invalidate("DATA_PESANAN");
                 return true;
             }
             catch { return false; }
@@ -2257,7 +2257,7 @@ namespace OptikLentera.Win7
                 payment.ReceiptNumber = receipt;
                 payment.ReceiptPdf = ApiResultText(result, "receiptPdf");
                 payment.ApiSynced = true;
-                SharedApi.Invalidate("Data pembayaran");
+                SharedApi.Invalidate("DATA_PEMBAYARAN");
                 return true;
             }
             catch { return false; }
@@ -2297,7 +2297,7 @@ namespace OptikLentera.Win7
             catch { MessageBox.Show("Data pelanggan lokal belum dapat dibaca. File tidak dihapus.", "OPTIK LENTERA", MessageBoxButton.OK, MessageBoxImage.Warning); }
             try
             {
-                foreach (var row in SharedApi.ReadTable("Data pesanan"))
+                foreach (var row in SharedApi.ReadTable("DATA_PESANAN"))
                 {
                     var name = SharedApi.Text(row, "Nama pelanggan", "Nama Pelanggan");
                     var phone = SharedApi.Text(row, "Nomor HP / WhatsApp", "Nomor HP/WA", "No. WhatsApp", "Nomor WhatsApp");
