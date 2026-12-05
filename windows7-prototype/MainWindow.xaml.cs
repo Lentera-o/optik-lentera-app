@@ -877,7 +877,7 @@ namespace OptikLentera.Win7
             page.Children.Add(title);
 
             string invoiceSuffix = new string((order.OrderKey ?? order.OrderId ?? "ORDER").Where(char.IsLetterOrDigit).Take(6).ToArray()).ToUpperInvariant();
-            string invoiceNo = "INV-" + order.Date.Replace("-", "") + "-" + invoiceSuffix;
+            string invoiceNo = !String.IsNullOrWhiteSpace(order.InvoiceNumber) ? order.InvoiceNumber : "BELUM TERSINKRON";
 
             var details = new Grid { Margin = new Thickness(12, 2, 12, 4) };
             details.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.55, GridUnitType.Star) });
@@ -979,8 +979,10 @@ namespace OptikLentera.Win7
 
             string docNumber = payment == null ? invoiceNo : payment.ReceiptNumber;
             string qrPayload = payment == null
-                ? "OL|INV|" + docNumber + "|" + order.CustomerName + "|" + order.Total.ToString("0")
-                : "OL|KW|" + docNumber + "|" + invoiceNo + "|" + payment.Date + "|" + payment.Amount.ToString("0") + "|" + Math.Max(0, order.Total - PaidForOrder(order)).ToString("0");
+                ? (!String.IsNullOrWhiteSpace(order.InvoiceVerificationUrl) ? order.InvoiceVerificationUrl :
+                    (!String.IsNullOrWhiteSpace(order.InvoicePdf) ? order.InvoicePdf : "OL|INV|" + docNumber + "|" + order.CustomerName + "|" + order.Total.ToString("0")))
+                : (!String.IsNullOrWhiteSpace(payment.ReceiptPdf) ? payment.ReceiptPdf :
+                    "OL|KW|" + docNumber + "|" + invoiceNo + "|" + payment.Date + "|" + payment.Amount.ToString("0") + "|" + Math.Max(0, order.Total - PaidForOrder(order)).ToString("0"));
             var qrStack = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
             qrStack.Children.Add(new Image { Source = CreateQrImage(qrPayload), Width = 70, Height = 70, Stretch = Stretch.Uniform, HorizontalAlignment = HorizontalAlignment.Center });
             qrStack.Children.Add(new TextBlock { Text = "QR DOKUMEN", FontSize = 7, TextAlignment = TextAlignment.Center });
@@ -1104,6 +1106,7 @@ namespace OptikLentera.Win7
         {
             var order = documentOrderBox == null ? null : documentOrderBox.SelectedItem as Order;
             if (order == null) { documentStatus.Text = "Pilih pesanan terlebih dahulu."; return; }
+            if (!order.ApiSynced || String.IsNullOrWhiteSpace(order.InvoiceNumber)) { documentStatus.Text = "Invoice belum tersinkron ke server. Cetak setelah koneksi berhasil."; return; }
             PrintDocumentVisual(MakeDocumentContent("INVOICE PESANAN", order, null, true), "Invoice OPTIK LENTERA", true);
         }
 
@@ -1112,6 +1115,7 @@ namespace OptikLentera.Win7
             var order = documentOrderBox == null ? null : documentOrderBox.SelectedItem as Order;
             var payment = documentPaymentBox == null ? null : documentPaymentBox.SelectedItem as Payment;
             if (order == null || payment == null) { documentStatus.Text = "Pilih pembayaran untuk mencetak kuitansi."; return; }
+            if (!payment.ApiSynced || String.IsNullOrWhiteSpace(payment.ReceiptNumber) || payment.ReceiptNumber.StartsWith("MENUNGGU-", StringComparison.OrdinalIgnoreCase)) { documentStatus.Text = "Kuitansi belum tersinkron ke server. Cetak setelah koneksi berhasil."; return; }
             PrintDocumentVisual(MakeDocumentContent("KUITANSI PEMBAYARAN", order, payment, true), "Kuitansi OPTIK LENTERA", true);
         }
 
@@ -1180,6 +1184,13 @@ namespace OptikLentera.Win7
                 root.Children.Add(new TextBlock { Text = exam.Notes, FontSize = 10, Foreground = Brush("#292823"), TextWrapping = TextWrapping.Wrap, TextTrimming = TextTrimming.CharacterEllipsis, MaxHeight = 24, Margin = new Thickness(0,0,0,5) });
             }
             root.Children.Add(new TextBlock { Text = "Terima kasih telah mempercayakan kebutuhan penglihatan Anda kepada OPTIK LENTERA.", FontSize = 9, Foreground = Brush("#777168"), TextAlignment = TextAlignment.Center, Margin = new Thickness(0,4,0,0) });
+            if (!String.IsNullOrWhiteSpace(exam.QrPayload))
+            {
+                var qrFooter = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0,5,0,0) };
+                qrFooter.Children.Add(new Image { Source = CreateQrImage(exam.QrPayload), Width = 54, Height = 54, Stretch = Stretch.Uniform });
+                qrFooter.Children.Add(new TextBlock { Text = "SCAN UNTUK VERIFIKASI RESEP", FontSize = 8, FontWeight = FontWeights.Bold, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8,0,0,0) });
+                root.Children.Add(qrFooter);
+            }
             return root;
         }
 
@@ -1854,6 +1865,7 @@ namespace OptikLentera.Win7
                     var linked = orders.FirstOrDefault(x => String.Equals(x.InvoiceNumber, invoice, StringComparison.OrdinalIgnoreCase));
                     payments.Add(new Payment {
                         ReceiptNumber = receipt, InvoiceNumber = invoice, OrderKey = invoice, ApiSynced = true,
+                        ReceiptPdf = SharedApi.Text(row, "PDF Kuitansi", "Link PDF Kuitansi", "Receipt PDF"),
                         OrderDate = linked == null ? "" : linked.Date,
                         CustomerName = linked == null ? SharedApi.Text(row, "Nama pelanggan", "Nama Pelanggan") : linked.CustomerName,
                         CustomerPhone = linked == null ? "" : linked.CustomerPhone,
@@ -1967,6 +1979,8 @@ namespace OptikLentera.Win7
                     var invoice = SharedApi.Text(row, "Nomor Invoice", "No. Invoice", "Invoice");
                     var item = new Order {
                         OrderId = invoice, InvoiceNumber = invoice, ApiSynced = true,
+                        InvoicePdf = SharedApi.Text(row, "PDF Invoice", "Link PDF Invoice", "Invoice PDF"),
+                        InvoiceVerificationUrl = SharedApi.Text(row, "URL Verifikasi Invoice", "Link Verifikasi Invoice", "QR Invoice"),
                         Date = SharedApi.Text(row, "Cap waktu", "Tanggal Pesanan", "Tanggal"),
                         CustomerName = SharedApi.Text(row, "Nama pelanggan", "Nama Pelanggan"),
                         CustomerPhone = SharedApi.Text(row, "Nomor HP / WhatsApp", "Nomor HP/WA", "Nomor WhatsApp"),
@@ -2131,7 +2145,9 @@ namespace OptikLentera.Win7
             examCustomerBox.Clear(); odSphBox.Clear(); odCylBox.Clear(); odAxisBox.Clear(); odAddBox.Clear(); odPdBox.Clear();
             osSphBox.Clear(); osCylBox.Clear(); osAxisBox.Clear(); osAddBox.Clear(); osPdBox.Clear(); examNotesBox.Clear();
             ApplyExaminationSearch();
-            examStatus.Text = "Pemeriksaan berhasil disimpan secara lokal.";
+            examStatus.Text = record.ApiSynced
+                ? "Pemeriksaan tersimpan di database bersama. ID: " + record.ExamId
+                : "Pemeriksaan tersimpan lokal, belum terkirim ke server. Akan dicoba lagi saat data dimuat.";
         }
 
         private string Read(TextBox box) { return (box.Text ?? "").Trim(); }
@@ -2200,6 +2216,9 @@ namespace OptikLentera.Win7
                 };
                 var result = SharedApi.Send("createOrder", data, order.ApiRequestId);
                 order.InvoiceNumber = ApiResultText(result, "invoice");
+                order.InvoicePdf = ApiResultText(result, "invoicePdf");
+                order.InvoiceVerificationUrl = ApiResultText(result, "invoiceVerificationUrl");
+                if (String.IsNullOrWhiteSpace(order.InvoiceVerificationUrl)) order.InvoiceVerificationUrl = ApiResultText(result, "verificationUrl");
                 if (String.IsNullOrWhiteSpace(order.InvoiceNumber)) throw new InvalidOperationException("Server tidak mengembalikan nomor invoice.");
                 order.ApiSynced = true;
                 SharedApi.Invalidate("DATA_PESANAN");
@@ -2221,7 +2240,9 @@ namespace OptikLentera.Win7
                 }, payment.ApiRequestId);
                 var receipt = ApiResultText(result, "receipt");
                 if (String.IsNullOrWhiteSpace(receipt)) throw new InvalidOperationException("Server tidak mengembalikan nomor kuitansi.");
-                payment.ReceiptNumber = receipt; payment.ApiSynced = true;
+                payment.ReceiptNumber = receipt;
+                payment.ReceiptPdf = ApiResultText(result, "receiptPdf");
+                payment.ApiSynced = true;
                 SharedApi.Invalidate("DATA_PEMBAYARAN");
                 return true;
             }
@@ -2336,6 +2357,8 @@ namespace OptikLentera.Win7
         {
             public string OrderId { get; set; }
             public string InvoiceNumber { get; set; }
+            public string InvoicePdf { get; set; }
+            public string InvoiceVerificationUrl { get; set; }
             public string ApiRequestId { get; set; }
             public bool ApiSynced { get; set; }
             public string PaymentLabel { get { return Date + " • " + CustomerName + " • Rp " + Total.ToString("N0"); } }
@@ -2367,6 +2390,7 @@ namespace OptikLentera.Win7
             public string ApiRequestId { get; set; }
             public bool ApiSynced { get; set; }
             public string Category { get; set; }
+            public string ReceiptPdf { get; set; }
             public string OrderKey { get; set; }
             public string OrderDate { get; set; }
             public string CustomerName { get; set; }

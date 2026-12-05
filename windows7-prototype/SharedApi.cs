@@ -51,7 +51,7 @@ namespace OptikLentera.Win7
             object rawRows;
             if (response.TryGetValue("rows", out rawRows))
             {
-                var list = rawRows as ArrayList;
+                var list = rawRows as IEnumerable;
                 if (list != null)
                 {
                     foreach (var item in list)
