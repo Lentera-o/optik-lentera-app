@@ -57,8 +57,32 @@ namespace OptikLentera.Win7
             examinationFile = Path.Combine(folder, "pemeriksaan.json");
             orderFile = Path.Combine(folder, "pesanan.json");
             paymentFile = Path.Combine(folder, "pembayaran.json");
+            ClearDummyLocalDataOnce(folder);
             DashboardContent.Children.Clear();
             BuildDashboardPlaceholder();
+        }
+
+        // Hanya membersihkan data contoh Windows satu kali. Data Android/Sheets tidak disentuh.
+        // Marker mencegah penghapusan ulang setelah aplikasi dipakai untuk transaksi sungguhan.
+        private void ClearDummyLocalDataOnce(string folder)
+        {
+            var marker = Path.Combine(folder, "dummy-local-data-cleared-v1.flag");
+            if (File.Exists(marker)) return;
+            try
+            {
+                if (!Directory.Exists(folder)) Directory.CreateDirectory(folder);
+                var files = new[] { customerFile, examinationFile, orderFile, paymentFile };
+                foreach (var path in files)
+                {
+                    if (File.Exists(path)) File.Delete(path);
+                }
+                File.WriteAllText(marker, "Dummy Windows data cleared once.");
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Data contoh Windows belum seluruhnya dapat dibersihkan: " + ex.Message,
+                    "OPTIK LENTERA", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
         }
 
         private void Navigate_Click(object sender, RoutedEventArgs e)
