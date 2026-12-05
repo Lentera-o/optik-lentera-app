@@ -2015,30 +2015,40 @@ namespace OptikLentera.Win7
         {
             if (examinations.Count == 0) LoadExaminations();
             orders.Clear();
-            try { if (File.Exists(orderFile)) { var loaded = new JavaScriptSerializer().Deserialize<List<Order>>(File.ReadAllText(orderFile)); if (loaded != null) foreach (var item in loaded) orders.Add(item); } }
-            catch { MessageBox.Show("Data pesanan lokal belum dapat dibaca. File tidak dihapus.", "OPTIK LENTERA", MessageBoxButton.OK, MessageBoxImage.Warning); }
+            try
+            {
+                if (File.Exists(orderFile))
+                {
+                    var loaded = new JavaScriptSerializer().Deserialize<List<Order>>(File.ReadAllText(orderFile));
+                    if (loaded != null) foreach (var saved in loaded) orders.Add(saved);
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Data pesanan lokal belum dapat dibaca. File tidak dihapus. " + ex.Message,
+                    "OPTIK LENTERA", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+
             try
             {
                 foreach (var row in SharedApi.ReadTable("DATA_PESANAN"))
                 {
-                    var invoice = SharedApi.Text(row, "Nomor Invoice", "No. Invoice", "Invoice");
-                    var item = new Order {
+                    var invoice = SharedApi.Text(row, "Nomor Invoice", "No. Invoice", "No Invoice", "Invoice");
+                    var item = new Order
+                    {
                         OrderId = invoice, InvoiceNumber = invoice, ApiSynced = true,
                         InvoicePdf = SharedApi.Text(row, "PDF Invoice", "Link PDF Invoice", "Invoice PDF"),
                         InvoiceVerificationUrl = SharedApi.Text(row, "URL Verifikasi Invoice", "Link Verifikasi Invoice", "QR Invoice"),
-                        Date = SharedApi.Text(row, "Cap waktu", "Tanggal Pesanan", "Tanggal"),
-                        CustomerName = SharedApi.Text(row, "Nama pelanggan", "Nama Pelanggan"),
-                        CustomerPhone = SharedApi.Text(row, "Nomor HP / WhatsApp", "Nomor HP/WA", "Nomor WhatsApp"),
+                        Date = SharedApi.Text(row, "Cap waktu", "Tanggal Pesanan", "Tanggal", "Timestamp"),
+                        CustomerName = SharedApi.Text(row, "Nama pelanggan", "Nama Pelanggan", "Nama"),
+                        CustomerPhone = SharedApi.Text(row, "Nomor HP / WhatsApp", "Nomor HP/WA", "Nomor WhatsApp", "No HP", "No. HP"),
                         FrameBrand = SharedApi.Text(row, "Frame - merek model warna", "Frame - merek / model / warna", "Frame - Keterangan", "Deskripsi frame", "Frame", "Merek frame"),
                         FramePrice = SharedApi.Money(row, "Harga frame", "Harga Frame", "Harga frame (Rp)", "Harga Frame (Rp)", "Frame - Harga", "Frame - harga", "Biaya frame", "Harga bingkai"),
-                        if (FramePrice == 0) FramePrice = SharedApi.MoneyByTokens(row, "harga", "frame"),
                         LensType = SharedApi.Text(row, "Jenis lensa", "Tipe lensa"),
                         LensSize = SharedApi.Text(row, "Lensa - jenis ukuran coating", "Lensa - jenis / ukuran / coating", "Lensa - Keterangan", "Deskripsi lensa", "Lensa", "Ukuran lensa", "Indeks lensa"),
                         LensPrice = SharedApi.Money(row, "Harga lensa", "Harga Lensa", "Harga lensa (Rp)", "Harga Lensa (Rp)", "Lensa - Harga", "Lensa - harga", "Biaya lensa"),
-                        if (LensPrice == 0) LensPrice = SharedApi.MoneyByTokens(row, "harga", "lensa"),
                         OtherItem = SharedApi.Text(row, "Lain-lain", "Lain-lain - Keterangan", "Lain-lain - keterangan", "Keterangan biaya lain", "Barang tambahan", "Item tambahan"),
                         OtherPrice = SharedApi.Money(row, "Harga lain-lain", "Harga lain lain", "Lain-lain - Harga", "Lain-lain - harga", "Harga tambahan", "Harga lainnya", "Biaya tambahan"),
-                        if (OtherPrice == 0) OtherPrice = SharedApi.MoneyByTokens(row, "harga", "lain"),
                         StoredTotal = SharedApi.Money(row, "Total", "Total Pesanan", "Total harga", "Jumlah total"),
                         InitialPayment = SharedApi.Money(row, "DP Awal", "Uang muka", "DP"),
                         TotalPaid = SharedApi.Money(row, "Total Dibayar", "Total pembayaran", "Sudah Dibayar"),
@@ -2046,27 +2056,47 @@ namespace OptikLentera.Win7
                         Status = SharedApi.Text(row, "Status Pesanan", "Status"),
                         Doctor = SharedApi.Text(row, "Dokter / Optometris", "Dokter", "Optometris", "Pemeriksa"),
                         Address = SharedApi.Text(row, "Alamat pelanggan", "Alamat"),
-                        ODSPH = SharedApi.Text(row, "OD SPH", "SPH OD", "SPH (OD)", "OD - SPH"), ODCYL = SharedApi.Text(row, "OD CYL", "CYL OD", "CYL (OD)", "OD - CYL"), ODAXIS = SharedApi.Text(row, "OD AXIS", "AXIS OD", "AXIS (OD)", "OD - AXIS"), ODADD = SharedApi.Text(row, "OD ADD", "ADD OD", "ADD (OD)", "OD - ADD"), ODPD = SharedApi.Text(row, "OD PD", "PD OD", "PD (OD)", "OD - PD"),
-                        if (String.IsNullOrWhiteSpace(ODSPH)) ODSPH = SharedApi.TextByTokens(row, "od", "sph");
-                        if (String.IsNullOrWhiteSpace(ODCYL)) ODCYL = SharedApi.TextByTokens(row, "od", "cyl");
-                        if (String.IsNullOrWhiteSpace(ODAXIS)) ODAXIS = SharedApi.TextByTokens(row, "od", "axis");
-                        if (String.IsNullOrWhiteSpace(ODADD)) ODADD = SharedApi.TextByTokens(row, "od", "add");
-                        if (String.IsNullOrWhiteSpace(ODPD)) ODPD = SharedApi.TextByTokens(row, "od", "pd");
-                        OSSPH = SharedApi.Text(row, "OS SPH", "SPH OS", "SPH (OS)", "OS - SPH"), OSCYL = SharedApi.Text(row, "OS CYL", "CYL OS", "CYL (OS)", "OS - CYL"), OSAXIS = SharedApi.Text(row, "OS AXIS", "AXIS OS", "AXIS (OS)", "OS - AXIS"), OSADD = SharedApi.Text(row, "OS ADD", "ADD OS", "ADD (OS)", "OS - ADD"), OSPD = SharedApi.Text(row, "OS PD", "PD OS", "PD (OS)", "OS - PD"),
-                        if (String.IsNullOrWhiteSpace(OSSPH)) OSSPH = SharedApi.TextByTokens(row, "os", "sph");
-                        if (String.IsNullOrWhiteSpace(OSCYL)) OSCYL = SharedApi.TextByTokens(row, "os", "cyl");
-                        if (String.IsNullOrWhiteSpace(OSAXIS)) OSAXIS = SharedApi.TextByTokens(row, "os", "axis");
-                        if (String.IsNullOrWhiteSpace(OSADD)) OSADD = SharedApi.TextByTokens(row, "os", "add");
-                        if (String.IsNullOrWhiteSpace(OSPD)) OSPD = SharedApi.TextByTokens(row, "os", "pd");
+                        ODSPH = SharedApi.Text(row, "OD SPH", "SPH OD", "SPH (OD)", "OD - SPH"),
+                        ODCYL = SharedApi.Text(row, "OD CYL", "CYL OD", "CYL (OD)", "OD - CYL"),
+                        ODAXIS = SharedApi.Text(row, "OD AXIS", "AXIS OD", "AXIS (OD)", "OD - AXIS"),
+                        ODADD = SharedApi.Text(row, "OD ADD", "ADD OD", "ADD (OD)", "OD - ADD"),
+                        ODPD = SharedApi.Text(row, "OD PD", "PD OD", "PD (OD)", "OD - PD"),
+                        OSSPH = SharedApi.Text(row, "OS SPH", "SPH OS", "SPH (OS)", "OS - SPH"),
+                        OSCYL = SharedApi.Text(row, "OS CYL", "CYL OS", "CYL (OS)", "OS - CYL"),
+                        OSAXIS = SharedApi.Text(row, "OS AXIS", "AXIS OS", "AXIS (OS)", "OS - AXIS"),
+                        OSADD = SharedApi.Text(row, "OS ADD", "ADD OS", "ADD (OS)", "OS - ADD"),
+                        OSPD = SharedApi.Text(row, "OS PD", "PD OS", "PD (OS)", "OS - PD"),
                         PrescriptionNotes = SharedApi.Text(row, "Catatan resep", "Catatan Pemeriksaan"),
                         Notes = SharedApi.Text(row, "Catatan invoice", "Catatan", "Catatan pesanan")
                     };
-                    if (invoice.Length > 0 && !orders.Any(x => String.Equals(x.InvoiceNumber, invoice, StringComparison.OrdinalIgnoreCase))) orders.Add(item);
+
+                    // Header lama kadang menaruh OD/OS di belakang nama parameter.
+                    if (item.FramePrice == 0) item.FramePrice = SharedApi.MoneyByTokens(row, "harga", "frame");
+                    if (item.LensPrice == 0) item.LensPrice = SharedApi.MoneyByTokens(row, "harga", "lensa");
+                    if (item.OtherPrice == 0) item.OtherPrice = SharedApi.MoneyByTokens(row, "harga", "lain");
+                    if (String.IsNullOrWhiteSpace(item.ODSPH)) item.ODSPH = SharedApi.TextByTokens(row, "od", "sph");
+                    if (String.IsNullOrWhiteSpace(item.ODCYL)) item.ODCYL = SharedApi.TextByTokens(row, "od", "cyl");
+                    if (String.IsNullOrWhiteSpace(item.ODAXIS)) item.ODAXIS = SharedApi.TextByTokens(row, "od", "axis");
+                    if (String.IsNullOrWhiteSpace(item.ODADD)) item.ODADD = SharedApi.TextByTokens(row, "od", "add");
+                    if (String.IsNullOrWhiteSpace(item.ODPD)) item.ODPD = SharedApi.TextByTokens(row, "od", "pd");
+                    if (String.IsNullOrWhiteSpace(item.OSSPH)) item.OSSPH = SharedApi.TextByTokens(row, "os", "sph");
+                    if (String.IsNullOrWhiteSpace(item.OSCYL)) item.OSCYL = SharedApi.TextByTokens(row, "os", "cyl");
+                    if (String.IsNullOrWhiteSpace(item.OSAXIS)) item.OSAXIS = SharedApi.TextByTokens(row, "os", "axis");
+                    if (String.IsNullOrWhiteSpace(item.OSADD)) item.OSADD = SharedApi.TextByTokens(row, "os", "add");
+                    if (String.IsNullOrWhiteSpace(item.OSPD)) item.OSPD = SharedApi.TextByTokens(row, "os", "pd");
+
+                    if (!String.IsNullOrWhiteSpace(invoice) &&
+                        !orders.Any(x => String.Equals(x.InvoiceNumber, invoice, StringComparison.OrdinalIgnoreCase)))
+                        orders.Add(item);
                 }
-                foreach (var pending in orders.Where(x => !x.ApiSynced && !String.IsNullOrWhiteSpace(x.ApiRequestId)).ToList()) TrySendOrder(pending);
+                foreach (var pending in orders.Where(x => !x.ApiSynced && !String.IsNullOrWhiteSpace(x.ApiRequestId)).ToList())
+                    TrySendOrder(pending);
                 SaveOrders();
             }
-            catch { }
+            catch (Exception ex)
+            {
+                if (orderStatus != null) orderStatus.Text = "Gagal membaca pesanan: " + ex.Message;
+            }
         }
 
         private bool SaveOrders()
