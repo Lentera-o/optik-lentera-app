@@ -1514,8 +1514,20 @@ namespace OptikLentera.Win7
                 printerDocument.PrintController = new System.Drawing.Printing.StandardPrintController();
 
                 Exception physicalPrintError = null;
+                int physicalPageCount = 0;
                 printerDocument.PrintPage += (sender, printArgs) =>
                 {
+                    // This form is deliberately one page. Some legacy Epson
+                    // continuous-form drivers report a trailing printable band
+                    // as a second GDI page; never send that spill page.
+                    physicalPageCount++;
+                    printArgs.HasMorePages = false;
+                    if (physicalPageCount > 1)
+                    {
+                        printArgs.Cancel = true;
+                        return;
+                    }
+
                     System.Drawing.RectangleF printable = printArgs.Graphics.VisibleClipBounds;
                     if (landscape && printable.Width <= printable.Height)
                     {
@@ -1536,6 +1548,12 @@ namespace OptikLentera.Win7
                     float drawX = printable.Left + (printable.Width - drawWidth) / 2f;
                     float drawY = printable.Top + (printable.Height - drawHeight) / 2f;
 
+                    // Hard-clip raster output to the single printable rectangle.
+                    // This prevents edge pixels from overflowing into a second
+                    // form feed on continuous stationery.
+                    var graphicsState = printArgs.Graphics.Save();
+                    printArgs.Graphics.SetClip(printable);
+
                     var bitmapEncoder = new BmpBitmapEncoder();
                     bitmapEncoder.Frames.Add(BitmapFrame.Create(previewBitmap));
                     using (var bitmapStream = new MemoryStream())
@@ -1550,6 +1568,7 @@ namespace OptikLentera.Win7
                                 new System.Drawing.RectangleF(drawX, drawY, drawWidth, drawHeight));
                         }
                     }
+                    printArgs.Graphics.Restore(graphicsState);
                     printArgs.HasMorePages = false;
                 };
 
