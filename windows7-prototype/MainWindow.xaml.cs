@@ -36,6 +36,8 @@ namespace OptikLentera.Win7
         private string orderFile;
         private ComboBox orderCustomerBox;
         private TextBox orderDateBox, frameBrandBox, frameModelBox, frameColorBox, framePriceBox;
+        private TextBox orderDoctorBox, orderRxNoteBox, orderOdSphBox, orderOdCylBox, orderOdAxisBox, orderOdAddBox, orderOdPdBox;
+        private TextBox orderOsSphBox, orderOsCylBox, orderOsAxisBox, orderOsAddBox, orderOsPdBox;
         private TextBox lensTypeBox, lensSizeBox, lensCoatingBox, lensPriceBox, otherItemBox, otherPriceBox, orderNotesBox, orderSearchBox;
         private TextBlock orderTotalText, orderStatus, orderCount;
         private DataGrid orderGrid;
@@ -553,6 +555,28 @@ namespace OptikLentera.Win7
             orderDateBox = AddField(identity, "Tanggal pesanan", 0, 1);
             orderDateBox.Text = DateTime.Now.ToString("dd-MM-yyyy");
             formStack.Children.Add(identity);
+
+            formStack.Children.Add(SectionCaption("DATA RESEP MATA — SAMA SEPERTI ANDROID"));
+            var rxDoctorGrid = MakeInputGrid();
+            orderDoctorBox = AddField(rxDoctorGrid, "Dokter / optometris", 0, 0);
+            formStack.Children.Add(rxDoctorGrid);
+            var odGrid = MakeInputGrid();
+            orderOdSphBox = AddField(odGrid, "OD SPH", 0, 0);
+            orderOdCylBox = AddField(odGrid, "OD CYL", 0, 1);
+            orderOdAxisBox = AddField(odGrid, "OD AXIS", 0, 2);
+            orderOdAddBox = AddField(odGrid, "OD ADD", 1, 0);
+            orderOdPdBox = AddField(odGrid, "OD PD", 1, 1);
+            formStack.Children.Add(odGrid);
+            var osGrid = MakeInputGrid();
+            orderOsSphBox = AddField(osGrid, "OS SPH", 0, 0);
+            orderOsCylBox = AddField(osGrid, "OS CYL", 0, 1);
+            orderOsAxisBox = AddField(osGrid, "OS AXIS", 0, 2);
+            orderOsAddBox = AddField(osGrid, "OS ADD", 1, 0);
+            orderOsPdBox = AddField(osGrid, "OS PD", 1, 1);
+            formStack.Children.Add(osGrid);
+            var rxNoteGrid = MakeInputGrid();
+            orderRxNoteBox = AddField(rxNoteGrid, "Catatan resep", 0, 0);
+            formStack.Children.Add(rxNoteGrid);
 
             formStack.Children.Add(SectionCaption("DETAIL FRAME"));
             var frameGrid = MakeInputGrid();
@@ -1954,6 +1978,8 @@ namespace OptikLentera.Win7
             var record = new Order {
                 OrderId = Guid.NewGuid().ToString("N"), ApiRequestId = Guid.NewGuid().ToString("N"), ApiSynced = false,
                 Date = Read(orderDateBox), CustomerName = customer.Name, CustomerPhone = customer.Phone,
+                Doctor = Read(orderDoctorBox), ODSPH = Read(orderOdSphBox), ODCYL = Read(orderOdCylBox), ODAXIS = Read(orderOdAxisBox), ODADD = Read(orderOdAddBox), ODPD = Read(orderOdPdBox),
+                OSSPH = Read(orderOsSphBox), OSCYL = Read(orderOsCylBox), OSAXIS = Read(orderOsAxisBox), OSADD = Read(orderOsAddBox), OSPD = Read(orderOsPdBox), PrescriptionNotes = Read(orderRxNoteBox),
                 FrameBrand = Read(frameBrandBox), FrameModel = Read(frameModelBox), FrameColor = Read(frameColorBox), FramePrice = framePrice,
                 LensType = Read(lensTypeBox), LensSize = Read(lensSizeBox), LensCoating = Read(lensCoatingBox), LensPrice = lensPrice,
                 OtherItem = Read(otherItemBox), OtherPrice = otherPrice, Notes = Read(orderNotesBox)
@@ -1962,6 +1988,8 @@ namespace OptikLentera.Win7
             if (!SaveOrders()) { orders.Remove(record); orderStatus.Text = "Gagal menyimpan pesanan lokal."; return; }
             var sent = TrySendOrder(record);
             SaveOrders();
+            orderDoctorBox.Clear(); orderOdSphBox.Clear(); orderOdCylBox.Clear(); orderOdAxisBox.Clear(); orderOdAddBox.Clear(); orderOdPdBox.Clear();
+            orderOsSphBox.Clear(); orderOsCylBox.Clear(); orderOsAxisBox.Clear(); orderOsAddBox.Clear(); orderOsPdBox.Clear(); orderRxNoteBox.Clear();
             frameBrandBox.Clear(); frameModelBox.Clear(); frameColorBox.Clear(); framePriceBox.Clear();
             lensTypeBox.Clear(); lensSizeBox.Clear(); lensCoatingBox.Clear(); lensPriceBox.Clear();
             otherItemBox.Clear(); otherPriceBox.Clear(); orderNotesBox.Clear();
@@ -2001,19 +2029,19 @@ namespace OptikLentera.Win7
                         Date = SharedApi.Text(row, "Cap waktu", "Tanggal Pesanan", "Tanggal"),
                         CustomerName = SharedApi.Text(row, "Nama pelanggan", "Nama Pelanggan"),
                         CustomerPhone = SharedApi.Text(row, "Nomor HP / WhatsApp", "Nomor HP/WA", "Nomor WhatsApp"),
-                        FrameBrand = SharedApi.Text(row, "Frame - merek model warna", "Deskripsi frame", "Frame", "Merek frame"),
-                        FramePrice = SharedApi.Money(row, "Harga frame", "Harga Frame", "Harga frame (Rp)", "Harga Frame (Rp)", "Biaya frame", "Harga bingkai"),
+                        FrameBrand = SharedApi.Text(row, "Frame - merek model warna", "Frame - merek / model / warna", "Frame - Keterangan", "Deskripsi frame", "Frame", "Merek frame"),
+                        FramePrice = SharedApi.Money(row, "Harga frame", "Harga Frame", "Harga frame (Rp)", "Harga Frame (Rp)", "Frame - Harga", "Frame - harga", "Biaya frame", "Harga bingkai"),
                         LensType = SharedApi.Text(row, "Jenis lensa", "Tipe lensa"),
-                        LensSize = SharedApi.Text(row, "Lensa - jenis ukuran coating", "Deskripsi lensa", "Lensa", "Ukuran lensa", "Indeks lensa"),
-                        LensPrice = SharedApi.Money(row, "Harga lensa", "Harga Lensa", "Harga lensa (Rp)", "Harga Lensa (Rp)", "Biaya lensa"),
-                        OtherItem = SharedApi.Text(row, "Lain-lain", "Keterangan biaya lain", "Barang tambahan", "Item tambahan"),
-                        OtherPrice = SharedApi.Money(row, "Harga lain-lain", "Harga lain lain", "Harga tambahan", "Harga lainnya", "Biaya tambahan"),
+                        LensSize = SharedApi.Text(row, "Lensa - jenis ukuran coating", "Lensa - jenis / ukuran / coating", "Lensa - Keterangan", "Deskripsi lensa", "Lensa", "Ukuran lensa", "Indeks lensa"),
+                        LensPrice = SharedApi.Money(row, "Harga lensa", "Harga Lensa", "Harga lensa (Rp)", "Harga Lensa (Rp)", "Lensa - Harga", "Lensa - harga", "Biaya lensa"),
+                        OtherItem = SharedApi.Text(row, "Lain-lain", "Lain-lain - Keterangan", "Lain-lain - keterangan", "Keterangan biaya lain", "Barang tambahan", "Item tambahan"),
+                        OtherPrice = SharedApi.Money(row, "Harga lain-lain", "Harga lain lain", "Lain-lain - Harga", "Lain-lain - harga", "Harga tambahan", "Harga lainnya", "Biaya tambahan"),
                         StoredTotal = SharedApi.Money(row, "Total", "Total Pesanan", "Total harga", "Jumlah total"),
                         InitialPayment = SharedApi.Money(row, "DP Awal", "Uang muka", "DP"),
                         TotalPaid = SharedApi.Money(row, "Total Dibayar", "Total pembayaran", "Sudah Dibayar"),
                         Remaining = SharedApi.Money(row, "Sisa Tagihan", "Sisa", "Belum Dibayar"),
                         Status = SharedApi.Text(row, "Status Pesanan", "Status"),
-                        Doctor = SharedApi.Text(row, "Dokter / Optometris", "Dokter", "Optometris"),
+                        Doctor = SharedApi.Text(row, "Dokter / Optometris", "Dokter", "Optometris", "Pemeriksa"),
                         Address = SharedApi.Text(row, "Alamat pelanggan", "Alamat"),
                         ODSPH = SharedApi.Text(row, "OD SPH"), ODCYL = SharedApi.Text(row, "OD CYL"), ODAXIS = SharedApi.Text(row, "OD AXIS"), ODADD = SharedApi.Text(row, "OD ADD"), ODPD = SharedApi.Text(row, "OD PD"),
                         OSSPH = SharedApi.Text(row, "OS SPH"), OSCYL = SharedApi.Text(row, "OS CYL"), OSAXIS = SharedApi.Text(row, "OS AXIS"), OSADD = SharedApi.Text(row, "OS ADD"), OSPD = SharedApi.Text(row, "OS PD"),
@@ -2232,10 +2260,10 @@ namespace OptikLentera.Win7
                 {
                     { "orderDate", ParseLocalDate(order.Date).ToString("yyyy-MM-dd") },
                     { "name", order.CustomerName ?? "" }, { "phone", order.CustomerPhone ?? "" },
-                    { "address", customer == null ? "" : customer.Address ?? "" }, { "doctor", "" },
-                    { "odSph", exam == null ? "" : exam.ODSPH }, { "odCyl", exam == null ? "" : exam.ODCYL }, { "odAxis", exam == null ? "" : exam.ODAXIS }, { "odAdd", exam == null ? "" : exam.ODADD }, { "odPd", exam == null ? "" : exam.ODPD },
-                    { "osSph", exam == null ? "" : exam.OSSPH }, { "osCyl", exam == null ? "" : exam.OSCYL }, { "osAxis", exam == null ? "" : exam.OSAXIS }, { "osAdd", exam == null ? "" : exam.OSADD }, { "osPd", exam == null ? "" : exam.OSPD },
-                    { "lensType", order.LensType ?? "" }, { "rxNote", exam == null ? "" : exam.Notes ?? "" },
+                    { "address", customer == null ? order.Address ?? "" : customer.Address ?? "" }, { "doctor", order.Doctor ?? "" },
+                    { "odSph", !String.IsNullOrWhiteSpace(order.ODSPH) ? order.ODSPH : (exam == null ? "" : exam.ODSPH) }, { "odCyl", !String.IsNullOrWhiteSpace(order.ODCYL) ? order.ODCYL : (exam == null ? "" : exam.ODCYL) }, { "odAxis", !String.IsNullOrWhiteSpace(order.ODAXIS) ? order.ODAXIS : (exam == null ? "" : exam.ODAXIS) }, { "odAdd", !String.IsNullOrWhiteSpace(order.ODADD) ? order.ODADD : (exam == null ? "" : exam.ODADD) }, { "odPd", !String.IsNullOrWhiteSpace(order.ODPD) ? order.ODPD : (exam == null ? "" : exam.ODPD) },
+                    { "osSph", !String.IsNullOrWhiteSpace(order.OSSPH) ? order.OSSPH : (exam == null ? "" : exam.OSSPH) }, { "osCyl", !String.IsNullOrWhiteSpace(order.OSCYL) ? order.OSCYL : (exam == null ? "" : exam.OSCYL) }, { "osAxis", !String.IsNullOrWhiteSpace(order.OSAXIS) ? order.OSAXIS : (exam == null ? "" : exam.OSAXIS) }, { "osAdd", !String.IsNullOrWhiteSpace(order.OSADD) ? order.OSADD : (exam == null ? "" : exam.OSADD) }, { "osPd", !String.IsNullOrWhiteSpace(order.OSPD) ? order.OSPD : (exam == null ? "" : exam.OSPD) },
+                    { "lensType", order.LensType ?? "" }, { "rxNote", !String.IsNullOrWhiteSpace(order.PrescriptionNotes) ? order.PrescriptionNotes : (exam == null ? "" : exam.Notes ?? "") },
                     { "frameDescription", order.FrameDescription }, { "framePrice", Convert.ToInt64(order.FramePrice) },
                     { "lensDescription", order.LensDescription }, { "lensPrice", Convert.ToInt64(order.LensPrice) },
                     { "otherDescription", order.OtherItem ?? "" }, { "otherPrice", Convert.ToInt64(order.OtherPrice) },
