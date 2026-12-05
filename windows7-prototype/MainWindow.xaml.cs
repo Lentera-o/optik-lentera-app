@@ -2031,11 +2031,14 @@ namespace OptikLentera.Win7
                         CustomerPhone = SharedApi.Text(row, "Nomor HP / WhatsApp", "Nomor HP/WA", "Nomor WhatsApp"),
                         FrameBrand = SharedApi.Text(row, "Frame - merek model warna", "Frame - merek / model / warna", "Frame - Keterangan", "Deskripsi frame", "Frame", "Merek frame"),
                         FramePrice = SharedApi.Money(row, "Harga frame", "Harga Frame", "Harga frame (Rp)", "Harga Frame (Rp)", "Frame - Harga", "Frame - harga", "Biaya frame", "Harga bingkai"),
+                        if (FramePrice == 0) FramePrice = SharedApi.MoneyByTokens(row, "harga", "frame"),
                         LensType = SharedApi.Text(row, "Jenis lensa", "Tipe lensa"),
                         LensSize = SharedApi.Text(row, "Lensa - jenis ukuran coating", "Lensa - jenis / ukuran / coating", "Lensa - Keterangan", "Deskripsi lensa", "Lensa", "Ukuran lensa", "Indeks lensa"),
                         LensPrice = SharedApi.Money(row, "Harga lensa", "Harga Lensa", "Harga lensa (Rp)", "Harga Lensa (Rp)", "Lensa - Harga", "Lensa - harga", "Biaya lensa"),
+                        if (LensPrice == 0) LensPrice = SharedApi.MoneyByTokens(row, "harga", "lensa"),
                         OtherItem = SharedApi.Text(row, "Lain-lain", "Lain-lain - Keterangan", "Lain-lain - keterangan", "Keterangan biaya lain", "Barang tambahan", "Item tambahan"),
                         OtherPrice = SharedApi.Money(row, "Harga lain-lain", "Harga lain lain", "Lain-lain - Harga", "Lain-lain - harga", "Harga tambahan", "Harga lainnya", "Biaya tambahan"),
+                        if (OtherPrice == 0) OtherPrice = SharedApi.MoneyByTokens(row, "harga", "lain"),
                         StoredTotal = SharedApi.Money(row, "Total", "Total Pesanan", "Total harga", "Jumlah total"),
                         InitialPayment = SharedApi.Money(row, "DP Awal", "Uang muka", "DP"),
                         TotalPaid = SharedApi.Money(row, "Total Dibayar", "Total pembayaran", "Sudah Dibayar"),
@@ -2043,8 +2046,18 @@ namespace OptikLentera.Win7
                         Status = SharedApi.Text(row, "Status Pesanan", "Status"),
                         Doctor = SharedApi.Text(row, "Dokter / Optometris", "Dokter", "Optometris", "Pemeriksa"),
                         Address = SharedApi.Text(row, "Alamat pelanggan", "Alamat"),
-                        ODSPH = SharedApi.Text(row, "OD SPH"), ODCYL = SharedApi.Text(row, "OD CYL"), ODAXIS = SharedApi.Text(row, "OD AXIS"), ODADD = SharedApi.Text(row, "OD ADD"), ODPD = SharedApi.Text(row, "OD PD"),
-                        OSSPH = SharedApi.Text(row, "OS SPH"), OSCYL = SharedApi.Text(row, "OS CYL"), OSAXIS = SharedApi.Text(row, "OS AXIS"), OSADD = SharedApi.Text(row, "OS ADD"), OSPD = SharedApi.Text(row, "OS PD"),
+                        ODSPH = SharedApi.Text(row, "OD SPH", "SPH OD", "SPH (OD)", "OD - SPH"), ODCYL = SharedApi.Text(row, "OD CYL", "CYL OD", "CYL (OD)", "OD - CYL"), ODAXIS = SharedApi.Text(row, "OD AXIS", "AXIS OD", "AXIS (OD)", "OD - AXIS"), ODADD = SharedApi.Text(row, "OD ADD", "ADD OD", "ADD (OD)", "OD - ADD"), ODPD = SharedApi.Text(row, "OD PD", "PD OD", "PD (OD)", "OD - PD"),
+                        if (String.IsNullOrWhiteSpace(ODSPH)) ODSPH = SharedApi.TextByTokens(row, "od", "sph");
+                        if (String.IsNullOrWhiteSpace(ODCYL)) ODCYL = SharedApi.TextByTokens(row, "od", "cyl");
+                        if (String.IsNullOrWhiteSpace(ODAXIS)) ODAXIS = SharedApi.TextByTokens(row, "od", "axis");
+                        if (String.IsNullOrWhiteSpace(ODADD)) ODADD = SharedApi.TextByTokens(row, "od", "add");
+                        if (String.IsNullOrWhiteSpace(ODPD)) ODPD = SharedApi.TextByTokens(row, "od", "pd");
+                        OSSPH = SharedApi.Text(row, "OS SPH", "SPH OS", "SPH (OS)", "OS - SPH"), OSCYL = SharedApi.Text(row, "OS CYL", "CYL OS", "CYL (OS)", "OS - CYL"), OSAXIS = SharedApi.Text(row, "OS AXIS", "AXIS OS", "AXIS (OS)", "OS - AXIS"), OSADD = SharedApi.Text(row, "OS ADD", "ADD OS", "ADD (OS)", "OS - ADD"), OSPD = SharedApi.Text(row, "OS PD", "PD OS", "PD (OS)", "OS - PD"),
+                        if (String.IsNullOrWhiteSpace(OSSPH)) OSSPH = SharedApi.TextByTokens(row, "os", "sph");
+                        if (String.IsNullOrWhiteSpace(OSCYL)) OSCYL = SharedApi.TextByTokens(row, "os", "cyl");
+                        if (String.IsNullOrWhiteSpace(OSAXIS)) OSAXIS = SharedApi.TextByTokens(row, "os", "axis");
+                        if (String.IsNullOrWhiteSpace(OSADD)) OSADD = SharedApi.TextByTokens(row, "os", "add");
+                        if (String.IsNullOrWhiteSpace(OSPD)) OSPD = SharedApi.TextByTokens(row, "os", "pd");
                         PrescriptionNotes = SharedApi.Text(row, "Catatan resep", "Catatan Pemeriksaan"),
                         Notes = SharedApi.Text(row, "Catatan invoice", "Catatan", "Catatan pesanan")
                     };
