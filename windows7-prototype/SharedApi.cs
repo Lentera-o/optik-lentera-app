@@ -122,9 +122,17 @@ namespace OptikLentera.Win7
                 }
                 IsOnline = true;
                 LastError = null;
-                Invalidate(action == "createOrder" ? "Data pesanan" :
-                    action == "createPayment" ? "Data pembayaran" :
-                    action == "saveExamination" ? "DATA_PEMERIKSAAN" : null);
+                // Clear the exact API table names used by readTable. The display
+                // labels ("Data pesanan"/"Data pembayaran") are not valid API keys.
+                if (action == "createOrder" || action == "updateOrderStatus")
+                    Invalidate("DATA_PESANAN");
+                else if (action == "createPayment")
+                {
+                    Invalidate("DATA_PEMBAYARAN");
+                    Invalidate("DATA_PESANAN"); // payment also changes paid/remaining/status on the order
+                }
+                else if (action == "saveExamination" || action == "uploadExaminationPdf")
+                    Invalidate("DATA_PEMERIKSAAN");
                 return result;
             }
             catch (Exception ex)
