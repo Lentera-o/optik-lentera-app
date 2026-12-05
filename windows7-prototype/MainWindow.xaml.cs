@@ -1536,7 +1536,6 @@ namespace OptikLentera.Win7
                     printerDocument.OriginAtMargins = false;
                     printerDocument.PrintController = new System.Drawing.Printing.StandardPrintController();
     
-                    Exception physicalPrintError = null;
                     int physicalPageCount = 0;
                     printerDocument.PrintPage += (sender, printArgs) =>
                     {
