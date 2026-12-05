@@ -1501,14 +1501,32 @@ namespace OptikLentera.Win7
                     int paperWidth = (int)Math.Round(220.0 / 25.4 * 100.0);
                     int paperHeight = (int)Math.Round(140.0 / 25.4 * 100.0);
 
-                    // Request the actual media in its final landscape dimensions.
-                    // Do not depend on driver-side portrait-to-landscape rotation:
-                    // legacy Epson continuous-form drivers can otherwise retain
-                    // the portrait feed length and emit a trailing edge-only page.
-                    var selectedPaper = new System.Drawing.Printing.PaperSize(
-                        "OPTIK LENTERA 220x140 mm LANDSCAPE", paperWidth, paperHeight);
+                    // GDI must use a paper form actually registered in the Epson
+                    // driver. A newly constructed PaperSize is only a request and
+                    // can be silently replaced by the driver's default form,
+                    // producing a trailing line-only sheet even when WPF validated
+                    // the correct 220 x 140 mm print ticket.
+                    System.Drawing.Printing.PaperSize selectedPaper = null;
+                    bool driverLandscape = false;
+                    foreach (System.Drawing.Printing.PaperSize candidate in printerDocument.PrinterSettings.PaperSizes)
+                    {
+                        bool directMatch = Math.Abs(candidate.Width - paperWidth) <= 3 &&
+                                           Math.Abs(candidate.Height - paperHeight) <= 3;
+                        bool rotatedMatch = Math.Abs(candidate.Width - paperHeight) <= 3 &&
+                                            Math.Abs(candidate.Height - paperWidth) <= 3;
+                        if (directMatch || rotatedMatch)
+                        {
+                            selectedPaper = candidate;
+                            driverLandscape = rotatedMatch;
+                            break;
+                        }
+                    }
+                    if (selectedPaper == null)
+                        throw new InvalidOperationException(
+                            "Driver Epson tidak menyediakan formulir 220 x 140 mm untuk jalur cetak GDI. " +
+                            "Pencetakan dihentikan agar tidak menghasilkan lembar kedua.");
                     printerDocument.DefaultPageSettings.PaperSize = selectedPaper;
-                    printerDocument.DefaultPageSettings.Landscape = false;
+                    printerDocument.DefaultPageSettings.Landscape = driverLandscape;
                     printerDocument.DefaultPageSettings.Margins = new System.Drawing.Printing.Margins(0, 0, 0, 0);
                     printerDocument.OriginAtMargins = false;
                     printerDocument.PrintController = new System.Drawing.Printing.StandardPrintController();
