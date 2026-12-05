@@ -8,6 +8,7 @@
     <OutputType>WinExe</OutputType>
     <RootNamespace>OptikLentera.Win7</RootNamespace>
     <AssemblyName>OPTIK-LENTERA</AssemblyName>
+    <ApplicationIcon>Assets\optik_lentera.ico</ApplicationIcon>
     <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
