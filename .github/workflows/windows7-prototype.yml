@@ -34,6 +34,18 @@ jobs:
         uses: microsoft/setup-msbuild@v2
       - name: Restore NuGet packages
         run: nuget restore windows7-prototype/packages.config -PackagesDirectory packages
+      - name: Inject shared Apps Script API key
+        shell: pwsh
+        env:
+          OL_APP_API_KEY: ${{ secrets.OL_APP_API_KEY || secrets.OL_API_TOKEN }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:OL_APP_API_KEY) -or $env:OL_APP_API_KEY.Length -lt 32) {
+            throw "GitHub Actions secret OL_APP_API_KEY (atau OL_API_TOKEN dengan nilai yang sama) belum tersedia. Installer tidak dibuat tanpa kunci API."
+          }
+          [xml]$config = Get-Content "windows7-prototype/App.config"
+          $entry = $config.configuration.appSettings.add | Where-Object { $_.key -eq "OL_APP_API_KEY" }
+          $entry.SetAttribute("value", $env:OL_APP_API_KEY)
+          $config.Save((Join-Path $PWD "windows7-prototype/App.config"))
       - name: Build WPF application
         run: msbuild windows7-prototype/OptikLentera.Win7.csproj /p:Configuration=Release /p:Platform=AnyCPU /m
       - name: Render and validate invoice, receipt, and prescription without a printer

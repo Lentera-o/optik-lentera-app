@@ -10,6 +10,7 @@
     <AssemblyName>OPTIK-LENTERA</AssemblyName>
     <ApplicationIcon>Assets\optik_lentera_official.ico</ApplicationIcon>
     <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <AppConfig>App.config</AppConfig>
     <FileAlignment>512</FileAlignment>
     <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
     <Deterministic>true</Deterministic>
@@ -27,6 +28,7 @@
     <Reference Include="System" />
     <Reference Include="System.Core" />
     <Reference Include="System.Web.Extensions" />
+    <Reference Include="System.Configuration" />
     <Reference Include="WindowsBase" />
     <Reference Include="PresentationCore" />
     <Reference Include="PresentationFramework" />
@@ -45,6 +47,8 @@
     <Resource Include="Assets\optik_lentera_launcher_emblem.png" />
     <Resource Include="Assets\optik_lentera_official.ico" />
     <Compile Include="MainWindow.xaml.cs"><DependentUpon>MainWindow.xaml</DependentUpon></Compile>
+    <Compile Include="SharedApi.cs" />
+    <None Include="App.config" />
     <Compile Include="IAddChild.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>

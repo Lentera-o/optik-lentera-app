@@ -1800,15 +1800,26 @@ namespace OptikLentera.Win7
             var remaining = order.Total - PaidForOrder(order);
             if (remaining <= 0) { paymentStatus.Text = "Pesanan ini sudah lunas."; return; }
             if (amount > remaining) { paymentStatus.Text = "Jumlah melebihi sisa tagihan Rp " + remaining.ToString("N0") + "."; return; }
+            if (String.IsNullOrWhiteSpace(order.InvoiceNumber))
+            {
+                TrySendOrder(order);
+                if (String.IsNullOrWhiteSpace(order.InvoiceNumber)) { paymentStatus.Text = "Invoice belum tersambung ke database. Pembayaran belum dikirim."; return; }
+            }
+            var method = paymentMethodBox.SelectedItem == null ? "Tunai" : paymentMethodBox.SelectedItem.ToString();
+            if (method == "Debit / Kredit") method = "Debit/kartu";
+            var dateText = Read(paymentDateBox);
             var record = new Payment {
-                ReceiptNumber = "KWT-" + DateTime.Now.ToString("yyyyMMdd") + "-" + (payments.Count + 1).ToString("D4"),
-                OrderKey = order.OrderKey, OrderDate = order.Date, CustomerName = order.CustomerName,
-                CustomerPhone = order.CustomerPhone, Date = Read(paymentDateBox), Amount = amount,
-                Method = paymentMethodBox.SelectedItem == null ? "Tunai" : paymentMethodBox.SelectedItem.ToString(),
+                ReceiptNumber = "MENUNGGU-" + Guid.NewGuid().ToString("N").Substring(0, 8).ToUpperInvariant(),
+                OrderKey = order.OrderKey, InvoiceNumber = order.InvoiceNumber, ApiRequestId = Guid.NewGuid().ToString("N"), ApiSynced = false,
+                OrderDate = order.Date, CustomerName = order.CustomerName, CustomerPhone = order.CustomerPhone,
+                Date = dateText, Amount = amount, Method = method, Category = amount >= remaining ? "Pelunasan" : "DP tambahan",
                 Notes = Read(paymentNotesBox), OrderTotal = order.Total
             };
             payments.Add(record);
-            if (!SavePayments()) { payments.Remove(record); paymentStatus.Text = "Gagal menyimpan pembayaran. Data tidak ditambahkan."; return; }
+            if (!SavePayments()) { payments.Remove(record); paymentStatus.Text = "Gagal menyimpan pembayaran lokal."; return; }
+            var sent = TrySendPayment(record);
+            SavePayments();
+            if (!sent) { paymentStatus.Text = "Pembayaran tersimpan lokal, belum terkirim. Akan dicoba lagi saat data dimuat."; ApplyPaymentSearch(); return; }
             paymentAmountBox.Clear();
             paymentNotesBox.Clear();
             UpdatePaymentBalance();
@@ -1831,8 +1842,32 @@ namespace OptikLentera.Win7
         private void LoadPayments()
         {
             payments.Clear();
-            try { if (!File.Exists(paymentFile)) return; var loaded = new JavaScriptSerializer().Deserialize<List<Payment>>(File.ReadAllText(paymentFile)); if (loaded != null) foreach (var item in loaded) payments.Add(item); }
+            try { if (File.Exists(paymentFile)) { var loaded = new JavaScriptSerializer().Deserialize<List<Payment>>(File.ReadAllText(paymentFile)); if (loaded != null) foreach (var item in loaded) payments.Add(item); } }
             catch { MessageBox.Show("Data pembayaran lokal belum dapat dibaca. File tidak dihapus.", "OPTIK LENTERA", MessageBoxButton.OK, MessageBoxImage.Warning); }
+            try
+            {
+                foreach (var row in SharedApi.ReadTable("DATA_PEMBAYARAN"))
+                {
+                    var receipt = SharedApi.Text(row, "Nomor Kuitansi", "No. Kuitansi", "Nomor Kwitansi", "No Kwitansi");
+                    var invoice = SharedApi.Text(row, "Nomor Invoice", "No. Invoice", "Invoice");
+                    if (receipt.Length == 0 || payments.Any(x => String.Equals(x.ReceiptNumber, receipt, StringComparison.OrdinalIgnoreCase))) continue;
+                    var linked = orders.FirstOrDefault(x => String.Equals(x.InvoiceNumber, invoice, StringComparison.OrdinalIgnoreCase));
+                    payments.Add(new Payment {
+                        ReceiptNumber = receipt, InvoiceNumber = invoice, OrderKey = invoice, ApiSynced = true,
+                        OrderDate = linked == null ? "" : linked.Date,
+                        CustomerName = linked == null ? SharedApi.Text(row, "Nama pelanggan", "Nama Pelanggan") : linked.CustomerName,
+                        CustomerPhone = linked == null ? "" : linked.CustomerPhone,
+                        Date = SharedApi.Text(row, "Tanggal Pembayaran", "Tanggal"),
+                        Amount = SharedApi.Money(row, "Jumlah Pembayaran", "Jumlah dibayar", "Nominal"),
+                        Method = SharedApi.Text(row, "Metode Pembayaran", "Metode"),
+                        Notes = SharedApi.Text(row, "Catatan", "Keterangan Pembayaran"),
+                        OrderTotal = linked == null ? 0 : linked.Total
+                    });
+                }
+            }
+            catch { }
+            foreach (var pending in payments.Where(x => !x.ApiSynced && !String.IsNullOrWhiteSpace(x.ApiRequestId)).ToList()) TrySendPayment(pending);
+            SavePayments();
         }
 
         private bool SavePayments()
@@ -1888,19 +1923,22 @@ namespace OptikLentera.Win7
             var otherPrice = ParsePrice(otherPriceBox.Text);
             if (framePrice <= 0 || lensPrice <= 0) { orderStatus.Text = "Harga frame dan lensa wajib diisi."; return; }
             var record = new Order {
-                OrderId = Guid.NewGuid().ToString("N"),
+                OrderId = Guid.NewGuid().ToString("N"), ApiRequestId = Guid.NewGuid().ToString("N"), ApiSynced = false,
                 Date = Read(orderDateBox), CustomerName = customer.Name, CustomerPhone = customer.Phone,
                 FrameBrand = Read(frameBrandBox), FrameModel = Read(frameModelBox), FrameColor = Read(frameColorBox), FramePrice = framePrice,
                 LensType = Read(lensTypeBox), LensSize = Read(lensSizeBox), LensCoating = Read(lensCoatingBox), LensPrice = lensPrice,
                 OtherItem = Read(otherItemBox), OtherPrice = otherPrice, Notes = Read(orderNotesBox)
             };
             orders.Add(record);
-            if (!SaveOrders()) { orders.Remove(record); orderStatus.Text = "Gagal menyimpan pesanan. Data belum ditambahkan."; return; }
+            if (!SaveOrders()) { orders.Remove(record); orderStatus.Text = "Gagal menyimpan pesanan lokal."; return; }
+            var sent = TrySendOrder(record);
+            SaveOrders();
             frameBrandBox.Clear(); frameModelBox.Clear(); frameColorBox.Clear(); framePriceBox.Clear();
             lensTypeBox.Clear(); lensSizeBox.Clear(); lensCoatingBox.Clear(); lensPriceBox.Clear();
             otherItemBox.Clear(); otherPriceBox.Clear(); orderNotesBox.Clear();
             ApplyOrderSearch();
-            orderStatus.Text = "Pesanan berhasil disimpan secara lokal.";
+            orderStatus.Text = sent ? "Pesanan terkirim ke database Android. Invoice: " + record.InvoiceNumber
+                : "Pesanan tersimpan lokal, belum terkirim ke server. Akan dicoba lagi saat data dimuat.";
         }
 
         private void SearchOrders_Changed(object sender, TextChangedEventArgs e) { ApplyOrderSearch(); }
@@ -1918,9 +1956,35 @@ namespace OptikLentera.Win7
 
         private void LoadOrders()
         {
+            if (examinations.Count == 0) LoadExaminations();
             orders.Clear();
-            try { if (!File.Exists(orderFile)) return; var loaded = new JavaScriptSerializer().Deserialize<List<Order>>(File.ReadAllText(orderFile)); if (loaded != null) foreach (var item in loaded) orders.Add(item); }
+            try { if (File.Exists(orderFile)) { var loaded = new JavaScriptSerializer().Deserialize<List<Order>>(File.ReadAllText(orderFile)); if (loaded != null) foreach (var item in loaded) orders.Add(item); } }
             catch { MessageBox.Show("Data pesanan lokal belum dapat dibaca. File tidak dihapus.", "OPTIK LENTERA", MessageBoxButton.OK, MessageBoxImage.Warning); }
+            try
+            {
+                foreach (var row in SharedApi.ReadTable("DATA_PESANAN"))
+                {
+                    var invoice = SharedApi.Text(row, "Nomor Invoice", "No. Invoice", "Invoice");
+                    var item = new Order {
+                        OrderId = invoice, InvoiceNumber = invoice, ApiSynced = true,
+                        Date = SharedApi.Text(row, "Cap waktu", "Tanggal Pesanan", "Tanggal"),
+                        CustomerName = SharedApi.Text(row, "Nama pelanggan", "Nama Pelanggan"),
+                        CustomerPhone = SharedApi.Text(row, "Nomor HP / WhatsApp", "Nomor HP/WA", "Nomor WhatsApp"),
+                        FrameBrand = SharedApi.Text(row, "Frame - merek model warna", "Deskripsi frame", "Frame"),
+                        FramePrice = SharedApi.Money(row, "Harga frame", "Harga Frame"),
+                        LensType = SharedApi.Text(row, "Jenis lensa"),
+                        LensSize = SharedApi.Text(row, "Lensa - jenis ukuran coating", "Deskripsi lensa", "Lensa"),
+                        LensPrice = SharedApi.Money(row, "Harga lensa", "Harga Lensa"),
+                        OtherItem = SharedApi.Text(row, "Lain-lain", "Keterangan biaya lain"),
+                        OtherPrice = SharedApi.Money(row, "Harga lain-lain"),
+                        Notes = SharedApi.Text(row, "Catatan invoice", "Catatan")
+                    };
+                    if (invoice.Length > 0 && !orders.Any(x => String.Equals(x.InvoiceNumber, invoice, StringComparison.OrdinalIgnoreCase))) orders.Add(item);
+                }
+                foreach (var pending in orders.Where(x => !x.ApiSynced && !String.IsNullOrWhiteSpace(x.ApiRequestId)).ToList()) TrySendOrder(pending);
+                SaveOrders();
+            }
+            catch { }
         }
 
         private bool SaveOrders()
@@ -2051,13 +2115,18 @@ namespace OptikLentera.Win7
         {
             var name = (examCustomerBox.Text ?? "").Trim();
             if (name.Length == 0) { examStatus.Text = "Nama pelanggan wajib diisi."; return; }
+            var customer = customers.FirstOrDefault(c => String.Equals(c.Name, name, StringComparison.OrdinalIgnoreCase));
             var record = new Examination {
+                ApiRequestId = Guid.NewGuid().ToString("N"), ApiSynced = false,
                 CustomerName = name, Date = (examDateBox.Text ?? "").Trim(),
+                Phone = customer == null ? "" : customer.Phone, Address = customer == null ? "" : customer.Address,
                 ODSPH = Read(odSphBox), ODCYL = Read(odCylBox), ODAXIS = Read(odAxisBox), ODADD = Read(odAddBox), ODPD = Read(odPdBox),
                 OSSPH = Read(osSphBox), OSCYL = Read(osCylBox), OSAXIS = Read(osAxisBox), OSADD = Read(osAddBox), OSPD = Read(osPdBox),
                 Notes = Read(examNotesBox)
             };
             examinations.Add(record);
+            SaveExaminations();
+            TrySendExamination(record);
             SaveExaminations();
             examCustomerBox.Clear(); odSphBox.Clear(); odCylBox.Clear(); odAxisBox.Clear(); odAddBox.Clear(); odPdBox.Clear();
             osSphBox.Clear(); osCylBox.Clear(); osAxisBox.Clear(); osAddBox.Clear(); osPdBox.Clear(); examNotesBox.Clear();
@@ -2085,11 +2154,132 @@ namespace OptikLentera.Win7
             if (examCount != null) examCount.Text = "RIWAYAT PEMERIKSAAN  •  " + examinations.Count + " data";
         }
 
+        private static string ApiResultText(Dictionary<string, object> result, string key)
+        {
+            object value;
+            return result != null && result.TryGetValue(key, out value) && value != null ? Convert.ToString(value) : "";
+        }
+
+        private static DateTime ParseLocalDate(string value)
+        {
+            DateTime parsed;
+            var formats = new[] { "dd-MM-yyyy", "d-M-yyyy", "yyyy-MM-dd", "dd/MM/yyyy", "d/M/yyyy" };
+            if (DateTime.TryParseExact(value ?? "", formats, new System.Globalization.CultureInfo("id-ID"), System.Globalization.DateTimeStyles.None, out parsed)) return parsed;
+            if (DateTime.TryParse(value, out parsed)) return parsed;
+            throw new InvalidOperationException("Format tanggal tidak valid. Gunakan dd-MM-yyyy.");
+        }
+
+        private static string NormalizePhone(string value)
+        {
+            var digits = new String((value ?? "").Where(Char.IsDigit).ToArray());
+            if (digits.StartsWith("62", StringComparison.Ordinal)) return "0" + digits.Substring(2);
+            if (digits.StartsWith("8", StringComparison.Ordinal)) return "0" + digits;
+            return digits;
+        }
+
+        private bool TrySendOrder(Order order)
+        {
+            if (order == null || order.ApiSynced || String.IsNullOrWhiteSpace(order.ApiRequestId)) return order != null && order.ApiSynced;
+            try
+            {
+                var exam = examinations.Where(x => String.Equals(x.CustomerName, order.CustomerName, StringComparison.OrdinalIgnoreCase))
+                    .OrderByDescending(x => ParseDateForSort(x.Date)).FirstOrDefault();
+                var customer = customers.FirstOrDefault(c => NormalizePhone(c.Phone) == NormalizePhone(order.CustomerPhone));
+                var data = new Dictionary<string, object>
+                {
+                    { "orderDate", ParseLocalDate(order.Date).ToString("yyyy-MM-dd") },
+                    { "name", order.CustomerName ?? "" }, { "phone", order.CustomerPhone ?? "" },
+                    { "address", customer == null ? "" : customer.Address ?? "" }, { "doctor", "" },
+                    { "odSph", exam == null ? "" : exam.ODSPH }, { "odCyl", exam == null ? "" : exam.ODCYL }, { "odAxis", exam == null ? "" : exam.ODAXIS }, { "odAdd", exam == null ? "" : exam.ODADD }, { "odPd", exam == null ? "" : exam.ODPD },
+                    { "osSph", exam == null ? "" : exam.OSSPH }, { "osCyl", exam == null ? "" : exam.OSCYL }, { "osAxis", exam == null ? "" : exam.OSAXIS }, { "osAdd", exam == null ? "" : exam.OSADD }, { "osPd", exam == null ? "" : exam.OSPD },
+                    { "lensType", order.LensType ?? "" }, { "rxNote", exam == null ? "" : exam.Notes ?? "" },
+                    { "frameDescription", order.FrameDescription }, { "framePrice", Convert.ToInt64(order.FramePrice) },
+                    { "lensDescription", order.LensDescription }, { "lensPrice", Convert.ToInt64(order.LensPrice) },
+                    { "otherDescription", order.OtherItem ?? "" }, { "otherPrice", Convert.ToInt64(order.OtherPrice) },
+                    { "initialPayment", 0 }, { "initialPaymentMethod", "" }, { "note", order.Notes ?? "" }
+                };
+                var result = SharedApi.Send("createOrder", data, order.ApiRequestId);
+                order.InvoiceNumber = ApiResultText(result, "invoice");
+                if (String.IsNullOrWhiteSpace(order.InvoiceNumber)) throw new InvalidOperationException("Server tidak mengembalikan nomor invoice.");
+                order.ApiSynced = true;
+                SharedApi.Invalidate("DATA_PESANAN");
+                return true;
+            }
+            catch { return false; }
+        }
+
+        private bool TrySendPayment(Payment payment)
+        {
+            if (payment == null || payment.ApiSynced || String.IsNullOrWhiteSpace(payment.ApiRequestId) || String.IsNullOrWhiteSpace(payment.InvoiceNumber)) return payment != null && payment.ApiSynced;
+            try
+            {
+                var result = SharedApi.Send("createPayment", new Dictionary<string, object>
+                {
+                    { "invoice", payment.InvoiceNumber }, { "paymentDate", ParseLocalDate(payment.Date).ToString("yyyy-MM-dd") },
+                    { "amount", Convert.ToInt64(payment.Amount) }, { "method", payment.Method ?? "Tunai" },
+                    { "category", String.IsNullOrWhiteSpace(payment.Category) ? "DP tambahan" : payment.Category }, { "note", payment.Notes ?? "" }
+                }, payment.ApiRequestId);
+                var receipt = ApiResultText(result, "receipt");
+                if (String.IsNullOrWhiteSpace(receipt)) throw new InvalidOperationException("Server tidak mengembalikan nomor kuitansi.");
+                payment.ReceiptNumber = receipt; payment.ApiSynced = true;
+                SharedApi.Invalidate("DATA_PEMBAYARAN");
+                return true;
+            }
+            catch { return false; }
+        }
+
+        private bool TrySendExamination(Examination exam)
+        {
+            if (exam == null || exam.ApiSynced || String.IsNullOrWhiteSpace(exam.ApiRequestId)) return exam != null && exam.ApiSynced;
+            try
+            {
+                var result = SharedApi.Send("saveExamination", new Dictionary<string, object>
+                {
+                    { "examDate", ParseLocalDate(exam.Date).ToString("yyyy-MM-dd") }, { "name", exam.CustomerName ?? "" },
+                    { "phone", exam.Phone ?? "" }, { "address", exam.Address ?? "" },
+                    { "odSph", exam.ODSPH ?? "" }, { "odCyl", exam.ODCYL ?? "" }, { "odAxis", exam.ODAXIS ?? "" }, { "odAdd", exam.ODADD ?? "" }, { "odPd", exam.ODPD ?? "" },
+                    { "osSph", exam.OSSPH ?? "" }, { "osCyl", exam.OSCYL ?? "" }, { "osAxis", exam.OSAXIS ?? "" }, { "osAdd", exam.OSADD ?? "" }, { "osPd", exam.OSPD ?? "" },
+                    { "lensType", exam.LensType ?? "" }, { "note", exam.Notes ?? "" }
+                }, exam.ApiRequestId);
+                exam.ExamId = ApiResultText(result, "examId"); exam.QrPayload = ApiResultText(result, "qrPayload");
+                exam.ApiSynced = !String.IsNullOrWhiteSpace(exam.ExamId);
+                SharedApi.Invalidate("DATA_PEMERIKSAAN");
+                return exam.ApiSynced;
+            }
+            catch { return false; }
+        }
+
+        private static DateTime ParseDateForSort(string value)
+        {
+            DateTime date;
+            return DateTime.TryParse(value, new System.Globalization.CultureInfo("id-ID"), System.Globalization.DateTimeStyles.None, out date) ? date : DateTime.MinValue;
+        }
+
         private void LoadCustomers()
         {
             customers.Clear();
-            try { if (!File.Exists(customerFile)) return; var loaded = new JavaScriptSerializer().Deserialize<List<Customer>>(File.ReadAllText(customerFile)); if (loaded != null) foreach (var item in loaded) customers.Add(item); }
+            try { if (File.Exists(customerFile)) { var loaded = new JavaScriptSerializer().Deserialize<List<Customer>>(File.ReadAllText(customerFile)); if (loaded != null) foreach (var item in loaded) customers.Add(item); } }
             catch { MessageBox.Show("Data pelanggan lokal belum dapat dibaca. File tidak dihapus.", "OPTIK LENTERA", MessageBoxButton.OK, MessageBoxImage.Warning); }
+            try
+            {
+                foreach (var row in SharedApi.ReadTable("DATA_PESANAN"))
+                {
+                    var name = SharedApi.Text(row, "Nama pelanggan", "Nama Pelanggan");
+                    var phone = SharedApi.Text(row, "Nomor HP / WhatsApp", "Nomor HP/WA", "No. WhatsApp", "Nomor WhatsApp");
+                    if (name.Length == 0 || phone.Length == 0) continue;
+                    if (!customers.Any(c => NormalizePhone(c.Phone) == NormalizePhone(phone)))
+                        customers.Add(new Customer { Name = name, Phone = phone, Address = SharedApi.Text(row, "Alamat pelanggan", "Alamat") });
+                }
+                foreach (var row in SharedApi.ReadTable("DATA_PEMERIKSAAN"))
+                {
+                    var name = SharedApi.Text(row, "Nama Pelanggan", "Nama pelanggan");
+                    var phone = SharedApi.Text(row, "Nomor HP/WA", "Nomor HP / WhatsApp");
+                    if (name.Length == 0 || phone.Length == 0) continue;
+                    if (!customers.Any(c => NormalizePhone(c.Phone) == NormalizePhone(phone)))
+                        customers.Add(new Customer { Name = name, Phone = phone, Address = SharedApi.Text(row, "Alamat", "Alamat pelanggan") });
+                }
+            }
+            catch { }
         }
 
         private void SaveCustomers()
@@ -2101,8 +2291,30 @@ namespace OptikLentera.Win7
         private void LoadExaminations()
         {
             examinations.Clear();
-            try { if (!File.Exists(examinationFile)) return; var loaded = new JavaScriptSerializer().Deserialize<List<Examination>>(File.ReadAllText(examinationFile)); if (loaded != null) foreach (var item in loaded) examinations.Add(item); }
+            try { if (File.Exists(examinationFile)) { var loaded = new JavaScriptSerializer().Deserialize<List<Examination>>(File.ReadAllText(examinationFile)); if (loaded != null) foreach (var item in loaded) examinations.Add(item); } }
             catch { MessageBox.Show("Riwayat pemeriksaan lokal belum dapat dibaca. File tidak dihapus.", "OPTIK LENTERA", MessageBoxButton.OK, MessageBoxImage.Warning); }
+            try
+            {
+                foreach (var row in SharedApi.ReadTable("DATA_PEMERIKSAAN"))
+                {
+                    var id = SharedApi.Text(row, "ID Pemeriksaan");
+                    var item = new Examination {
+                        ExamId = id, ApiSynced = true,
+                        CustomerName = SharedApi.Text(row, "Nama Pelanggan", "Nama pelanggan"),
+                        Date = SharedApi.Text(row, "Tanggal Pemeriksaan", "Tanggal"),
+                        Phone = SharedApi.Text(row, "Nomor HP/WA", "Nomor HP / WhatsApp"),
+                        Address = SharedApi.Text(row, "Alamat"),
+                        ODSPH = SharedApi.Text(row, "OD SPH"), ODCYL = SharedApi.Text(row, "OD CYL"), ODAXIS = SharedApi.Text(row, "OD AXIS"), ODADD = SharedApi.Text(row, "OD ADD"), ODPD = SharedApi.Text(row, "OD PD"),
+                        OSSPH = SharedApi.Text(row, "OS SPH"), OSCYL = SharedApi.Text(row, "OS CYL"), OSAXIS = SharedApi.Text(row, "OS AXIS"), OSADD = SharedApi.Text(row, "OS ADD"), OSPD = SharedApi.Text(row, "OS PD"),
+                        LensType = SharedApi.Text(row, "Jenis Lensa", "Jenis lensa"), Notes = SharedApi.Text(row, "Catatan Pemeriksaan", "Catatan pemeriksaan"),
+                        QrPayload = SharedApi.Text(row, "QR Payload")
+                    };
+                    if (item.CustomerName.Length > 0 && !examinations.Any(x => id.Length > 0 && x.ExamId == id)) examinations.Add(item);
+                }
+                foreach (var pending in examinations.Where(x => !x.ApiSynced && !String.IsNullOrWhiteSpace(x.ApiRequestId)).ToList()) TrySendExamination(pending);
+                SaveExaminations();
+            }
+            catch { }
         }
 
         private void SaveExaminations()
@@ -2123,6 +2335,9 @@ namespace OptikLentera.Win7
         public class Order
         {
             public string OrderId { get; set; }
+            public string InvoiceNumber { get; set; }
+            public string ApiRequestId { get; set; }
+            public bool ApiSynced { get; set; }
             public string PaymentLabel { get { return Date + " • " + CustomerName + " • Rp " + Total.ToString("N0"); } }
             public string Date { get; set; }
             public string CustomerName { get; set; }
@@ -2141,13 +2356,17 @@ namespace OptikLentera.Win7
             public decimal Total { get { return FramePrice + LensPrice + OtherPrice; } }
             public string TotalDisplay { get { return "Rp " + Total.ToString("N0"); } }
             public string FrameDescription { get { return string.Join(" ", new[] { FrameBrand, FrameModel, FrameColor }.Where(v => !string.IsNullOrWhiteSpace(v))); } }
-            public string OrderKey { get { return !string.IsNullOrWhiteSpace(OrderId) ? OrderId : Date + "|" + CustomerPhone + "|" + CustomerName + "|" + FrameBrand + "|" + FrameModel + "|" + Total.ToString(System.Globalization.CultureInfo.InvariantCulture); } }
+            public string OrderKey { get { return !String.IsNullOrWhiteSpace(InvoiceNumber) ? InvoiceNumber : (!String.IsNullOrWhiteSpace(OrderId) ? OrderId : Date + "|" + CustomerPhone + "|" + CustomerName + "|" + FrameBrand + "|" + FrameModel + "|" + Total.ToString(System.Globalization.CultureInfo.InvariantCulture)); } }
             public string LensDescription { get { return string.Join(" ", new[] { LensType, LensSize, LensCoating }.Where(v => !string.IsNullOrWhiteSpace(v))); } }
         }
 
         public class Payment
         {
             public string ReceiptNumber { get; set; }
+            public string InvoiceNumber { get; set; }
+            public string ApiRequestId { get; set; }
+            public bool ApiSynced { get; set; }
+            public string Category { get; set; }
             public string OrderKey { get; set; }
             public string OrderDate { get; set; }
             public string CustomerName { get; set; }
@@ -2162,6 +2381,13 @@ namespace OptikLentera.Win7
 
         public class Examination
         {
+            public string ExamId { get; set; }
+            public string ApiRequestId { get; set; }
+            public bool ApiSynced { get; set; }
+            public string QrPayload { get; set; }
+            public string Phone { get; set; }
+            public string Address { get; set; }
+            public string LensType { get; set; }
             public string CustomerName { get; set; } public string Date { get; set; }
             public string ODSPH { get; set; } public string ODCYL { get; set; } public string ODAXIS { get; set; } public string ODADD { get; set; } public string ODPD { get; set; }
             public string OSSPH { get; set; } public string OSCYL { get; set; } public string OSAXIS { get; set; } public string OSADD { get; set; } public string OSPD { get; set; }
