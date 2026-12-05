@@ -8,7 +8,7 @@
     <OutputType>WinExe</OutputType>
     <RootNamespace>OptikLentera.Win7</RootNamespace>
     <AssemblyName>OPTIK-LENTERA</AssemblyName>
-    <ApplicationIcon>Assets\optik_lentera.ico</ApplicationIcon>
+    <ApplicationIcon>Assets\optik_lentera_official.ico</ApplicationIcon>
     <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
@@ -43,6 +43,7 @@
     <Page Include="MainWindow.xaml"><Generator>MSBuild:Compile</Generator><SubType>Designer</SubType></Page>
     <Resource Include="Assets\optik_lentera_app_logo.png" />
     <Resource Include="Assets\optik_lentera_launcher_emblem.png" />
+    <Resource Include="Assets\optik_lentera_official.ico" />
     <Compile Include="MainWindow.xaml.cs"><DependentUpon>MainWindow.xaml</DependentUpon></Compile>
     <Compile Include="IAddChild.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
