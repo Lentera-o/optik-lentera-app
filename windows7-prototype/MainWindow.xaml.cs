@@ -1574,8 +1574,23 @@ namespace OptikLentera.Win7
                         bitmapEncoder.Save(bitmapStream);
                         bitmapStream.Position = 0;
                         using (var sourceBitmap = new System.Drawing.Bitmap(bitmapStream))
-                        using (var printBitmap = new System.Drawing.Bitmap(sourceBitmap))
+                        using (var printBitmap = new System.Drawing.Bitmap(
+                            sourceBitmap.Width,
+                            sourceBitmap.Height,
+                            System.Drawing.Imaging.PixelFormat.Format24bppRgb))
                         {
+                            // Flatten to opaque 24-bit RGB before sending to the
+                            // Epson driver. Avoid carrying premultiplied alpha from
+                            // WPF's Pbgra32 raster into legacy GDI halftoning.
+                            using (var flattenGraphics = System.Drawing.Graphics.FromImage(printBitmap))
+                            {
+                                flattenGraphics.Clear(System.Drawing.Color.White);
+                                flattenGraphics.CompositingMode = System.Drawing.Drawing2D.CompositingMode.SourceOver;
+                                flattenGraphics.DrawImage(
+                                    sourceBitmap,
+                                    new System.Drawing.Rectangle(0, 0, sourceBitmap.Width, sourceBitmap.Height));
+                            }
+
                             printArgs.Graphics.DrawImage(
                                 printBitmap,
                                 new System.Drawing.RectangleF(drawX, drawY, drawWidth, drawHeight));
