@@ -2053,7 +2053,7 @@ namespace OptikLentera.Win7
                         InitialPayment = SharedApi.Money(row, "DP Awal", "Uang muka", "DP"),
                         TotalPaid = SharedApi.Money(row, "Total Dibayar", "Total pembayaran", "Sudah Dibayar"),
                         Remaining = SharedApi.Money(row, "Sisa Tagihan", "Sisa", "Belum Dibayar"),
-                        Status = SharedApi.Text(row, "Status Pesanan", "Status"),
+                        Status = SharedApi.Text(row, "Status Pengerjaan", "Status Pesanan", "Status"),
                         Doctor = SharedApi.Text(row, "Dokter / Optometris", "Dokter", "Optometris", "Pemeriksa"),
                         Address = SharedApi.Text(row, "Alamat pelanggan", "Alamat"),
                         ODSPH = SharedApi.Text(row, "OD SPH", "SPH OD", "SPH (OD)", "OD - SPH"),
