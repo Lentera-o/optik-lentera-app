@@ -618,6 +618,8 @@ namespace OptikLentera.Win7
             orderGrid.Columns.Add(new DataGridTextColumn { Header = "Pelanggan", Binding = new System.Windows.Data.Binding("CustomerName"), Width = new DataGridLength(1, DataGridLengthUnitType.Star) });
             orderGrid.Columns.Add(new DataGridTextColumn { Header = "Frame", Binding = new System.Windows.Data.Binding("FrameDescription"), Width = 170 });
             orderGrid.Columns.Add(new DataGridTextColumn { Header = "Lensa", Binding = new System.Windows.Data.Binding("LensDescription"), Width = 170 });
+            orderGrid.Columns.Add(new DataGridTextColumn { Header = "OD (SPH/CYL/AXIS)", Binding = new System.Windows.Data.Binding("ODSummary"), Width = 155 });
+            orderGrid.Columns.Add(new DataGridTextColumn { Header = "OS (SPH/CYL/AXIS)", Binding = new System.Windows.Data.Binding("OSSummary"), Width = 155 });
             orderGrid.Columns.Add(new DataGridTextColumn { Header = "Total", Binding = new System.Windows.Data.Binding("TotalDisplay"), Width = 130 });
             listStack.Children.Add(orderGrid);
             listPanel.Child = listStack;
@@ -1999,14 +2001,24 @@ namespace OptikLentera.Win7
                         Date = SharedApi.Text(row, "Cap waktu", "Tanggal Pesanan", "Tanggal"),
                         CustomerName = SharedApi.Text(row, "Nama pelanggan", "Nama Pelanggan"),
                         CustomerPhone = SharedApi.Text(row, "Nomor HP / WhatsApp", "Nomor HP/WA", "Nomor WhatsApp"),
-                        FrameBrand = SharedApi.Text(row, "Frame - merek model warna", "Deskripsi frame", "Frame"),
-                        FramePrice = SharedApi.Money(row, "Harga frame", "Harga Frame"),
-                        LensType = SharedApi.Text(row, "Jenis lensa"),
-                        LensSize = SharedApi.Text(row, "Lensa - jenis ukuran coating", "Deskripsi lensa", "Lensa"),
-                        LensPrice = SharedApi.Money(row, "Harga lensa", "Harga Lensa"),
-                        OtherItem = SharedApi.Text(row, "Lain-lain", "Keterangan biaya lain"),
-                        OtherPrice = SharedApi.Money(row, "Harga lain-lain"),
-                        Notes = SharedApi.Text(row, "Catatan invoice", "Catatan")
+                        FrameBrand = SharedApi.Text(row, "Frame - merek model warna", "Deskripsi frame", "Frame", "Merek frame"),
+                        FramePrice = SharedApi.Money(row, "Harga frame", "Harga Frame", "Harga frame (Rp)", "Harga Frame (Rp)", "Biaya frame", "Harga bingkai"),
+                        LensType = SharedApi.Text(row, "Jenis lensa", "Tipe lensa"),
+                        LensSize = SharedApi.Text(row, "Lensa - jenis ukuran coating", "Deskripsi lensa", "Lensa", "Ukuran lensa", "Indeks lensa"),
+                        LensPrice = SharedApi.Money(row, "Harga lensa", "Harga Lensa", "Harga lensa (Rp)", "Harga Lensa (Rp)", "Biaya lensa"),
+                        OtherItem = SharedApi.Text(row, "Lain-lain", "Keterangan biaya lain", "Barang tambahan", "Item tambahan"),
+                        OtherPrice = SharedApi.Money(row, "Harga lain-lain", "Harga lain lain", "Harga tambahan", "Harga lainnya", "Biaya tambahan"),
+                        StoredTotal = SharedApi.Money(row, "Total", "Total Pesanan", "Total harga", "Jumlah total"),
+                        InitialPayment = SharedApi.Money(row, "DP Awal", "Uang muka", "DP"),
+                        TotalPaid = SharedApi.Money(row, "Total Dibayar", "Total pembayaran", "Sudah Dibayar"),
+                        Remaining = SharedApi.Money(row, "Sisa Tagihan", "Sisa", "Belum Dibayar"),
+                        Status = SharedApi.Text(row, "Status Pesanan", "Status"),
+                        Doctor = SharedApi.Text(row, "Dokter / Optometris", "Dokter", "Optometris"),
+                        Address = SharedApi.Text(row, "Alamat pelanggan", "Alamat"),
+                        ODSPH = SharedApi.Text(row, "OD SPH"), ODCYL = SharedApi.Text(row, "OD CYL"), ODAXIS = SharedApi.Text(row, "OD AXIS"), ODADD = SharedApi.Text(row, "OD ADD"), ODPD = SharedApi.Text(row, "OD PD"),
+                        OSSPH = SharedApi.Text(row, "OS SPH"), OSCYL = SharedApi.Text(row, "OS CYL"), OSAXIS = SharedApi.Text(row, "OS AXIS"), OSADD = SharedApi.Text(row, "OS ADD"), OSPD = SharedApi.Text(row, "OS PD"),
+                        PrescriptionNotes = SharedApi.Text(row, "Catatan resep", "Catatan Pemeriksaan"),
+                        Notes = SharedApi.Text(row, "Catatan invoice", "Catatan", "Catatan pesanan")
                     };
                     if (invoice.Length > 0 && !orders.Any(x => String.Equals(x.InvoiceNumber, invoice, StringComparison.OrdinalIgnoreCase))) orders.Add(item);
                 }
@@ -2442,9 +2454,21 @@ namespace OptikLentera.Win7
             public decimal LensPrice { get; set; }
             public string OtherItem { get; set; }
             public decimal OtherPrice { get; set; }
+            public decimal StoredTotal { get; set; }
+            public decimal InitialPayment { get; set; }
+            public decimal TotalPaid { get; set; }
+            public decimal Remaining { get; set; }
+            public string Status { get; set; }
+            public string Doctor { get; set; }
+            public string Address { get; set; }
+            public string ODSPH { get; set; } public string ODCYL { get; set; } public string ODAXIS { get; set; } public string ODADD { get; set; } public string ODPD { get; set; }
+            public string OSSPH { get; set; } public string OSCYL { get; set; } public string OSAXIS { get; set; } public string OSADD { get; set; } public string OSPD { get; set; }
+            public string PrescriptionNotes { get; set; }
             public string Notes { get; set; }
-            public decimal Total { get { return FramePrice + LensPrice + OtherPrice; } }
+            public decimal Total { get { return StoredTotal > 0 ? StoredTotal : FramePrice + LensPrice + OtherPrice; } }
             public string TotalDisplay { get { return "Rp " + Total.ToString("N0"); } }
+            public string ODSummary { get { return String.Join(" / ", new[] { ODSPH, ODCYL, ODAXIS }.Where(v => !String.IsNullOrWhiteSpace(v))); } }
+            public string OSSummary { get { return String.Join(" / ", new[] { OSSPH, OSCYL, OSAXIS }.Where(v => !String.IsNullOrWhiteSpace(v))); } }
             public string FrameDescription { get { return string.Join(" ", new[] { FrameBrand, FrameModel, FrameColor }.Where(v => !string.IsNullOrWhiteSpace(v))); } }
             public string OrderKey { get { return !String.IsNullOrWhiteSpace(InvoiceNumber) ? InvoiceNumber : (!String.IsNullOrWhiteSpace(OrderId) ? OrderId : Date + "|" + CustomerPhone + "|" + CustomerName + "|" + FrameBrand + "|" + FrameModel + "|" + Total.ToString(System.Globalization.CultureInfo.InvariantCulture)); } }
             public string LensDescription { get { return string.Join(" ", new[] { LensType, LensSize, LensCoating }.Where(v => !string.IsNullOrWhiteSpace(v))); } }
