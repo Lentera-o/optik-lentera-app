@@ -364,6 +364,7 @@ namespace OptikLentera.Win7
             customerCount = new TextBlock { Text = "DAFTAR PELANGGAN", FontSize = 15, FontWeight = FontWeights.Bold, Foreground = Brush("#292823"), VerticalAlignment = VerticalAlignment.Center };
             header.Children.Add(customerCount);
             searchBox = new TextBox { Height = 32, Padding = new Thickness(9,5,9,5), FontSize = 12, ToolTip = "Cari nama atau nomor WhatsApp" };
+            EnableEnterToNext(searchBox);
             searchBox.TextChanged += SearchCustomers_Changed;
             Grid.SetColumn(searchBox, 1);
             header.Children.Add(searchBox);
@@ -446,6 +447,7 @@ namespace OptikLentera.Win7
             examCount = new TextBlock { Text = "RIWAYAT PEMERIKSAAN", FontSize = 15, FontWeight = FontWeights.Bold, Foreground = Brush("#292823"), VerticalAlignment = VerticalAlignment.Center };
             header.Children.Add(examCount);
             examSearchBox = new TextBox { Height = 32, Padding = new Thickness(9,5,9,5), FontSize = 12, ToolTip = "Cari nama pelanggan" };
+            EnableEnterToNext(examSearchBox);
             examSearchBox.TextChanged += SearchExaminations_Changed;
             Grid.SetColumn(examSearchBox, 1);
             header.Children.Add(examSearchBox);
@@ -486,6 +488,7 @@ namespace OptikLentera.Win7
             var customerWrap = new StackPanel { Margin = new Thickness(0,0,10,10) };
             customerWrap.Children.Add(new TextBlock { Text = "Pelanggan", FontSize = 11, Foreground = Brush("#777168"), Margin = new Thickness(0,0,0,5) });
             orderCustomerBox = new ComboBox { Height = 34, Padding = new Thickness(7,5,7,5), FontSize = 12, ItemsSource = customers, DisplayMemberPath = "Name" };
+            EnableEnterToNext(orderCustomerBox);
             if (customers.Count > 0) orderCustomerBox.SelectedIndex = 0;
             customerWrap.Children.Add(orderCustomerBox);
             identity.Children.Add(customerWrap);
@@ -546,6 +549,7 @@ namespace OptikLentera.Win7
             orderCount = new TextBlock { Text = "DAFTAR PESANAN", FontSize = 15, FontWeight = FontWeights.Bold, Foreground = Brush("#292823"), VerticalAlignment = VerticalAlignment.Center };
             header.Children.Add(orderCount);
             orderSearchBox = new TextBox { Height = 32, Padding = new Thickness(9,5,9,5), FontSize = 12, ToolTip = "Cari pelanggan, frame, atau lensa" };
+            EnableEnterToNext(orderSearchBox);
             orderSearchBox.TextChanged += SearchOrders_Changed;
             Grid.SetColumn(orderSearchBox, 1);
             header.Children.Add(orderSearchBox);
@@ -588,6 +592,7 @@ namespace OptikLentera.Win7
             var orderWrap = new StackPanel { Margin = new Thickness(0,0,10,10) };
             orderWrap.Children.Add(new TextBlock { Text = "Pesanan pelanggan", FontSize = 11, Foreground = Brush("#777168"), Margin = new Thickness(0,0,0,5) });
             paymentOrderBox = new ComboBox { Height = 34, Padding = new Thickness(7,5,7,5), FontSize = 12, DisplayMemberPath = "PaymentLabel" };
+            EnableEnterToNext(paymentOrderBox);
             paymentOrderBox.ItemsSource = orders;
             paymentOrderBox.SelectionChanged += PaymentOrder_Changed;
             orderWrap.Children.Add(paymentOrderBox);
@@ -599,6 +604,7 @@ namespace OptikLentera.Win7
             var moneyGrid = MakeInputGrid();
             paymentAmountBox = AddField(moneyGrid, "Jumlah dibayar (Rp)", 0, 0);
             paymentMethodBox = new ComboBox { Height = 34, Padding = new Thickness(7,5,7,5), FontSize = 12, Margin = new Thickness(10,0,0,10) };
+            EnableEnterToNext(paymentMethodBox);
             paymentMethodBox.Items.Add("Tunai");
             paymentMethodBox.Items.Add("Transfer");
             paymentMethodBox.Items.Add("QRIS");
@@ -642,6 +648,7 @@ namespace OptikLentera.Win7
             paymentCount = new TextBlock { Text = "RIWAYAT PEMBAYARAN", FontSize = 15, FontWeight = FontWeights.Bold, Foreground = Brush("#292823"), VerticalAlignment = VerticalAlignment.Center };
             header.Children.Add(paymentCount);
             paymentSearchBox = new TextBox { Height = 32, Padding = new Thickness(9,5,9,5), FontSize = 12, ToolTip = "Cari nomor kuitansi atau pelanggan" };
+            EnableEnterToNext(paymentSearchBox);
             paymentSearchBox.TextChanged += SearchPayments_Changed;
             Grid.SetColumn(paymentSearchBox, 1);            header.Children.Add(paymentSearchBox);
             listStack.Children.Add(header);
@@ -678,12 +685,14 @@ namespace OptikLentera.Win7
             var ow = new StackPanel { Margin = new Thickness(0,0,10,10) };
             ow.Children.Add(new TextBlock { Text = "Pilih pesanan / invoice", FontSize = 11, Foreground = Brush("#777168") });
             documentOrderBox = new ComboBox { Height = 34, DisplayMemberPath = "PaymentLabel", ItemsSource = orders };
+            EnableEnterToNext(documentOrderBox);
             documentOrderBox.SelectionChanged += DocumentOrder_Changed;
             ow.Children.Add(documentOrderBox);
             selectors.Children.Add(ow);
             var pw = new StackPanel { Margin = new Thickness(10,0,0,10) };
             pw.Children.Add(new TextBlock { Text = "Pilih kuitansi pembayaran", FontSize = 11, Foreground = Brush("#777168") });
             documentPaymentBox = new ComboBox { Height = 34, DisplayMemberPath = "ReceiptNumber" };
+            EnableEnterToNext(documentPaymentBox);
             documentPaymentBox.SelectionChanged += DocumentPayment_Changed;
             pw.Children.Add(documentPaymentBox);
             Grid.SetColumn(pw, 1);
@@ -692,6 +701,7 @@ namespace OptikLentera.Win7
             var examWrap = new StackPanel { Margin = new Thickness(0,4,0,8) };
             examWrap.Children.Add(new TextBlock { Text = "Pilih hasil pemeriksaan untuk mencetak resep", FontSize = 11, Foreground = Brush("#777168"), Margin = new Thickness(0,0,0,5) });
             documentExamBox = new ComboBox { Height = 34, DisplayMemberPath = "ExamLabel", ItemsSource = examinations };
+            EnableEnterToNext(documentExamBox);
             if (examinations.Count > 0) documentExamBox.SelectedIndex = examinations.Count - 1;
             examWrap.Children.Add(documentExamBox);
             stack.Children.Add(examWrap);
@@ -1857,12 +1867,28 @@ namespace OptikLentera.Win7
             return panel;
         }
 
+        private void EnableEnterToNext(Control control)
+        {
+            if (control == null) return;
+            control.KeyDown += (sender, e) =>
+            {
+                if (e.Key != System.Windows.Input.Key.Enter) return;
+                var combo = control as ComboBox;
+                if (combo != null && combo.IsDropDownOpen) return;
+
+                e.Handled = true;
+                control.MoveFocus(new System.Windows.Input.TraversalRequest(
+                    System.Windows.Input.FocusNavigationDirection.Next));
+            };
+        }
+
         private TextBox AddEyeField(Border panel, string label, int column)
         {
             var grid = panel.Tag as Grid;
             var stack = new StackPanel { Margin = new Thickness(0,0,6,0) };
             stack.Children.Add(new TextBlock { Text = label, FontSize = 10, Foreground = Brush("#777168"), Margin = new Thickness(0,0,0,4) });
             var box = new TextBox { Height = 31, Padding = new Thickness(5,5,5,5), FontSize = 11 };
+            EnableEnterToNext(box);
             stack.Children.Add(box);
             Grid.SetColumn(stack, column);
             grid.Children.Add(stack);
@@ -1874,14 +1900,7 @@ namespace OptikLentera.Win7
             var wrap = new StackPanel { Margin = new Thickness(column == 0 ? 0 : 10, 0, 0, 10) };
             wrap.Children.Add(new TextBlock { Text = hint, FontSize = 11, Foreground = Brush("#777168"), Margin = new Thickness(0,0,0,5) });
             var box = new TextBox { Height = 34, Padding = new Thickness(9,6,9,6), FontSize = 12 };
-            box.KeyDown += (sender, e) =>
-            {
-                if (e.Key == System.Windows.Input.Key.Enter)
-                {
-                    e.Handled = true;
-                    box.MoveFocus(new System.Windows.Input.TraversalRequest(System.Windows.Input.FocusNavigationDirection.Next));
-                }
-            };
+            EnableEnterToNext(box);
             wrap.Children.Add(box);
             Grid.SetRow(wrap, row);
             Grid.SetColumn(wrap, column);
