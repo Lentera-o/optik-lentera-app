@@ -1558,9 +1558,26 @@ namespace OptikLentera.Win7
                     printerDocument.DefaultPageSettings.Landscape = driverLandscape;
                     printerDocument.DefaultPageSettings.Margins = new System.Drawing.Printing.Margins(0, 0, 0, 0);
                     printerDocument.OriginAtMargins = false;
+
+                    // Restrict the spool job itself to page 1. HasMorePages=false
+                    // prevents application pagination; PrintRange additionally tells
+                    // the Windows/Epson driver not to emit any later page in the job.
+                    printerDocument.PrinterSettings.PrintRange = System.Drawing.Printing.PrintRange.SomePages;
+                    printerDocument.PrinterSettings.FromPage = 1;
+                    printerDocument.PrinterSettings.ToPage = 1;
+                    printerDocument.PrinterSettings.MinimumPage = 1;
+                    printerDocument.PrinterSettings.MaximumPage = 1;
+
                     printerDocument.PrintController = new System.Drawing.Printing.StandardPrintController();
-    
+
                     int physicalPageCount = 0;
+                    var printDiagnostics = new System.Text.StringBuilder();
+                    printerDocument.QueryPageSettings += (sender, queryArgs) =>
+                    {
+                        queryArgs.PageSettings.PaperSize = selectedPaper;
+                        queryArgs.PageSettings.Landscape = driverLandscape;
+                        queryArgs.PageSettings.Margins = new System.Drawing.Printing.Margins(0, 0, 0, 0);
+                    };
                     printerDocument.PrintPage += (sender, printArgs) =>
                     {
                         // This form is deliberately one page. Some legacy Epson
@@ -1575,6 +1592,14 @@ namespace OptikLentera.Win7
                         }
     
                         System.Drawing.RectangleF printable = printArgs.Graphics.VisibleClipBounds;
+                        printDiagnostics.AppendLine("Page event: " + physicalPageCount);
+                        printDiagnostics.AppendLine("PaperSize: " + selectedPaper.PaperName + " " +
+                            selectedPaper.Width + "x" + selectedPaper.Height + " (1/100 inch)");
+                        printDiagnostics.AppendLine("Landscape: " + driverLandscape);
+                        printDiagnostics.AppendLine("PageBounds: " + printArgs.PageBounds);
+                        printDiagnostics.AppendLine("MarginBounds: " + printArgs.MarginBounds);
+                        printDiagnostics.AppendLine("VisibleClipBounds: " + printable);
+                        printDiagnostics.AppendLine("DPI: " + printArgs.Graphics.DpiX + "x" + printArgs.Graphics.DpiY);
                         if (landscape && printable.Width <= printable.Height)
                         {
                             physicalPrintError = new InvalidOperationException(
@@ -1635,6 +1660,20 @@ namespace OptikLentera.Win7
     
                     printerDocument.DocumentName = title;
                     printerDocument.Print();
+                    try
+                    {
+                        string diagnosticFolder = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+                        diagnosticFolder = Path.Combine(diagnosticFolder, "OptikLenteraWin7");
+                        Directory.CreateDirectory(diagnosticFolder);
+                        File.WriteAllText(Path.Combine(diagnosticFolder, "print-diagnostic.txt"),
+                            "Document: " + title + Environment.NewLine +
+                            "Requested form: 220x140 mm" + Environment.NewLine +
+                            "PrintRange: " + printerDocument.PrinterSettings.PrintRange + Environment.NewLine +
+                            "FromPage/ToPage: " + printerDocument.PrinterSettings.FromPage + "/" +
+                                printerDocument.PrinterSettings.ToPage + Environment.NewLine +
+                            "Page events: " + physicalPageCount + Environment.NewLine + printDiagnostics.ToString());
+                    }
+                    catch { /* Diagnostics must never interrupt printing. */ }
                     if (physicalPrintError != null)
                         throw physicalPrintError;
                 });
