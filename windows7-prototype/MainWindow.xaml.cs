@@ -1349,19 +1349,32 @@ namespace OptikLentera.Win7
                 previewPage.Arrange(new Rect(0, 0, formWidth, formHeight));
                 previewPage.UpdateLayout();
 
+                // Render onto an opaque white sheet. Rendering the Viewbox
+                // directly leaves transparent pixels outside the document;
+                // legacy GDI/BMP conversion can dither those alpha pixels into
+                // dark patterned bands on Epson dot-matrix output.
+                var opaquePreviewPage = new Border
+                {
+                    Width = formWidth,
+                    Height = formHeight,
+                    Background = Brushes.White,
+                    Child = previewPage
+                };
+                opaquePreviewPage.Measure(new Size(formWidth, formHeight));
+                opaquePreviewPage.Arrange(new Rect(0, 0, formWidth, formHeight));
+                opaquePreviewPage.UpdateLayout();
+
                 const double previewDpi = 300.0;
                 var previewBitmap = new RenderTargetBitmap(
                     (int)Math.Ceiling(formWidth * previewDpi / 96.0),
                     (int)Math.Ceiling(formHeight * previewDpi / 96.0),
                     previewDpi, previewDpi, PixelFormats.Pbgra32);
-                previewBitmap.Render(previewPage);
+                previewBitmap.Render(opaquePreviewPage);
                 previewBitmap.Freeze();
 
-                // The preview page temporarily owns the document visual.
-                // Detach it after rasterizing so the same content can be
-                // attached to the physical-printer Viewbox later. WPF throws
-                // "Specified element is already the logical child of another
-                // element" if a visual is assigned to a second parent.
+                // Detach both temporary parents so the document visual can be
+                // safely reused by the physical-printer layout below.
+                opaquePreviewPage.Child = null;
                 previewPage.Child = null;
 
                 var previewWindow = new Window
