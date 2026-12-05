@@ -23,6 +23,7 @@ namespace OptikLentera.Win7
         private TextBox nameBox, phoneBox, addressBox, searchBox;
         private DataGrid customerGrid;
         private TextBlock customerStatus, customerCount;
+        private string customerLoadMessage = "Data pelanggan belum dimuat.";
 
         private readonly ObservableCollection<Examination> examinations = new ObservableCollection<Examination>();
         private readonly Dictionary<Control, Control> enterNextControls = new Dictionary<Control, Control>();
@@ -388,7 +389,7 @@ namespace OptikLentera.Win7
             var addButton = MakeActionButton("Simpan pelanggan");
             addButton.Click += AddCustomer_Click;
             actions.Children.Add(addButton);
-            customerStatus = new TextBlock { Text = "Data disimpan hanya di komputer ini.", Foreground = Brush("#777168"), FontSize = 11, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(14,0,0,0) };
+            customerStatus = new TextBlock { Text = customerLoadMessage, Foreground = Brush("#777168"), FontSize = 11, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(14,0,0,0) };
             actions.Children.Add(customerStatus);
             formStack.Children.Add(actions);
             form.Child = formStack;
@@ -2293,28 +2294,80 @@ namespace OptikLentera.Win7
         private void LoadCustomers()
         {
             customers.Clear();
-            try { if (File.Exists(customerFile)) { var loaded = new JavaScriptSerializer().Deserialize<List<Customer>>(File.ReadAllText(customerFile)); if (loaded != null) foreach (var item in loaded) customers.Add(item); } }
-            catch { MessageBox.Show("Data pelanggan lokal belum dapat dibaca. File tidak dihapus.", "OPTIK LENTERA", MessageBoxButton.OK, MessageBoxImage.Warning); }
+            int orderRows = 0;
+            int examRows = 0;
+            var errors = new List<string>();
             try
             {
-                foreach (var row in SharedApi.ReadTable("DATA_PESANAN"))
+                if (File.Exists(customerFile))
                 {
-                    var name = SharedApi.Text(row, "Nama pelanggan", "Nama Pelanggan");
-                    var phone = SharedApi.Text(row, "Nomor HP / WhatsApp", "Nomor HP/WA", "No. WhatsApp", "Nomor WhatsApp");
-                    if (name.Length == 0 || phone.Length == 0) continue;
-                    if (!customers.Any(c => NormalizePhone(c.Phone) == NormalizePhone(phone)))
-                        customers.Add(new Customer { Name = name, Phone = phone, Address = SharedApi.Text(row, "Alamat pelanggan", "Alamat") });
-                }
-                foreach (var row in SharedApi.ReadTable("DATA_PEMERIKSAAN"))
-                {
-                    var name = SharedApi.Text(row, "Nama Pelanggan", "Nama pelanggan");
-                    var phone = SharedApi.Text(row, "Nomor HP/WA", "Nomor HP / WhatsApp");
-                    if (name.Length == 0 || phone.Length == 0) continue;
-                    if (!customers.Any(c => NormalizePhone(c.Phone) == NormalizePhone(phone)))
-                        customers.Add(new Customer { Name = name, Phone = phone, Address = SharedApi.Text(row, "Alamat", "Alamat pelanggan") });
+                    var loaded = new JavaScriptSerializer().Deserialize<List<Customer>>(File.ReadAllText(customerFile));
+                    if (loaded != null) foreach (var item in loaded) customers.Add(item);
                 }
             }
-            catch { }
+            catch (Exception ex)
+            {
+                errors.Add("cache lokal: " + ex.Message);
+            }
+
+            try
+            {
+                var rows = SharedApi.ReadTable("DATA_PESANAN");
+                orderRows = rows.Count;
+                foreach (var row in rows)
+                {
+                    var name = SharedApi.Text(row, "Nama pelanggan", "Nama Pelanggan", "Nama", "Nama Konsumen", "Nama Customer", "Customer Name", "Nama Lengkap");
+                    var phone = SharedApi.Text(row, "Nomor HP / WhatsApp", "Nomor HP/WA", "No. HP", "No HP", "Nomor HP", "No. WhatsApp", "Nomor WhatsApp", "No WA", "WhatsApp", "Telepon", "Nomor Telepon", "No. Telepon", "Phone");
+                    var address = SharedApi.Text(row, "Alamat pelanggan", "Alamat", "Alamat Customer", "Alamat Konsumen", "Address");
+                    if (name.Length == 0) continue;
+                    var existing = customers.FirstOrDefault(c =>
+                        (!String.IsNullOrWhiteSpace(phone) && NormalizePhone(c.Phone) == NormalizePhone(phone)) ||
+                        String.Equals((c.Name ?? "").Trim(), name.Trim(), StringComparison.OrdinalIgnoreCase));
+                    if (existing == null)
+                        customers.Add(new Customer { Name = name, Phone = phone, Address = address });
+                    else
+                    {
+                        if (String.IsNullOrWhiteSpace(existing.Phone)) existing.Phone = phone;
+                        if (String.IsNullOrWhiteSpace(existing.Address)) existing.Address = address;
+                        if (String.IsNullOrWhiteSpace(existing.Name)) existing.Name = name;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                errors.Add("pesanan: " + ex.Message);
+            }
+
+            try
+            {
+                var rows = SharedApi.ReadTable("DATA_PEMERIKSAAN");
+                examRows = rows.Count;
+                foreach (var row in rows)
+                {
+                    var name = SharedApi.Text(row, "Nama Pelanggan", "Nama pelanggan", "Nama", "Nama Konsumen", "Nama Lengkap", "Customer Name");
+                    var phone = SharedApi.Text(row, "Nomor HP/WA", "Nomor HP / WhatsApp", "No. HP", "No HP", "Nomor HP", "No WA", "WhatsApp", "Nomor Telepon", "Phone");
+                    var address = SharedApi.Text(row, "Alamat", "Alamat pelanggan", "Address");
+                    if (name.Length == 0) continue;
+                    var existing = customers.FirstOrDefault(c =>
+                        (!String.IsNullOrWhiteSpace(phone) && NormalizePhone(c.Phone) == NormalizePhone(phone)) ||
+                        String.Equals((c.Name ?? "").Trim(), name.Trim(), StringComparison.OrdinalIgnoreCase));
+                    if (existing == null)
+                        customers.Add(new Customer { Name = name, Phone = phone, Address = address });
+                    else
+                    {
+                        if (String.IsNullOrWhiteSpace(existing.Phone)) existing.Phone = phone;
+                        if (String.IsNullOrWhiteSpace(existing.Address)) existing.Address = address;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                errors.Add("pemeriksaan: " + ex.Message);
+            }
+
+            customerLoadMessage = "Database bersama • " + orderRows + " pesanan, " + examRows + " pemeriksaan • " + customers.Count + " pelanggan terbaca.";
+            if (errors.Count > 0) customerLoadMessage += " Gagal membaca: " + String.Join(" | ", errors.ToArray());
+            if (customerStatus != null) customerStatus.Text = customerLoadMessage;
         }
 
         private void SaveCustomers()
