@@ -1317,7 +1317,7 @@ namespace OptikLentera.Win7
                 throw new InvalidOperationException("Hasil render kosong atau hampir kosong: " + Path.GetFileName(filePath));
         }
 
-        private void PrintDocumentVisual(StackPanel content, string title, bool landscape)
+        private async void PrintDocumentVisual(StackPanel content, string title, bool landscape)
         {
             try
             {
@@ -1483,129 +1483,141 @@ namespace OptikLentera.Win7
                 // on some .NET Framework / legacy printer-driver combinations: a
                 // landscape FixedPage can still be sent as portrait. GDI exposes the
                 // final printable bounds after applying DEVMODE Landscape.
-                var printerDocument = new System.Drawing.Printing.PrintDocument();
-                printerDocument.PrinterSettings.PrinterName = dialog.PrintQueue.FullName;
-                if (!printerDocument.PrinterSettings.IsValid)
-                    throw new InvalidOperationException("Printer Epson tidak tersedia pada jalur cetak Windows.");
+                string printerName = dialog.PrintQueue.FullName;
+                if (documentStatus != null)
+                    documentStatus.Text = "Mengirim dokumen ke Epson...";
 
-                int paperWidth = (int)Math.Round(220.0 / 25.4 * 100.0);
-                int paperHeight = (int)Math.Round(140.0 / 25.4 * 100.0);
-                // GDI PaperSize stores the unrotated form dimensions. For a
-                // 220 x 140 mm landscape sheet, request the 140 x 220 mm base
-                // form and let Landscape rotate it once into 220 x 140 mm.
-                System.Drawing.Printing.PaperSize selectedPaper = null;
-                bool selectedBasePortrait = false;
-                foreach (System.Drawing.Printing.PaperSize candidate in printerDocument.PrinterSettings.PaperSizes)
-                {
-                    bool portraitBase = Math.Abs(candidate.Width - paperHeight) <= 2 &&
-                                        Math.Abs(candidate.Height - paperWidth) <= 2;
-                    if (portraitBase)
-                    {
-                        selectedPaper = candidate;
-                        selectedBasePortrait = true;
-                        break;
-                    }
-                    bool alreadyLandscape = Math.Abs(candidate.Width - paperWidth) <= 2 &&
-                                            Math.Abs(candidate.Height - paperHeight) <= 2;
-                    if (alreadyLandscape && selectedPaper == null)
-                    {
-                        selectedPaper = candidate;
-                        selectedBasePortrait = false;
-                    }
-                }
-                if (selectedPaper == null)
-                {
-                    selectedPaper = new System.Drawing.Printing.PaperSize(
-                        "OPTIK LENTERA 140x220 mm base", paperHeight, paperWidth);
-                    selectedBasePortrait = true;
-                }
-
-                printerDocument.DefaultPageSettings.PaperSize = selectedPaper;
-                printerDocument.DefaultPageSettings.Landscape = landscape && selectedBasePortrait;
-                printerDocument.DefaultPageSettings.Margins = new System.Drawing.Printing.Margins(0, 0, 0, 0);
-                printerDocument.OriginAtMargins = false;
-                printerDocument.PrintController = new System.Drawing.Printing.StandardPrintController();
-
+                // Do not block the WPF UI while the legacy Epson driver or
+                // Windows spooler is processing the raster job. The frozen
+                // preview bitmap is safe to read from this worker thread.
                 Exception physicalPrintError = null;
-                int physicalPageCount = 0;
-                printerDocument.PrintPage += (sender, printArgs) =>
+                await System.Threading.Tasks.Task.Run(() =>
                 {
-                    // This form is deliberately one page. Some legacy Epson
-                    // continuous-form drivers report a trailing printable band
-                    // as a second GDI page; never send that spill page.
-                    physicalPageCount++;
-                    printArgs.HasMorePages = false;
-                    if (physicalPageCount > 1)
+                    var printerDocument = new System.Drawing.Printing.PrintDocument();
+                    printerDocument.PrinterSettings.PrinterName = printerName;
+                    if (!printerDocument.PrinterSettings.IsValid)
+                        throw new InvalidOperationException("Printer Epson tidak tersedia pada jalur cetak Windows.");
+    
+                    int paperWidth = (int)Math.Round(220.0 / 25.4 * 100.0);
+                    int paperHeight = (int)Math.Round(140.0 / 25.4 * 100.0);
+                    // GDI PaperSize stores the unrotated form dimensions. For a
+                    // 220 x 140 mm landscape sheet, request the 140 x 220 mm base
+                    // form and let Landscape rotate it once into 220 x 140 mm.
+                    System.Drawing.Printing.PaperSize selectedPaper = null;
+                    bool selectedBasePortrait = false;
+                    foreach (System.Drawing.Printing.PaperSize candidate in printerDocument.PrinterSettings.PaperSizes)
                     {
-                        printArgs.Cancel = true;
-                        return;
-                    }
-
-                    System.Drawing.RectangleF printable = printArgs.Graphics.VisibleClipBounds;
-                    if (landscape && printable.Width <= printable.Height)
-                    {
-                        physicalPrintError = new InvalidOperationException(
-                            "Windows/Epson masih memberikan bidang cetak tegak (" +
-                            printable.Width.ToString("0") + " × " + printable.Height.ToString("0") +
-                            " dalam 1/100 inci). Job dihentikan; desain tidak diputar paksa.");
-                        printArgs.Cancel = true;
-                        return;
-                    }
-
-                    // Fit the complete 220 x 140 mm preview inside the driver's
-                    // actual landscape imageable area without stretching or cropping.
-                    float scale = Math.Min(printable.Width / (float)previewBitmap.PixelWidth,
-                                           printable.Height / (float)previewBitmap.PixelHeight);
-                    float drawWidth = previewBitmap.PixelWidth * scale;
-                    float drawHeight = previewBitmap.PixelHeight * scale;
-                    float drawX = printable.Left + (printable.Width - drawWidth) / 2f;
-                    float drawY = printable.Top + (printable.Height - drawHeight) / 2f;
-
-                    // Hard-clip raster output to the single printable rectangle.
-                    // This prevents edge pixels from overflowing into a second
-                    // form feed on continuous stationery.
-                    var graphicsState = printArgs.Graphics.Save();
-                    printArgs.Graphics.SetClip(printable);
-
-                    var bitmapEncoder = new BmpBitmapEncoder();
-                    bitmapEncoder.Frames.Add(BitmapFrame.Create(previewBitmap));
-                    using (var bitmapStream = new MemoryStream())
-                    {
-                        bitmapEncoder.Save(bitmapStream);
-                        bitmapStream.Position = 0;
-                        using (var sourceBitmap = new System.Drawing.Bitmap(bitmapStream))
-                        using (var printBitmap = new System.Drawing.Bitmap(
-                            sourceBitmap.Width,
-                            sourceBitmap.Height,
-                            System.Drawing.Imaging.PixelFormat.Format24bppRgb))
+                        bool portraitBase = Math.Abs(candidate.Width - paperHeight) <= 2 &&
+                                            Math.Abs(candidate.Height - paperWidth) <= 2;
+                        if (portraitBase)
                         {
-                            // Flatten to opaque 24-bit RGB before sending to the
-                            // Epson driver. Avoid carrying premultiplied alpha from
-                            // WPF's Pbgra32 raster into legacy GDI halftoning.
-                            using (var flattenGraphics = System.Drawing.Graphics.FromImage(printBitmap))
-                            {
-                                flattenGraphics.Clear(System.Drawing.Color.White);
-                                flattenGraphics.CompositingMode = System.Drawing.Drawing2D.CompositingMode.SourceOver;
-                                flattenGraphics.DrawImage(
-                                    sourceBitmap,
-                                    new System.Drawing.Rectangle(0, 0, sourceBitmap.Width, sourceBitmap.Height));
-                            }
-
-                            printArgs.Graphics.DrawImage(
-                                printBitmap,
-                                new System.Drawing.RectangleF(drawX, drawY, drawWidth, drawHeight));
+                            selectedPaper = candidate;
+                            selectedBasePortrait = true;
+                            break;
+                        }
+                        bool alreadyLandscape = Math.Abs(candidate.Width - paperWidth) <= 2 &&
+                                                Math.Abs(candidate.Height - paperHeight) <= 2;
+                        if (alreadyLandscape && selectedPaper == null)
+                        {
+                            selectedPaper = candidate;
+                            selectedBasePortrait = false;
                         }
                     }
-                    printArgs.Graphics.Restore(graphicsState);
-                    printArgs.HasMorePages = false;
-                };
+                    if (selectedPaper == null)
+                    {
+                        selectedPaper = new System.Drawing.Printing.PaperSize(
+                            "OPTIK LENTERA 140x220 mm base", paperHeight, paperWidth);
+                        selectedBasePortrait = true;
+                    }
+    
+                    printerDocument.DefaultPageSettings.PaperSize = selectedPaper;
+                    printerDocument.DefaultPageSettings.Landscape = landscape && selectedBasePortrait;
+                    printerDocument.DefaultPageSettings.Margins = new System.Drawing.Printing.Margins(0, 0, 0, 0);
+                    printerDocument.OriginAtMargins = false;
+                    printerDocument.PrintController = new System.Drawing.Printing.StandardPrintController();
+    
+                    Exception physicalPrintError = null;
+                    int physicalPageCount = 0;
+                    printerDocument.PrintPage += (sender, printArgs) =>
+                    {
+                        // This form is deliberately one page. Some legacy Epson
+                        // continuous-form drivers report a trailing printable band
+                        // as a second GDI page; never send that spill page.
+                        physicalPageCount++;
+                        printArgs.HasMorePages = false;
+                        if (physicalPageCount > 1)
+                        {
+                            printArgs.Cancel = true;
+                            return;
+                        }
+    
+                        System.Drawing.RectangleF printable = printArgs.Graphics.VisibleClipBounds;
+                        if (landscape && printable.Width <= printable.Height)
+                        {
+                            physicalPrintError = new InvalidOperationException(
+                                "Windows/Epson masih memberikan bidang cetak tegak (" +
+                                printable.Width.ToString("0") + " × " + printable.Height.ToString("0") +
+                                " dalam 1/100 inci). Job dihentikan; desain tidak diputar paksa.");
+                            printArgs.Cancel = true;
+                            return;
+                        }
+    
+                        // Fit the complete 220 x 140 mm preview inside the driver's
+                        // actual landscape imageable area without stretching or cropping.
+                        float scale = Math.Min(printable.Width / (float)previewBitmap.PixelWidth,
+                                               printable.Height / (float)previewBitmap.PixelHeight);
+                        float drawWidth = previewBitmap.PixelWidth * scale;
+                        float drawHeight = previewBitmap.PixelHeight * scale;
+                        float drawX = printable.Left + (printable.Width - drawWidth) / 2f;
+                        float drawY = printable.Top + (printable.Height - drawHeight) / 2f;
+    
+                        // Hard-clip raster output to the single printable rectangle.
+                        // This prevents edge pixels from overflowing into a second
+                        // form feed on continuous stationery.
+                        var graphicsState = printArgs.Graphics.Save();
+                        printArgs.Graphics.SetClip(printable);
+    
+                        var bitmapEncoder = new BmpBitmapEncoder();
+                        bitmapEncoder.Frames.Add(BitmapFrame.Create(previewBitmap));
+                        using (var bitmapStream = new MemoryStream())
+                        {
+                            bitmapEncoder.Save(bitmapStream);
+                            bitmapStream.Position = 0;
+                            using (var sourceBitmap = new System.Drawing.Bitmap(bitmapStream))
+                            using (var printBitmap = new System.Drawing.Bitmap(
+                                sourceBitmap.Width,
+                                sourceBitmap.Height,
+                                System.Drawing.Imaging.PixelFormat.Format24bppRgb))
+                            {
+                                // Flatten to opaque 24-bit RGB before sending to the
+                                // Epson driver. Avoid carrying premultiplied alpha from
+                                // WPF's Pbgra32 raster into legacy GDI halftoning.
+                                using (var flattenGraphics = System.Drawing.Graphics.FromImage(printBitmap))
+                                {
+                                    flattenGraphics.Clear(System.Drawing.Color.White);
+                                    flattenGraphics.CompositingMode = System.Drawing.Drawing2D.CompositingMode.SourceOver;
+                                    flattenGraphics.DrawImage(
+                                        sourceBitmap,
+                                        new System.Drawing.Rectangle(0, 0, sourceBitmap.Width, sourceBitmap.Height));
+                                }
+    
+                                printArgs.Graphics.DrawImage(
+                                    printBitmap,
+                                    new System.Drawing.RectangleF(drawX, drawY, drawWidth, drawHeight));
+                            }
+                        }
+                        printArgs.Graphics.Restore(graphicsState);
+                        printArgs.HasMorePages = false;
+                    };
+    
+                    printerDocument.DocumentName = title;
+                    printerDocument.Print();
+                    if (physicalPrintError != null)
+                        throw physicalPrintError;
+                });
 
-                printerDocument.DocumentName = title;
-                printerDocument.Print();
-                if (physicalPrintError != null)
-                    throw physicalPrintError;
                 if (documentStatus != null)
-                    documentStatus.Text = "Dokumen dikirim pada halaman 220 × 140 mm dengan posisi area cetak Epson.";
+                    documentStatus.Text = "Dokumen dikirim ke antrean printer (220 × 140 mm).";
             }
             catch (Exception ex)
             {
