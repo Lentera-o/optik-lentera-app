@@ -157,131 +157,113 @@ namespace OptikLentera.Win7
 
         private void BuildDashboardPlaceholder()
         {
-            // Dashboard mengambil angka langsung dari berkas lokal yang sudah dipakai aplikasi.
             LoadCustomers();
             LoadOrders();
             LoadPayments();
             LoadExaminations();
 
-            var root = new StackPanel();
-
-            // Dashboard live refresh: invalidate cached Sheets tables before reloading
-            // so the desktop view can be brought in line with the Android app on demand.
-            var dashboardTop = new Grid { Margin = new Thickness(0, 0, 0, 10) };
-            dashboardTop.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            dashboardTop.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            var dashboardGreeting = new TextBlock
-            {
-                Text = "Ruang usaha yang terus bertumbuh",
-                FontSize = 12, FontWeight = FontWeights.SemiBold,
-                Foreground = Brush("#756B58"), VerticalAlignment = VerticalAlignment.Center
-            };
-            dashboardTop.Children.Add(dashboardGreeting);
-            var refreshDashboard = MakeActionButton("↻  Segarkan data");
-            refreshDashboard.Padding = new Thickness(15, 8, 15, 8);
-            refreshDashboard.ToolTip = "Ambil ulang pelanggan, pesanan, pembayaran, dan pemeriksaan dari Google Sheets";
-            refreshDashboard.Click += RefreshDashboard_Click;
-            Grid.SetColumn(refreshDashboard, 1);
-            dashboardTop.Children.Add(refreshDashboard);
-            root.Children.Add(dashboardTop);
-
-            var connectionBanner = new Border
-            {
-                Background = SharedApi.IsOnline ? Brush("#EAF5EC") : Brush("#FCEDEA"),
-                BorderBrush = SharedApi.IsOnline ? Brush("#8DBB94") : Brush("#D9A39A"),
-                BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(9),
-                Padding = new Thickness(12,9,12,9), Margin = new Thickness(0,0,0,14)
-            };
-            connectionBanner.Child = new TextBlock
-            {
-                Text = SharedApi.StatusText,
-                Foreground = SharedApi.IsOnline ? Brush("#28633A") : Brush("#8B352B"),
-                FontSize = 11, FontWeight = FontWeights.Bold, TextWrapping = TextWrapping.Wrap
-            };
-            root.Children.Add(connectionBanner);
             var today = DateTime.Today;
             var todayOrders = orders.Where(o => DashboardDate(o.Date).Date == today).ToList();
             var todayPayments = payments.Where(p => DashboardDate(p.Date).Date == today).ToList();
             var totalSales = todayOrders.Sum(o => o.Total);
             var totalPaid = todayPayments.Sum(p => p.Amount);
             var outstanding = orders.Sum(o => Math.Max(0, o.Total - PaidForOrder(o)));
+            var root = new StackPanel();
 
-            var hero = new Border { Background = Brush("#20211F"), BorderBrush = Brush("#B99550"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(17), Padding = new Thickness(24), Margin = new Thickness(0,0,0,17) };
+            // New dashboard composition: editorial welcome header, prominent business pulse,
+            // compact KPI tiles, wide performance chart, and a separate learning area.
+            var masthead = new Grid { Margin = new Thickness(0, 0, 0, 16) };
+            masthead.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            masthead.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            var mastTitle = new StackPanel();
+            mastTitle.Children.Add(new TextBlock { Text = "OPTIK LENTERA  /  RUANG KENDALI", FontSize = 10, FontWeight = FontWeights.Bold, Foreground = Brush("#A78342") });
+            mastTitle.Children.Add(new TextBlock { Text = "Selamat datang kembali.", FontSize = 25, FontWeight = FontWeights.Bold, Foreground = Brush("#25251F"), Margin = new Thickness(0,4,0,2) });
+            mastTitle.Children.Add(new TextBlock { Text = today.ToString("dddd, dd MMMM yyyy", new System.Globalization.CultureInfo("id-ID")) + "  •  Jelas lihatnya, jelas rejekinya.", FontSize = 11, Foreground = Brush("#81796C") });
+            masthead.Children.Add(mastTitle);
+            var refresh = MakeActionButton("↻  Segarkan");
+            refresh.Padding = new Thickness(17,10,17,10);
+            refresh.VerticalAlignment = VerticalAlignment.Center;
+            refresh.Click += RefreshDashboard_Click;
+            Grid.SetColumn(refresh, 1);
+            masthead.Children.Add(refresh);
+            root.Children.Add(masthead);
+
+            var connection = new Border { Background = SharedApi.IsOnline ? Brush("#EAF4EC") : Brush("#FBECE9"), BorderBrush = SharedApi.IsOnline ? Brush("#B6D4BB") : Brush("#E5BDB5"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8), Padding = new Thickness(12,8,12,8), Margin = new Thickness(0,0,0,14) };
+            connection.Child = new TextBlock { Text = SharedApi.StatusText, FontSize = 10, FontWeight = FontWeights.SemiBold, Foreground = SharedApi.IsOnline ? Brush("#316B43") : Brush("#913D32") };
+            root.Children.Add(connection);
+
+            var hero = new Border { Background = new LinearGradientBrush(Brush("#25251F").Color, Brush("#49402F").Color, 0), BorderBrush = Brush("#B99550"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(18), Padding = new Thickness(23), Margin = new Thickness(0,0,0,15) };
             var heroGrid = new Grid();
+            heroGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.4, GridUnitType.Star) });
             heroGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            heroGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(172) });
-            var heroText = new StackPanel { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Stretch };
-            heroText.Children.Add(new TextBlock { Text = "SELAMAT DATANG DI OPTIK LENTERA", Foreground = Brush("#E6C982"), FontSize = 10, FontWeight = FontWeights.Bold });
-            heroText.Children.Add(new TextBlock { Text = "JELAS LIHATNYA, JELAS REJEKINYA.", Foreground = Brush("#FFFDF7"), FontSize = 23, FontWeight = FontWeights.Bold, Margin = new Thickness(0,8,0,5), TextWrapping = TextWrapping.Wrap });
-            heroText.Children.Add(new TextBlock { Text = "Pantau usaha, layani pelanggan, dan tambah wawasan optik dalam satu ruang kerja.", Foreground = Brush("#D8D1C4"), FontSize = 12, TextWrapping = TextWrapping.Wrap });
-            heroText.Children.Add(new TextBlock { Text = today.ToString("dddd, dd MMMM yyyy", new System.Globalization.CultureInfo("id-ID")), Foreground = Brush("#C8A45D"), FontSize = 11, Margin = new Thickness(0,13,0,0) });
-            heroGrid.Children.Add(heroText);
+            var heroCopy = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0,0,20,0) };
+            heroCopy.Children.Add(new TextBlock { Text = "BANGUN USAHA, SATU LANGKAH SETIAP HARI", FontSize = 10, FontWeight = FontWeights.Bold, Foreground = Brush("#E8CB8C") });
+            heroCopy.Children.Add(new TextBlock { Text = "Setiap pelanggan adalah awal cerita baik.", FontSize = 22, FontWeight = FontWeights.Bold, Foreground = Brush("#FFFDF7"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0,8,0,7) });
+            heroCopy.Children.Add(new TextBlock { Text = "Layani dengan hati, catat dengan rapi, dan tumbuh bersama OPTIK LENTERA.", FontSize = 12, Foreground = Brush("#E0D8C9"), TextWrapping = TextWrapping.Wrap, LineHeight = 18 });
+            heroGrid.Children.Add(heroCopy);
 
-            // Logo depan ditampilkan utuh di atas bidang putih agar latar logo tidak menyatu dengan hero gelap.
-            var logoCard = new Border
-            {
-                Background = Brushes.White,
-                BorderBrush = Brush("#E8DFC9"),
-                BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(13),
-                Padding = new Thickness(12),
-                Width = 150,
-                Height = 112,
-                HorizontalAlignment = HorizontalAlignment.Center,
-                VerticalAlignment = VerticalAlignment.Center
-            };
-            var frontLogo = new Image
-            {
-                Source = new BitmapImage(new Uri("pack://application:,,,/Assets/optik_lentera_app_logo.png", UriKind.Absolute)),
-                Stretch = Stretch.Uniform,
-                SnapsToDevicePixels = true
-            };
-            RenderOptions.SetBitmapScalingMode(frontLogo, BitmapScalingMode.HighQuality);
-            logoCard.Child = frontLogo;
-            Grid.SetColumn(logoCard, 1);
-            heroGrid.Children.Add(logoCard);
+            var pulse = new Border { Background = new SolidColorBrush(Color.FromArgb(38,255,255,255)), BorderBrush = new SolidColorBrush(Color.FromArgb(65,255,255,255)), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(13), Padding = new Thickness(17), VerticalAlignment = VerticalAlignment.Center };
+            var pulseStack = new StackPanel();
+            pulseStack.Children.Add(new TextBlock { Text = "DENYUT USAHA HARI INI", FontSize = 9, FontWeight = FontWeights.Bold, Foreground = Brush("#E8CB8C") });
+            pulseStack.Children.Add(new TextBlock { Text = todayOrders.Count.ToString("N0") + " pesanan", FontSize = 21, FontWeight = FontWeights.Bold, Foreground = Brushes.White, Margin = new Thickness(0,5,0,1) });
+            pulseStack.Children.Add(new TextBlock { Text = "Rp " + totalPaid.ToString("N0") + " pembayaran masuk", FontSize = 11, Foreground = Brush("#F1E8D8") });
+            pulseStack.Children.Add(new TextBlock { Text = customers.Count.ToString("N0") + " pelanggan • " + orders.Count.ToString("N0") + " pesanan tersimpan", FontSize = 10, Foreground = Brush("#D9CDB8"), Margin = new Thickness(0,8,0,0) });
+            pulse.Child = pulseStack;
+            Grid.SetColumn(pulse, 1);
+            heroGrid.Children.Add(pulse);
             hero.Child = heroGrid;
             root.Children.Add(hero);
 
-            var metrics = new System.Windows.Controls.Primitives.UniformGrid { Columns = 4, Margin = new Thickness(0,0,0,17) };
-            AddDashboardMetric(metrics, "PENJUALAN HARI INI", "Rp " + totalSales.ToString("N0"), todayOrders.Count + " pesanan hari ini");
-            AddDashboardMetric(metrics, "PEMBAYARAN HARI INI", "Rp " + totalPaid.ToString("N0"), todayPayments.Count + " transaksi masuk");
-            AddDashboardMetric(metrics, "TOTAL PELANGGAN", customers.Count.ToString("N0"), "Pelanggan tersimpan");
-            AddDashboardMetric(metrics, "SISA TAGIHAN", "Rp " + outstanding.ToString("N0"), orders.Count + " pesanan tercatat");
+            var metrics = new Grid { Margin = new Thickness(0,0,0,16) };
+            for (int i = 0; i < 4; i++) metrics.ColumnDefinitions.Add(new ColumnDefinition());
+            string[] metricNames = { "PENJUALAN HARI INI", "PEMBAYARAN MASUK", "PELANGGAN", "SISA TAGIHAN" };
+            string[] metricValues = { "Rp " + totalSales.ToString("N0"), "Rp " + totalPaid.ToString("N0"), customers.Count.ToString("N0"), "Rp " + outstanding.ToString("N0") };
+            string[] metricNotes = { todayOrders.Count + " pesanan hari ini", todayPayments.Count + " transaksi hari ini", "database pelanggan", orders.Count + " pesanan tercatat" };
+            string[] accents = { "#B99550", "#6F9B87", "#C58D9B", "#8D887E" };
+            for (int i = 0; i < 4; i++)
+            {
+                var cardStack = new StackPanel();
+                cardStack.Children.Add(new TextBlock { Text = metricNames[i], FontSize = 9, FontWeight = FontWeights.Bold, Foreground = Brush("#81796C") });
+                cardStack.Children.Add(new TextBlock { Text = metricValues[i], FontSize = 18, FontWeight = FontWeights.Bold, Foreground = Brush("#292823"), Margin = new Thickness(0,8,0,3), TextTrimming = TextTrimming.CharacterEllipsis });
+                cardStack.Children.Add(new TextBlock { Text = metricNotes[i], FontSize = 9, Foreground = Brush("#91897D") });
+                var card = new Border { Background = Brushes.White, BorderBrush = Brush("#E9E2D6"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(11), Padding = new Thickness(14,13,12,13), Margin = new Thickness(0,0,9,0), Child = cardStack };
+                cardStack.Children.Insert(0, new Border { Height = 3, Width = 30, Background = Brush(accents[i]), HorizontalAlignment = HorizontalAlignment.Left, CornerRadius = new CornerRadius(2), Margin = new Thickness(0,0,0,9) });
+                Grid.SetColumn(card, i);
+                metrics.Children.Add(card);
+            }
             root.Children.Add(metrics);
 
-            var middle = new Grid { Margin = new Thickness(0,0,0,17) };
-            middle.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.55, GridUnitType.Star) });
-            middle.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            var chartPanel = MakePanel();
-            chartPanel.Margin = new Thickness(0,0,12,0);
-            var chartStack = new StackPanel();
-            chartStack.Children.Add(new TextBlock { Text = "PERKEMBANGAN USAHA", FontSize = 14, FontWeight = FontWeights.Bold, Foreground = Brush("#292823") });
-            chartStack.Children.Add(new TextBlock { Text = "Nilai pesanan dan pembayaran • 6 bulan terakhir", FontSize = 10, Foreground = Brush("#817B70"), Margin = new Thickness(0,4,0,12) });
-            chartStack.Children.Add(BuildDashboardChart());
-            chartPanel.Child = chartStack;
-            middle.Children.Add(chartPanel);
+            var workRow = new Grid { Margin = new Thickness(0,0,0,16) };
+            workRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.55, GridUnitType.Star) });
+            workRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) };
+            var chartCard = MakePanel();
+            chartCard.Margin = new Thickness(0,0,12,0);
+            var chartBody = new StackPanel();
+            chartBody.Children.Add(new TextBlock { Text = "PERJALANAN USAHA", FontSize = 14, FontWeight = FontWeights.Bold, Foreground = Brush("#292823") });
+            chartBody.Children.Add(new TextBlock { Text = "Pesanan dan pembayaran selama enam bulan terakhir", FontSize = 10, Foreground = Brush("#827A6E"), Margin = new Thickness(0,4,0,10) });
+            chartBody.Children.Add(BuildDashboardChart());
+            chartCard.Child = chartBody;
+            workRow.Children.Add(chartCard);
 
-            var actionPanel = MakePanel();
-            actionPanel.SetValue(Grid.ColumnProperty, 1);
-            var actionStack = new StackPanel();
-            actionStack.Children.Add(new TextBlock { Text = "AKSES CEPAT", FontSize = 14, FontWeight = FontWeights.Bold, Foreground = Brush("#292823"), Margin = new Thickness(0,0,0,12) });
-            AddDashboardAction(actionStack, "＋  Transaksi / Pesanan Baru", "Pesanan");
-            AddDashboardAction(actionStack, "♙  Cari atau Tambah Pelanggan", "Pelanggan");
-            AddDashboardAction(actionStack, "▧  Invoice, Resep & Kuitansi", "Invoice & Kuitansi");
-            AddDashboardAction(actionStack, "◉  Pemeriksaan Mata", "Pemeriksaan Mata");
-            actionPanel.Child = actionStack;
-            middle.Children.Add(actionPanel);
-            root.Children.Add(middle);
+            var focusCard = new Border { Background = Brush("#F8F1E7"), BorderBrush = Brush("#E8D9BE"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(13), Padding = new Thickness(18) };
+            var focus = new StackPanel();
+            focus.Children.Add(new TextBlock { Text = "LANGKAH KECIL HARI INI", FontSize = 10, FontWeight = FontWeights.Bold, Foreground = Brush("#A78342") });
+            focus.Children.Add(new TextBlock { Text = "Rapikan pelayanan, kuatkan kepercayaan.", FontSize = 19, FontWeight = FontWeights.Bold, Foreground = Brush("#302D26"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0,8,0,7) });
+            focus.Children.Add(new TextBlock { Text = "• Pastikan data resep terisi lengkap.\n• Konfirmasi detail pesanan sebelum diproses.\n• Catat setiap DP dan pelunasan.", FontSize = 11, Foreground = Brush("#665F54"), TextWrapping = TextWrapping.Wrap, LineHeight = 21 });
+            var quick = MakeActionButton("Buka pesanan  →");
+            quick.HorizontalAlignment = HorizontalAlignment.Left;
+            quick.Margin = new Thickness(0,14,0,0);
+            quick.Click += (s,e) => { PageTitle.Text = "Pesanan"; PageSubtitle.Text = "Pesanan tersimpan pada database bersama Android / Google Sheets"; DashboardContent.Children.Clear(); BuildOrderPage(); };
+            focus.Children.Add(quick);
+            focusCard.Child = focus;
+            Grid.SetColumn(focusCard, 1);
+            workRow.Children.Add(focusCard);
+            root.Children.Add(workRow);
 
-            var learning = MakePanel();
-            learning.Background = Brush("#FBF7EE");
-            learning.BorderBrush = Brush("#E6D8B9");
+            var learning = new Border { Background = Brush("#25251F"), BorderBrush = Brush("#B99550"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(15), Padding = new Thickness(20), Margin = new Thickness(0,0,0,10) };
             var learnGrid = new Grid();
-            learnGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.1, GridUnitType.Star) });
+            learnGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.2, GridUnitType.Star) });
             learnGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            var daily = new StackPanel { Margin = new Thickness(0,0,18,0) };
-            daily.Children.Add(new TextBlock { Text = "LENTERA HARI INI", Foreground = Brush("#A78342"), FontSize = 10, FontWeight = FontWeights.Bold });
             var lessons = new[] {
                 new { Title = "Aturan 20-20-20", Body = "Setelah 20 menit melihat layar, alihkan pandangan ke objek sekitar 20 kaki selama 20 detik untuk membantu mengurangi kelelahan mata." },
                 new { Title = "Kenali lensa sesuai kebutuhan", Body = "Pilihan lensa perlu mempertimbangkan resep, aktivitas harian, kenyamanan, dan kebutuhan visual pelanggan." },
@@ -292,22 +274,31 @@ namespace OptikLentera.Win7
                 new { Title = "Pahami coating lensa", Body = "Coating memiliki fungsi berbeda. Jelaskan manfaat dan batasannya sesuai jenis lapisan yang dipilih." }
             };
             var lesson = lessons[(today.DayOfYear - 1) % lessons.Length];
-            daily.Children.Add(new TextBlock { Text = lesson.Title, FontSize = 24, FontWeight = FontWeights.Bold, Foreground = Brush("#292823"), Margin = new Thickness(0,7,0,6) });
-            daily.Children.Add(new TextBlock { Text = lesson.Body, FontSize = 12, Foreground = Brush("#625D54"), TextWrapping = TextWrapping.Wrap, LineHeight = 19 });
-            daily.Children.Add(new TextBlock { Text = "Materi edukasi berganti otomatis setiap hari.", FontSize = 10, Foreground = Brush("#A78342"), Margin = new Thickness(0,10,0,0) });
-            learnGrid.Children.Add(daily);
-
+            var lessonPanel = new StackPanel { Margin = new Thickness(0,0,20,0) };
+            lessonPanel.Children.Add(new TextBlock { Text = "✦  LENTERA HARI INI", FontSize = 10, FontWeight = FontWeights.Bold, Foreground = Brush("#E8CB8C") });
+            lessonPanel.Children.Add(new TextBlock { Text = lesson.Title, FontSize = 22, FontWeight = FontWeights.Bold, Foreground = Brushes.White, Margin = new Thickness(0,8,0,6), TextWrapping = TextWrapping.Wrap });
+            lessonPanel.Children.Add(new TextBlock { Text = lesson.Body, FontSize = 11, Foreground = Brush("#E1D9CA"), TextWrapping = TextWrapping.Wrap, LineHeight = 18 });
+            lessonPanel.Children.Add(new TextBlock { Text = "Wawasan baru, pelayanan makin bermutu.", FontSize = 10, FontWeight = FontWeights.SemiBold, Foreground = Brush("#E8CB8C"), Margin = new Thickness(0,10,0,0) });
+            learnGrid.Children.Add(lessonPanel);
             var topics = new StackPanel { Margin = new Thickness(18,0,0,0) };
-            topics.Children.Add(new TextBlock { Text = "RUANG BELAJAR LENTERA", FontSize = 10, FontWeight = FontWeights.Bold, Foreground = Brush("#A78342"), Margin = new Thickness(0,0,0,8) });
-            AddLearningTopic(topics, "Pemeriksaan & resep", "Memahami OD, OS, SPH, CYL, AXIS, ADD dan PD.");
-            AddLearningTopic(topics, "Jenis lensa & coating", "Mengenal indeks, bahan lensa, dan lapisan.");
-            AddLearningTopic(topics, "Frame & pelayanan", "Panduan fitting, kenyamanan, dan komunikasi pelanggan.");
+            topics.Children.Add(new TextBlock { Text = "RUANG BELAJAR LENTERA", FontSize = 10, FontWeight = FontWeights.Bold, Foreground = Brush("#E8CB8C"), Margin = new Thickness(0,0,0,10) });
+            AddLearningTopicDark(topics, "01  Pemeriksaan & resep", "Memahami OD, OS, SPH, CYL, AXIS, ADD dan PD.");
+            AddLearningTopicDark(topics, "02  Jenis lensa & coating", "Mengenal indeks, bahan lensa, dan lapisan.");
+            AddLearningTopicDark(topics, "03  Frame & pelayanan", "Panduan fitting, kenyamanan, dan komunikasi pelanggan.");
+            Grid.SetColumn(topics, 1);
             learnGrid.Children.Add(topics);
-            learnGrid.Children[1].SetValue(Grid.ColumnProperty, 1);
             learning.Child = learnGrid;
             root.Children.Add(learning);
 
             DashboardContent.Children.Add(root);
+        }
+
+        private void AddLearningTopicDark(Panel panel, string title, string description)
+        {
+            var item = new StackPanel { Margin = new Thickness(0,0,0,12) };
+            item.Children.Add(new TextBlock { Text = title, FontSize = 12, FontWeight = FontWeights.Bold, Foreground = Brush("#FFFDF7") });
+            item.Children.Add(new TextBlock { Text = description, FontSize = 10, Foreground = Brush("#D4CCBE"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0,3,0,0) });
+            panel.Children.Add(item);
         }
 
         private void RefreshDashboard_Click(object sender, RoutedEventArgs e)
