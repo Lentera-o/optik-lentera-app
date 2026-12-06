@@ -2135,6 +2135,10 @@ namespace OptikLentera.Win7
 
                     // Fallback alias untuk variasi judul kolom dari Google Form/Sheets lama.
                     if (String.IsNullOrWhiteSpace(item.Address)) item.Address = SharedApi.TextByTokens(row, "alamat");
+                    if (item.InitialPayment == 0) item.InitialPayment = SharedApi.MoneyByTokens(row, "dp");
+                    if (item.TotalPaid == 0) item.TotalPaid = SharedApi.MoneyByTokens(row, "total", "dibayar");
+                    if (item.TotalPaid == 0) item.TotalPaid = SharedApi.MoneyByTokens(row, "jumlah", "dibayar");
+                    if (item.Remaining == 0) item.Remaining = SharedApi.MoneyByTokens(row, "sisa", "tagihan");
                     if (String.IsNullOrWhiteSpace(item.Doctor)) item.Doctor = SharedApi.TextByTokens(row, "dokter");
                     if (String.IsNullOrWhiteSpace(item.FrameBrand)) item.FrameBrand = SharedApi.TextByTokens(row, "frame", "merek");
                     if (String.IsNullOrWhiteSpace(item.LensSize)) item.LensSize = SharedApi.TextByTokens(row, "lensa", "jenis");
