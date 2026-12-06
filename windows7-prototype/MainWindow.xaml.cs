@@ -923,7 +923,9 @@ namespace OptikLentera.Win7
             // The physical form remains 220 x 140 mm; nothing is printed outside
             // the driver-reported imageable rectangle.
             const double pageWidth = 768.0;
-            const double pageHeight = 497.0;
+            // Keep the complete artwork inside the single 220 x 140 mm form.
+            // The print pipeline rasterizes this fixed canvas as exactly one page.
+            const double pageHeight = 480.0;
             var root = new StackPanel
             {
                 Width = pageWidth,
@@ -938,9 +940,9 @@ namespace OptikLentera.Win7
             // Allocate the limited 140 mm page height deliberately. The previous
             // fixed rows left only ~29 DIP for FRAME/LENSA, clipping their details.
             // Keep the centered letterhead readable and give the product row real space.
-            page.RowDefinitions.Add(new RowDefinition { Height = new GridLength(115) });
-            page.RowDefinitions.Add(new RowDefinition { Height = new GridLength(36) });
-            page.RowDefinitions.Add(new RowDefinition { Height = new GridLength(payment == null ? 88 : 108) });
+            page.RowDefinitions.Add(new RowDefinition { Height = new GridLength(108) });
+            page.RowDefinitions.Add(new RowDefinition { Height = new GridLength(34) });
+            page.RowDefinitions.Add(new RowDefinition { Height = new GridLength(payment == null ? 88 : 100) });
             // Let product cards take only the height their text needs. The flexible
             // remainder belongs below them so the QR/signature footer stays at the
             // bottom of the fixed 220 x 140 mm form without giant empty product boxes.
@@ -1054,8 +1056,8 @@ namespace OptikLentera.Win7
 
             var footer = new Grid
             {
-                Height = 90,
-                Margin = new Thickness(14, 2, 14, 7),
+                Height = 84,
+                Margin = new Thickness(14, 2, 14, 5),
                 VerticalAlignment = VerticalAlignment.Bottom
             };
             footer.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.2, GridUnitType.Star) });
@@ -1069,13 +1071,22 @@ namespace OptikLentera.Win7
             footer.Children.Add(thanks);
 
             string docNumber = payment == null ? invoiceNo : payment.ReceiptNumber;
-            string qrPayload = payment == null
-                ? (!String.IsNullOrWhiteSpace(order.InvoiceVerificationUrl) ? order.InvoiceVerificationUrl :
-                    (!String.IsNullOrWhiteSpace(order.InvoicePdf) ? order.InvoicePdf : "OL|INV|" + docNumber + "|" + order.CustomerName + "|" + order.Total.ToString("0")))
-                : (!String.IsNullOrWhiteSpace(payment.ReceiptPdf) ? payment.ReceiptPdf :
-                    "OL|KW|" + docNumber + "|" + invoiceNo + "|" + payment.Date + "|" + payment.Amount.ToString("0") + "|" + Math.Max(0, order.Total - PaidForOrder(order)).ToString("0"));
+            // Keep QR payload compact so dot-matrix output retains sufficiently
+            // large modules for phone-camera scanning. Prefer a real verification
+            // or PDF URL only when it is a valid, reasonably short HTTP(S) link.
+            string candidateUrl = payment == null
+                ? (!String.IsNullOrWhiteSpace(order.InvoiceVerificationUrl) ? order.InvoiceVerificationUrl : order.InvoicePdf)
+                : payment.ReceiptPdf;
+            Uri qrUri;
+            bool usableUrl = Uri.TryCreate(candidateUrl, UriKind.Absolute, out qrUri) &&
+                (qrUri.Scheme == Uri.UriSchemeHttp || qrUri.Scheme == Uri.UriSchemeHttps) &&
+                candidateUrl.Length <= 180;
+            string qrPayload = usableUrl ? candidateUrl :
+                (payment == null
+                    ? "OPTIK LENTERA|INVOICE|" + docNumber + "|" + order.Total.ToString("0")
+                    : "OPTIK LENTERA|KUITANSI|" + docNumber + "|" + invoiceNo + "|" + payment.Amount.ToString("0"));
             var qrStack = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
-            qrStack.Children.Add(new Image { Source = CreateQrImage(qrPayload), Width = 82, Height = 82, Stretch = Stretch.Uniform, HorizontalAlignment = HorizontalAlignment.Center });
+            qrStack.Children.Add(new Image { Source = CreateQrImage(qrPayload), Width = 96, Height = 96, Stretch = Stretch.Uniform, HorizontalAlignment = HorizontalAlignment.Center });
             qrStack.Children.Add(new TextBlock { Text = "QR DOKUMEN", FontSize = 8, TextAlignment = TextAlignment.Center });
             Grid.SetColumn(qrStack, 1);
             footer.Children.Add(qrStack);
@@ -1134,12 +1145,12 @@ namespace OptikLentera.Win7
             // contains bitmap image sources. Vector modules keep the QR sharp
             // and preserve the original, proven WPF PrintVisual document layout.
             using (var generator = new QRCodeGenerator())
-            using (var data = generator.CreateQrCode(payload, QRCodeGenerator.ECCLevel.M))
+            using (var data = generator.CreateQrCode(payload, QRCodeGenerator.ECCLevel.Q))
             {
                 var modules = data.ModuleMatrix;
                 int count = modules.Count;
                 const double quiet = 4.0;
-                const double moduleSize = 3.0;
+                const double moduleSize = 3.5;
                 double extent = (count + quiet * 2) * moduleSize;
 
                 var geometry = new GeometryGroup();
