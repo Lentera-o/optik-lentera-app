@@ -955,9 +955,11 @@ namespace OptikLentera.Win7
             // Allocate the limited 140 mm page height deliberately. The previous
             // fixed rows left only ~29 DIP for FRAME/LENSA, clipping their details.
             // Keep the centered letterhead readable and give the product row real space.
-            page.RowDefinitions.Add(new RowDefinition { Height = new GridLength(100) });
-            page.RowDefinitions.Add(new RowDefinition { Height = new GridLength(34) });
-            page.RowDefinitions.Add(new RowDefinition { Height = new GridLength(payment == null ? 120 : 132) });
+            // Reserve enough height for the complete letterhead: logo, business name,
+            // address AND Telp/WA. The old 100-DIP row clipped the phone line.
+            page.RowDefinitions.Add(new RowDefinition { Height = new GridLength(118) });
+            page.RowDefinitions.Add(new RowDefinition { Height = new GridLength(32) });
+            page.RowDefinitions.Add(new RowDefinition { Height = new GridLength(payment == null ? 112 : 124) });
             // Let product cards take only the height their text needs. The flexible
             // remainder belongs below them so the QR/signature footer stays at the
             // bottom of the fixed 220 x 140 mm form without giant empty product boxes.
