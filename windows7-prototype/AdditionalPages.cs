@@ -4,11 +4,62 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Diagnostics;
 
 namespace OptikLentera.Win7
 {
     public partial class MainWindow
     {
+        private Customer selectedWhatsAppCustomer;
+
+        private void BuildWhatsAppPage()
+        {
+            LoadCustomers();
+            LoadOrders();
+            LoadPayments();
+            var root = new StackPanel();
+            var intro = MakePanel();
+            var introStack = new StackPanel();
+            introStack.Children.Add(new TextBlock { Text = "WHATSAPP SEMI-OTOMATIS", FontSize = 16, FontWeight = FontWeights.Bold, Foreground = Brush("#292823") });
+            introStack.Children.Add(new TextBlock { Text = "Pilih pelanggan untuk menyiapkan pengingat pesanan atau sisa pembayaran. Pesan tidak dikirim otomatis; petugas tetap meninjau dan menekan tombol Kirim di WhatsApp.", FontSize = 11, Foreground = Brush("#777168"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0,6,0,12) });
+            var grid = new DataGrid { AutoGenerateColumns = false, IsReadOnly = true, CanUserAddRows = false, HeadersVisibility = DataGridHeadersVisibility.Column, RowHeaderWidth = 0, Height = 300, ItemsSource = customers, SelectionMode = DataGridSelectionMode.Single };
+            grid.Columns.Add(new DataGridTextColumn { Header = "Nama pelanggan", Binding = new System.Windows.Data.Binding("Name"), Width = new DataGridLength(1, DataGridLengthUnitType.Star) });
+            grid.Columns.Add(new DataGridTextColumn { Header = "WhatsApp", Binding = new System.Windows.Data.Binding("Phone"), Width = 155 });
+            grid.Columns.Add(new DataGridTextColumn { Header = "Alamat", Binding = new System.Windows.Data.Binding("Address"), Width = new DataGridLength(1, DataGridLengthUnitType.Star) });
+            var status = new TextBlock { Text = customers.Count + " pelanggan tersedia", FontSize = 11, Foreground = Brush("#777168"), Margin = new Thickness(0,8,0,10) };
+            grid.SelectionChanged += (s, e) => { selectedWhatsAppCustomer = grid.SelectedItem as Customer; status.Text = selectedWhatsAppCustomer == null ? customers.Count + " pelanggan tersedia" : "Terpilih: " + selectedWhatsAppCustomer.Name + " • " + selectedWhatsAppCustomer.Phone; };
+            var send = MakeActionButton("Buka WhatsApp & Tinjau Pesan");
+            send.Margin = new Thickness(0,4,0,0);
+            send.Click += (s, e) =>
+            {
+                var customer = selectedWhatsAppCustomer;
+                if (customer == null) { status.Text = "Pilih pelanggan terlebih dahulu."; return; }
+                var phone = NormalizePhone(customer.Phone);
+                if (phone.Length < 9) { status.Text = "Nomor WhatsApp tidak valid. Periksa data pelanggan."; return; }
+                var order = orders.Where(o => NormalizePhone(o.CustomerPhone) == phone)
+                    .OrderByDescending(o => ParseDateForSort(o.Date)).FirstOrDefault();
+                var message = "Halo " + customer.Name + " 👋\nKami dari OPTIK LENTERA. ";
+                if (order != null)
+                {
+                    var paid = PaidForOrder(order);
+                    var remaining = Math.Max(0, order.Total - paid);
+                    message += "Kami menginformasikan pesanan Anda";
+                    if (!String.IsNullOrWhiteSpace(order.InvoiceNumber)) message += " dengan nomor invoice " + order.InvoiceNumber;
+                    message += ".\nTotal tagihan: Rp " + order.Total.ToString("N0") + "\nSudah dibayar: Rp " + paid.ToString("N0") + "\nSisa pembayaran: Rp " + remaining.ToString("N0") + "\n";
+                }
+                else message += "Terima kasih telah mempercayakan kebutuhan penglihatan Anda kepada kami.\n";
+                message += "Jika ada pertanyaan, silakan hubungi kami. Terima kasih 🙏";
+                try
+                {
+                    Process.Start(new ProcessStartInfo { FileName = "https://wa.me/" + phone.TrimStart('0') + "?text=" + Uri.EscapeDataString(message), UseShellExecute = true });
+                    status.Text = "WhatsApp dibuka. Periksa pesan sebelum menekan Kirim.";
+                }
+                catch (Exception ex) { status.Text = "WhatsApp tidak dapat dibuka: " + ex.Message; }
+            };
+            introStack.Children.Add(grid); introStack.Children.Add(status); introStack.Children.Add(send);
+            intro.Child = introStack; root.Children.Add(intro); DashboardContent.Children.Add(root);
+        }
+
         private DataGrid statusOrderGrid;
         private ComboBox statusChoice;
         private TextBlock statusMessage;
