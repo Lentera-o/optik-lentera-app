@@ -662,7 +662,6 @@ namespace OptikLentera.Win7
             otherPriceBox.TextChanged += OrderPrice_Changed;
             UpdateOrderTotal();
             ApplyOrderSearch();
-            if (customers.Count > 0) orderCustomerBox.SelectedIndex = 0;
         }
 
         private void OrderCustomer_Changed(object sender, SelectionChangedEventArgs e)
