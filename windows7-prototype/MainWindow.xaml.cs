@@ -1060,8 +1060,8 @@ namespace OptikLentera.Win7
             Grid.SetRow(details, 2);
             page.Children.Add(details);
 
-            // Invoice menampilkan rincian barang. Kuitansi mengikuti komposisi
-            // Android: nominal pembayaran diterima menjadi fokus utama.
+            // Invoice dan kuitansi sama-sama menampilkan rincian barang agar pelanggan
+            // dapat melihat frame, lensa, dan tambahan yang menjadi bagian transaksi.
             if (payment == null)
             {
                 var products = new Grid
@@ -1098,57 +1098,66 @@ namespace OptikLentera.Win7
             }
             else
             {
-                var receiptHero = new Border
+                var receiptPanel = new Border
                 {
-                    Margin = new Thickness(14, 5, 14, 5),
-                    Padding = new Thickness(12, 8, 12, 8),
+                    Margin = new Thickness(12, 2, 12, 4),
+                    Padding = new Thickness(9, 5, 9, 5),
                     BorderBrush = printMode ? Brushes.Black : Brush("#DDCBA8"),
                     BorderThickness = new Thickness(0.8),
-                    Background = printMode ? Brushes.White : Brush("#FFFFF3E0")
+                    Background = printMode ? Brushes.White : Brush("#FFFFFCF6")
                 };
-                var receiptStack = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center };
+                var receiptStack = new StackPanel();
                 receiptStack.Children.Add(new TextBlock
                 {
-                    Text = "TELAH DITERIMA PEMBAYARAN DARI",
-                    FontSize = 10, FontWeight = FontWeights.SemiBold,
-                    TextAlignment = TextAlignment.Center
+                    Text = "RINCIAN PESANAN",
+                    FontSize = 10, FontWeight = FontWeights.Bold,
+                    Foreground = printMode ? Brushes.Black : Brush("#8A6B32"),
+                    Margin = new Thickness(0, 0, 0, 3)
                 });
-                receiptStack.Children.Add(new TextBlock
+
+                var itemGrid = new Grid();
+                itemGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.1, GridUnitType.Star) });
+                itemGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.1, GridUnitType.Star) });
+                itemGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(0.8, GridUnitType.Star) });
+                Action<int, string, string> addReceiptItem = (column, label, value) =>
                 {
-                    Text = order.CustomerName ?? "—",
-                    FontSize = 14, FontWeight = FontWeights.Bold,
-                    Foreground = printMode ? Brushes.Black : Brush("#98752A"),
-                    TextAlignment = TextAlignment.Center, Margin = new Thickness(0, 3, 0, 2)
-                });
-                receiptStack.Children.Add(new TextBlock
+                    var item = new StackPanel { Margin = new Thickness(column == 0 ? 0 : 7, 0, 4, 2) };
+                    item.Children.Add(new TextBlock { Text = label, FontSize = 9, FontWeight = FontWeights.Bold, Foreground = printMode ? Brushes.Black : Brush("#8A6B32") });
+                    item.Children.Add(new TextBlock { Text = value, FontSize = 9, TextWrapping = TextWrapping.Wrap, MaxHeight = 31 });
+                    Grid.SetColumn(item, column);
+                    itemGrid.Children.Add(item);
+                };
+                addReceiptItem(0, "FRAME", (String.IsNullOrWhiteSpace(order.FrameDescription) ? "—" : order.FrameDescription) + " • Rp " + order.FramePrice.ToString("N0"));
+                addReceiptItem(1, "LENSA", (String.IsNullOrWhiteSpace(order.LensDescription) ? "—" : order.LensDescription) + " • Rp " + order.LensPrice.ToString("N0"));
+                addReceiptItem(2, "TAMBAHAN", (String.IsNullOrWhiteSpace(order.OtherItem) ? "—" : order.OtherItem) + " • Rp " + order.OtherPrice.ToString("N0"));
+                receiptStack.Children.Add(itemGrid);
+
+                var paymentLine = new TextBlock
                 {
-                    Text = "Rp " + payment.Amount.ToString("N0"),
-                    FontSize = 22, FontWeight = FontWeights.Bold,
-                    Foreground = printMode ? Brushes.Black : Brush("#98752A"),
-                    TextAlignment = TextAlignment.Center
-                });
-                receiptStack.Children.Add(new TextBlock
-                {
-                    Text = "Metode pembayaran: " + (payment.Method ?? "—"),
-                    FontSize = 9, TextAlignment = TextAlignment.Center, Margin = new Thickness(0, 2, 0, 0)
-                });
+                    Text = "PEMBAYARAN DITERIMA: Rp " + payment.Amount.ToString("N0") +
+                        "  |  Metode: " + (payment.Method ?? "—"),
+                    FontSize = 10, FontWeight = FontWeights.Bold,
+                    TextAlignment = TextAlignment.Center,
+                    Margin = new Thickness(0, 3, 0, 1)
+                };
+                receiptStack.Children.Add(paymentLine);
                 receiptStack.Children.Add(new TextBlock
                 {
                     Text = "Terbilang",
                     FontSize = 9, FontWeight = FontWeights.SemiBold,
-                    TextAlignment = TextAlignment.Center, Margin = new Thickness(0, 7, 0, 1)
+                    TextAlignment = TextAlignment.Center, Margin = new Thickness(0, 3, 0, 0)
                 });
                 receiptStack.Children.Add(new TextBlock
                 {
                     Text = "# " + TerbilangRupiah(payment.Amount) + " #",
-                    FontSize = 11, FontWeight = FontWeights.Bold,
+                    FontSize = 10, FontWeight = FontWeights.Bold,
                     TextAlignment = TextAlignment.Center, TextWrapping = TextWrapping.Wrap,
-                    Margin = new Thickness(0, 0, 0, 1)
+                    Margin = new Thickness(0, 0, 0, 0)
                 });
-                receiptHero.Child = receiptStack;
-                Grid.SetRow(receiptHero, 3);
-                Grid.SetColumnSpan(receiptHero, 2);
-                page.Children.Add(receiptHero);
+                receiptPanel.Child = receiptStack;
+                Grid.SetRow(receiptPanel, 3);
+                Grid.SetColumnSpan(receiptPanel, 2);
+                page.Children.Add(receiptPanel);
             }
 
             var footer = new Grid
