@@ -58,40 +58,11 @@
   </Style>
  </Window.Resources>
  <Grid>
-  <Grid.ColumnDefinitions><ColumnDefinition Width="258"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-  <Border Grid.Column="0" Background="#181917">
-   <DockPanel Margin="20,18">
-    <StackPanel DockPanel.Dock="Top" Margin="0,7,0,24">
-     <TextBlock Text="OPTIK LENTERA" Foreground="#F7F3EA" FontSize="19" FontWeight="Bold" Margin="0,13,0,2"/>
-     <TextBlock Text="DESKTOP WORKSPACE" Foreground="#C8A45D" FontSize="10" FontWeight="SemiBold"/>
-    </StackPanel>
-    <StackPanel>
-     <TextBlock Text="RUANG KERJA" Foreground="#8C877D" FontSize="10" FontWeight="Bold" Margin="10,0,0,8"/>
-     <Button Style="{StaticResource NavButton}" Tag="Dashboard" Click="Navigate_Click" Background="#343027" Foreground="#E5C987"><TextBlock Text="▦   Dashboard"/></Button>
-     <Button Style="{StaticResource NavButton}" Tag="Pelanggan" Click="Navigate_Click"><TextBlock Text="♙   Pelanggan"/></Button>
-     <Button Style="{StaticResource NavButton}" Tag="WhatsApp Center" Click="Navigate_Click"><TextBlock Text="☏   WhatsApp Center"/></Button>
-     <Button Style="{StaticResource NavButton}" Tag="Pemeriksaan Mata" Click="Navigate_Click"><TextBlock Text="◉   Pemeriksaan Mata"/></Button>
-     <TextBlock Text="TRANSAKSI" Foreground="#8C877D" FontSize="10" FontWeight="Bold" Margin="10,16,0,8"/>
-     <Button Style="{StaticResource NavButton}" Tag="Pesanan" Click="Navigate_Click"><TextBlock Text="▤   Pesanan"/></Button>
-     <Button Style="{StaticResource NavButton}" Tag="Pembayaran" Click="Navigate_Click"><TextBlock Text="◇   Pembayaran"/></Button>
-     <Button Style="{StaticResource NavButton}" Tag="Invoice &amp; Kuitansi" Click="Navigate_Click"><TextBlock Text="▧   Invoice &amp; Kuitansi"/></Button>
-     <TextBlock Text="RINGKASAN" Foreground="#8C877D" FontSize="10" FontWeight="Bold" Margin="10,16,0,8"/>
-     <Button Style="{StaticResource NavButton}" Tag="Laporan" Click="Navigate_Click"><TextBlock Text="▥   Laporan"/></Button>
-     <Button Style="{StaticResource NavButton}" Tag="Status Pesanan" Click="NavigateStatus_Click"><TextBlock Text="◷   Status Pesanan"/></Button>
-     <Button Style="{StaticResource NavButton}" Tag="Pengaturan" Click="NavigateSettings_Click"><TextBlock Text="⚙   Pengaturan"/></Button>
-    </StackPanel>
-    <StackPanel DockPanel.Dock="Bottom" Margin="0,20,0,4">
-     <Border Height="1" Background="#393832" Margin="0,0,0,14"/>
-     <TextBlock Text="MODE DESKTOP" Foreground="#C8A45D" FontSize="10" FontWeight="Bold"/>
-     <TextBlock Text="Database bersama • Android / Google Sheets" Foreground="#AAA49A" FontSize="11" Margin="0,5,0,0"/>
-     <TextBlock Text="OPTIK LENTERA  |  WINDOWS" Foreground="#77736B" FontSize="10" Margin="0,16,0,0"/>
-    </StackPanel>
-   </DockPanel>
-  </Border>
-  <Grid Grid.Column="1" Margin="34,28,34,28">
+  <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <Grid Grid.Row="0" Margin="34,22,34,10">
    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-   <Grid Grid.Row="0" Margin="0,0,0,24">
-    <StackPanel><TextBlock Text="WORKSPACE" Foreground="#A18A5C" FontSize="10" FontWeight="Bold" />
+   <Grid Grid.Row="0" Margin="0,0,0,18">
+    <StackPanel><TextBlock Text="OPTIK LENTERA  /  WORKSPACE" Foreground="#A18A5C" FontSize="10" FontWeight="Bold" />
      <TextBlock x:Name="PageTitle" Text="Dashboard" Foreground="#20201E" FontSize="29" FontWeight="Bold" Margin="0,6,0,0"/>
      <TextBlock x:Name="PageSubtitle" Text="Ringkasan aktivitas OPTIK LENTERA" Foreground="#817C72" FontSize="12" Margin="0,4,0,0"/>
     </StackPanel>
@@ -111,7 +82,7 @@
         <TextBlock Text="JELAS LIHATNYA," Foreground="#F7F3EA" FontSize="25" FontWeight="Bold"/>
         <TextBlock Text="JELAS REJEKINYA." Foreground="#E6C982" FontSize="25" FontWeight="Bold" Margin="0,-2,0,0"/>
         <TextBlock Text="Kelola pelayanan optik dengan lebih rapi, nyaman, dan profesional." Foreground="#E7E2D8" FontSize="13" Margin="0,12,0,0" TextWrapping="Wrap"/>
-        <TextBlock Text="Mode desktop offline • Data tersimpan di komputer ini" Foreground="#B9B2A5" FontSize="10" Margin="0,18,0,0"/>
+        <TextBlock Text="Usaha bertumbuh • Pemilik ikut berkembang" Foreground="#B9B2A5" FontSize="10" Margin="0,18,0,0"/>
        </StackPanel>
        <Border Grid.Column="1" Background="#292923" CornerRadius="16" Padding="14" VerticalAlignment="Center">
         <Image Source="/Assets/optik_lentera_app_logo.png" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" Opacity="1"/>
@@ -119,20 +90,33 @@
       </Grid>
      </Border>
      <primitives:UniformGrid Columns="3" Margin="0,0,0,20">
-      <Border Style="{StaticResource MetricCard}"><StackPanel><TextBlock Text="PELANGGAN" Foreground="#8A847A" FontSize="10" FontWeight="Bold"/><TextBlock Text="--" Foreground="#24231F" FontSize="30" FontWeight="Bold" Margin="0,8,0,2"/><TextBlock Text="Data belum dihubungkan" Foreground="#9A948A" FontSize="11"/></StackPanel></Border>
-      <Border Style="{StaticResource MetricCard}"><StackPanel><TextBlock Text="PESANAN AKTIF" Foreground="#8A847A" FontSize="10" FontWeight="Bold"/><TextBlock Text="--" Foreground="#24231F" FontSize="30" FontWeight="Bold" Margin="0,8,0,2"/><TextBlock Text="Data belum dihubungkan" Foreground="#9A948A" FontSize="11"/></StackPanel></Border>
-      <Border Style="{StaticResource MetricCard}"><StackPanel><TextBlock Text="PEMBAYARAN" Foreground="#8A847A" FontSize="10" FontWeight="Bold"/><TextBlock Text="--" Foreground="#24231F" FontSize="30" FontWeight="Bold" Margin="0,8,0,2"/><TextBlock Text="Data belum dihubungkan" Foreground="#9A948A" FontSize="11"/></StackPanel></Border>
+      <Border Style="{StaticResource MetricCard}"><StackPanel><TextBlock Text="PELANGGAN" Foreground="#8A847A" FontSize="10" FontWeight="Bold"/><TextBlock Text="--" Foreground="#24231F" FontSize="30" FontWeight="Bold" Margin="0,8,0,2"/><TextBlock Text="Memahami pelanggan, membangun kepercayaan" Foreground="#9A948A" FontSize="11"/></StackPanel></Border>
+      <Border Style="{StaticResource MetricCard}"><StackPanel><TextBlock Text="PESANAN AKTIF" Foreground="#8A847A" FontSize="10" FontWeight="Bold"/><TextBlock Text="--" Foreground="#24231F" FontSize="30" FontWeight="Bold" Margin="0,8,0,2"/><TextBlock Text="Setiap pesanan adalah peluang melayani" Foreground="#9A948A" FontSize="11"/></StackPanel></Border>
+      <Border Style="{StaticResource MetricCard}"><StackPanel><TextBlock Text="PEMBAYARAN" Foreground="#8A847A" FontSize="10" FontWeight="Bold"/><TextBlock Text="--" Foreground="#24231F" FontSize="30" FontWeight="Bold" Margin="0,8,0,2"/><TextBlock Text="Kelola arus usaha dengan bijak" Foreground="#9A948A" FontSize="11"/></StackPanel></Border>
      </primitives:UniformGrid>
      <Border Background="White" BorderBrush="#ECE6DA" BorderThickness="1" CornerRadius="13" Padding="22">
-      <StackPanel><TextBlock Text="PERSIAPAN UJI COBA" Foreground="#292823" FontSize="15" FontWeight="Bold" Margin="0,0,0,12"/>
-       <TextBlock Text="✓  Aplikasi desktop Windows mandiri" Foreground="#5D665D" FontSize="12" Margin="0,4"/>
-       <TextBlock Text="✓  Data contoh lokal, tidak menyentuh Google Sheets" Foreground="#5D665D" FontSize="12" Margin="0,4"/>
-       <TextBlock Text="✓  Navigasi menu dasar dapat diuji" Foreground="#5D665D" FontSize="12" Margin="0,4"/>
-       <TextBlock Text="○  Koneksi Android dan sinkronisasi belum diaktifkan" Foreground="#8A847A" FontSize="12" Margin="0,4"/>
+      <StackPanel><TextBlock Text="RUANG TUMBUH LENTERA" Foreground="#292823" FontSize="15" FontWeight="Bold" Margin="0,0,0,12"/>
+       <TextBlock Text="Ilmu kecil yang dipraktikkan setiap hari akan menjadi kemajuan besar." Foreground="#5D665D" FontSize="12" TextWrapping="Wrap" Margin="0,4"/>
+       <TextBlock Text="Jelajahi Lentera Academy untuk materi optik, latihan pelayanan, dan pengembangan usaha." Foreground="#8A847A" FontSize="12" TextWrapping="Wrap" Margin="0,4"/>
       </StackPanel>
      </Border>
     </StackPanel>
    </ScrollViewer>
   </Grid>
+  <Border Grid.Row="1" HorizontalAlignment="Center" Margin="20,4,20,16" Padding="10,7" Background="#20211F" BorderBrush="#B99550" BorderThickness="1" CornerRadius="19">
+   <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+    <WrapPanel VerticalAlignment="Center">
+     <Button Style="{StaticResource NavButton}" Tag="Dashboard" Click="Navigate_Click" Background="#403A2E" Foreground="#E5C987" Height="40" Margin="3,0"><TextBlock Text="⌂  Beranda"/></Button>
+     <Button Style="{StaticResource NavButton}" Tag="Pelanggan" Click="Navigate_Click" Height="40" Margin="3,0"><TextBlock Text="♙  Pelanggan"/></Button>
+     <Button Style="{StaticResource NavButton}" Tag="WhatsApp Center" Click="Navigate_Click" Height="40" Margin="3,0"><TextBlock Text="☏  WhatsApp"/></Button>
+     <Button Style="{StaticResource NavButton}" Tag="Pemeriksaan Mata" Click="Navigate_Click" Height="40" Margin="3,0"><TextBlock Text="◉  Pemeriksaan"/></Button>
+     <Button Style="{StaticResource NavButton}" Tag="Pesanan" Click="Navigate_Click" Height="40" Margin="3,0"><TextBlock Text="▤  Pesanan"/></Button>
+     <Button Style="{StaticResource NavButton}" Tag="Pembayaran" Click="Navigate_Click" Height="40" Margin="3,0"><TextBlock Text="◇  Pembayaran"/></Button>
+     <Button Style="{StaticResource NavButton}" Tag="Invoice &amp; Kuitansi" Click="Navigate_Click" Height="40" Margin="3,0"><TextBlock Text="▧  Invoice"/></Button>
+     <Button Style="{StaticResource NavButton}" Tag="Laporan" Click="Navigate_Click" Height="40" Margin="3,0"><TextBlock Text="▥  Laporan"/></Button>
+     <Button Style="{StaticResource NavButton}" Tag="Status Pesanan" Click="NavigateStatus_Click" Height="40" Margin="3,0"><TextBlock Text="◷  Status"/></Button>
+     <Button Style="{StaticResource NavButton}" Tag="Pengaturan" Click="NavigateSettings_Click" Height="40" Margin="3,0"><TextBlock Text="⚙  Pengaturan"/></Button>
+    </WrapPanel>
+   </ScrollViewer>
+  </Border>
  </Grid>
-</Window>
