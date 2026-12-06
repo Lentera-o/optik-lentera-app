@@ -973,7 +973,7 @@ namespace OptikLentera.Win7
             // address AND Telp/WA. The old 100-DIP row clipped the phone line.
             page.RowDefinitions.Add(new RowDefinition { Height = new GridLength(108) });
             page.RowDefinitions.Add(new RowDefinition { Height = new GridLength(36) });
-            page.RowDefinitions.Add(new RowDefinition { Height = new GridLength(payment == null ? 118 : 130) });
+            page.RowDefinitions.Add(new RowDefinition { Height = new GridLength(payment == null ? 118 : 178) });
             // Let product cards take only the height their text needs. The flexible
             // remainder belongs below them so the QR/signature footer stays at the
             // bottom of the fixed 220 x 140 mm form without giant empty product boxes.
