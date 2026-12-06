@@ -51,7 +51,7 @@ namespace OptikLentera.Win7
                 message += "Jika ada pertanyaan, silakan hubungi kami. Terima kasih 🙏";
                 try
                 {
-                    Process.Start(new ProcessStartInfo { FileName = "https://wa.me/" + phone.TrimStart('0') + "?text=" + Uri.EscapeDataString(message), UseShellExecute = true });
+                    Process.Start(new ProcessStartInfo { FileName = "https://wa.me/" + (phone.StartsWith("0", StringComparison.Ordinal) ? "62" + phone.Substring(1) : phone) + "?text=" + Uri.EscapeDataString(message), UseShellExecute = true });
                     status.Text = "WhatsApp dibuka. Periksa pesan sebelum menekan Kirim.";
                 }
                 catch (Exception ex) { status.Text = "WhatsApp tidak dapat dibuka: " + ex.Message; }
