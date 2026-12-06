@@ -2031,12 +2031,16 @@ namespace OptikLentera.Win7
 
             try
             {
+                var sheetRowIndex = 1;
                 foreach (var row in SharedApi.ReadTable("DATA_PESANAN"))
                 {
-                    var invoice = SharedApi.Text(row, "Nomor Invoice", "No. Invoice", "No Invoice", "Invoice");
+                    sheetRowIndex++;
+                    var invoice = SharedApi.Text(row, "Nomor Invoice", "No. Invoice", "No Invoice", "Invoice", "Nomor Faktur", "No Faktur");
                     var item = new Order
                     {
-                        OrderId = invoice, InvoiceNumber = invoice, ApiSynced = true,
+                        // A row remains visible even when a legacy invoice header is blank or named differently.
+                        OrderId = !String.IsNullOrWhiteSpace(invoice) ? invoice : "SHEET-" + sheetRowIndex.ToString("D5"),
+                        InvoiceNumber = invoice, ApiSynced = !String.IsNullOrWhiteSpace(invoice),
                         InvoicePdf = SharedApi.Text(row, "PDF Invoice", "Link PDF Invoice", "Invoice PDF"),
                         InvoiceVerificationUrl = SharedApi.Text(row, "URL Verifikasi Invoice", "Link Verifikasi Invoice", "QR Invoice"),
                         Date = SharedApi.Text(row, "Cap waktu", "Tanggal Pesanan", "Tanggal", "Timestamp"),
@@ -2085,9 +2089,43 @@ namespace OptikLentera.Win7
                     if (String.IsNullOrWhiteSpace(item.OSADD)) item.OSADD = SharedApi.TextByTokens(row, "os", "add");
                     if (String.IsNullOrWhiteSpace(item.OSPD)) item.OSPD = SharedApi.TextByTokens(row, "os", "pd");
 
-                    if (!String.IsNullOrWhiteSpace(invoice) &&
-                        !orders.Any(x => String.Equals(x.InvoiceNumber, invoice, StringComparison.OrdinalIgnoreCase)))
+                    // Jangan buang pesanan lama hanya karena nomor invoice kosong.
+                    // Untuk baris tanpa invoice, cegah duplikasi cache berdasarkan pelanggan,
+                    // tanggal, dan nominal produk yang sama.
+                    var duplicate = !String.IsNullOrWhiteSpace(invoice)
+                        ? orders.FirstOrDefault(x => String.Equals(x.InvoiceNumber, invoice, StringComparison.OrdinalIgnoreCase))
+                        : orders.FirstOrDefault(x =>
+                            String.IsNullOrWhiteSpace(x.InvoiceNumber) &&
+                            String.Equals((x.CustomerName ?? "").Trim(), (item.CustomerName ?? "").Trim(), StringComparison.OrdinalIgnoreCase) &&
+                            String.Equals((x.Date ?? "").Trim(), (item.Date ?? "").Trim(), StringComparison.OrdinalIgnoreCase) &&
+                            x.FramePrice == item.FramePrice && x.LensPrice == item.LensPrice && x.OtherPrice == item.OtherPrice);
+                    if (duplicate == null && !String.IsNullOrWhiteSpace(item.CustomerName))
                         orders.Add(item);
+                    else if (duplicate != null && duplicate.ApiSynced)
+                    {
+                        // Server data wins over stale local cache, without deleting local records.
+                        duplicate.InvoiceNumber = item.InvoiceNumber;
+                        duplicate.InvoicePdf = item.InvoicePdf;
+                        duplicate.InvoiceVerificationUrl = item.InvoiceVerificationUrl;
+                        duplicate.Date = item.Date;
+                        duplicate.CustomerPhone = item.CustomerPhone;
+                        duplicate.Address = item.Address;
+                        duplicate.FrameBrand = item.FrameBrand;
+                        duplicate.FrameModel = item.FrameModel;
+                        duplicate.FrameColor = item.FrameColor;
+                        duplicate.FramePrice = item.FramePrice;
+                        duplicate.LensType = item.LensType;
+                        duplicate.LensSize = item.LensSize;
+                        duplicate.LensCoating = item.LensCoating;
+                        duplicate.LensPrice = item.LensPrice;
+                        duplicate.OtherItem = item.OtherItem;
+                        duplicate.OtherPrice = item.OtherPrice;
+                        duplicate.StoredTotal = item.StoredTotal;
+                        duplicate.Doctor = item.Doctor;
+                        duplicate.ODSPH = item.ODSPH; duplicate.ODCYL = item.ODCYL; duplicate.ODAXIS = item.ODAXIS; duplicate.ODADD = item.ODADD; duplicate.ODPD = item.ODPD;
+                        duplicate.OSSPH = item.OSSPH; duplicate.OSCYL = item.OSCYL; duplicate.OSAXIS = item.OSAXIS; duplicate.OSADD = item.OSADD; duplicate.OSPD = item.OSPD;
+                        duplicate.PrescriptionNotes = item.PrescriptionNotes;
+                    }
                 }
                 foreach (var pending in orders.Where(x => !x.ApiSynced && !String.IsNullOrWhiteSpace(x.ApiRequestId)).ToList())
                     TrySendOrder(pending);
