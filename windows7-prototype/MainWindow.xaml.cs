@@ -2209,7 +2209,6 @@ namespace OptikLentera.Win7
                         OrderId = !String.IsNullOrWhiteSpace(invoice) ? invoice : "SHEET-" + sheetRowIndex.ToString("D5"),
                         InvoiceNumber = invoice, ApiSynced = true,
                         InvoicePdf = SharedApi.Text(row, "PDF Invoice", "Link PDF Invoice", "Invoice PDF"),
-                        InvoiceVerificationUrl = SharedApi.Text(row, "URL Verifikasi Invoice", "Link Verifikasi Invoice", "QR Invoice"),
                         InvoiceVerificationUrl = String.IsNullOrWhiteSpace(SharedApi.Text(row, "URL Verifikasi Invoice", "Link Verifikasi Invoice", "QR Invoice"))
                             ? BuildVerificationUrl(SharedApi.Text(row, "Token Verifikasi Invoice", "Token Invoice"))
                             : SharedApi.Text(row, "URL Verifikasi Invoice", "Link Verifikasi Invoice", "QR Invoice"),
@@ -2565,6 +2564,13 @@ namespace OptikLentera.Win7
                 if (String.IsNullOrWhiteSpace(receipt)) throw new InvalidOperationException("Server tidak mengembalikan nomor kuitansi.");
                 payment.ReceiptNumber = receipt;
                 payment.ReceiptPdf = ApiResultText(result, "receiptPdf");
+                payment.ReceiptVerificationUrl = ApiResultText(result, "receiptVerificationUrl");
+                if (String.IsNullOrWhiteSpace(payment.ReceiptVerificationUrl))
+                {
+                    var paymentRow = SharedApi.ReadTable("DATA_PEMBAYARAN").FirstOrDefault(row =>
+                        String.Equals(SharedApi.Text(row, "Nomor Kuitansi", "No. Kuitansi", "Nomor Kwitansi", "No Kuitansi"), receipt, StringComparison.OrdinalIgnoreCase));
+                    if (paymentRow != null) payment.ReceiptVerificationUrl = BuildVerificationUrl(SharedApi.Text(paymentRow, "Token Verifikasi"));
+                }
                 payment.ApiSynced = true;
                 SharedApi.Invalidate("DATA_PEMBAYARAN");
                 return true;
