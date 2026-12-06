@@ -369,12 +369,22 @@ namespace OptikLentera.Win7
             var menu = new Border { Background = Brush("#25251F"), BorderBrush = Brush("#B99550"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(14), Padding = new Thickness(14), Margin = new Thickness(0,0,14,0) };
             var menuStack = new StackPanel();
             menuStack.Children.Add(new TextBlock { Text = "DAFTAR MATERI", FontSize = 10, FontWeight = FontWeights.Bold, Foreground = Brush("#E8CB8C"), Margin = new Thickness(0,0,0,10) });
+            var topicSearch = new TextBox { Height = 32, Padding = new Thickness(8,5,8,5), FontSize = 11, Margin = new Thickness(0,0,0,10), ToolTip = "Cari materi belajar" };
+            menuStack.Children.Add(topicSearch);
+            var topicButtons = new List<Button>();
             foreach (var topic in lessons)
             {
                 var topicButton = new Button { Content = topic.Item1, Tag = topic.Item1, Background = topic.Item1 == chosen.Item1 ? Brush("#51432D") : Brushes.Transparent, Foreground = Brushes.White, BorderBrush = topic.Item1 == chosen.Item1 ? Brush("#B99550") : Brushes.Transparent, BorderThickness = new Thickness(1), Padding = new Thickness(10,11,10,11), HorizontalContentAlignment = HorizontalAlignment.Left, Margin = new Thickness(0,0,0,6), Cursor = System.Windows.Input.Cursors.Hand };
                 topicButton.Click += (s,e) => OpenLearningRoom(topic.Item1);
+                topicButtons.Add(topicButton);
                 menuStack.Children.Add(topicButton);
             }
+            topicSearch.TextChanged += (s,e) =>
+            {
+                var term = (topicSearch.Text ?? "").Trim();
+                foreach (var item in topicButtons)
+                    item.Visibility = String.IsNullOrWhiteSpace(term) || item.Content.ToString().IndexOf(term, StringComparison.OrdinalIgnoreCase) >= 0 ? Visibility.Visible : Visibility.Collapsed;
+            };
             menu.Child = menuStack;
             content.Children.Add(menu);
 
@@ -383,11 +393,100 @@ namespace OptikLentera.Win7
             articleStack.Children.Add(new TextBlock { Text = "MATERI PEMBELAJARAN", FontSize = 10, FontWeight = FontWeights.Bold, Foreground = Brush("#A78342") });
             articleStack.Children.Add(new TextBlock { Text = chosen.Item2, FontSize = 23, FontWeight = FontWeights.Bold, Foreground = Brush("#292823"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0,8,0,14) });
             articleStack.Children.Add(new TextBlock { Text = chosen.Item3, FontSize = 13, Foreground = Brush("#514D45"), TextWrapping = TextWrapping.Wrap, LineHeight = 23 });
+            var completedLessons = LoadAcademyCompleted();
+            var progressText = new TextBlock { Text = "PROGRES BELAJAR  •  " + completedLessons.Count + " dari " + lessons.Count + " materi selesai", FontSize = 10, FontWeight = FontWeights.Bold, Foreground = Brush("#8A744C"), Margin = new Thickness(0,20,0,8) };
+            articleStack.Children.Add(progressText);
+            var lessonActions = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0,4,0,0) };
+            var doneButton = MakeActionButton(completedLessons.Contains(chosen.Item1) ? "✓  Materi sudah dipelajari" : "Tandai materi selesai");
+            doneButton.Click += (s,e) =>
+            {
+                var updated = LoadAcademyCompleted();
+                if (!updated.Contains(chosen.Item1))
+                {
+                    updated.Add(chosen.Item1);
+                    SaveAcademyCompleted(updated);
+                }
+                progressText.Text = "PROGRES BELAJAR  •  " + updated.Count + " dari " + lessons.Count + " materi selesai";
+                doneButton.Content = "✓  Materi sudah dipelajari";
+            };
+            lessonActions.Children.Add(doneButton);
+            var quizButton = MakeActionButton("Mulai latihan singkat  →");
+            quizButton.Margin = new Thickness(10,0,0,0);
+            quizButton.Click += (s,e) => RunAcademyQuiz(chosen.Item1);
+            lessonActions.Children.Add(quizButton);
+            articleStack.Children.Add(lessonActions);
             article.Child = articleStack;
             Grid.SetColumn(article,1);
             content.Children.Add(article);
             root.Children.Add(content);
             DashboardContent.Children.Add(root);
+        }
+
+        private string AcademyProgressFile()
+        {
+            return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "OptikLenteraWin7", "academy-progress.txt");
+        }
+
+        private HashSet<string> LoadAcademyCompleted()
+        {
+            try
+            {
+                var file = AcademyProgressFile();
+                if (File.Exists(file)) return new HashSet<string>(File.ReadAllLines(file).Where(x => !String.IsNullOrWhiteSpace(x)));
+            }
+            catch { }
+            return new HashSet<string>();
+        }
+
+        private void SaveAcademyCompleted(HashSet<string> completed)
+        {
+            try
+            {
+                var file = AcademyProgressFile();
+                var folder = Path.GetDirectoryName(file);
+                if (!Directory.Exists(folder)) Directory.CreateDirectory(folder);
+                File.WriteAllLines(file, completed.ToArray());
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Progres belajar belum dapat disimpan: " + ex.Message, "Lentera Academy", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+        }
+
+        private void RunAcademyQuiz(string topic)
+        {
+            string question = "Apa prinsip paling penting dari materi ini?";
+            string[] options = new[] { "Mengutamakan kebutuhan dan keselamatan pelanggan", "Selalu memilih produk dengan harga tertinggi", "Menebak jika informasi belum jelas" };
+            int correct = 0;
+            if (topic.Contains("resep")) { question = "Jika angka AXIS pada resep tidak terbaca, apa tindakan yang tepat?"; options = new[] { "Menebak angka yang paling umum", "Meminta klarifikasi sebelum memesan lensa", "Mengosongkan data tanpa konfirmasi" }; }
+            else if (topic.Contains("lensa")) { question = "Apa dasar awal memilih jenis lensa?"; options = new[] { "Fitur yang paling mahal", "Resep, aktivitas, kenyamanan, dan anggaran", "Warna kemasan produk" }; }
+            else if (topic.Contains("Frame")) { question = "Apa yang perlu diperiksa saat fitting frame?"; options = new[] { "Hanya warna frame", "Tekanan di pelipis, nose pad, dan kestabilan", "Merek yang sedang tren saja" }; }
+            else if (topic.Contains("sehat")) { question = "Apa pengingat sederhana saat lama menggunakan layar?"; options = new[] { "Tidak perlu jeda", "Melihat objek jauh secara berkala", "Mendekatkan layar terus-menerus" }; }
+            else if (topic.Contains("Perawatan")) { question = "Bagaimana cara aman membersihkan lensa?"; options = new[] { "Menggosok debu saat lensa kering", "Menggunakan kain baju", "Bilas debu lalu gunakan microfiber bersih" }; }
+            else if (topic.Contains("Komunikasi")) { question = "Apa langkah awal pelayanan yang baik?"; options = new[] { "Mendengarkan kebutuhan pelanggan", "Langsung menawarkan produk termahal", "Memotong pembicaraan pelanggan" }; }
+            var dialog = new Window { Title = "Latihan Lentera Academy", Width = 510, Height = 360, WindowStartupLocation = WindowStartupLocation.CenterOwner, Owner = this, ResizeMode = ResizeMode.NoResize, Background = Brush("#F8F5EF") };
+            var panel = new StackPanel { Margin = new Thickness(24) };
+            panel.Children.Add(new TextBlock { Text = "LATIHAN SINGKAT  •  " + topic, FontSize = 10, FontWeight = FontWeights.Bold, Foreground = Brush("#A78342") });
+            panel.Children.Add(new TextBlock { Text = question, FontSize = 19, FontWeight = FontWeights.Bold, Foreground = Brush("#292823"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0,12,0,18) });
+            var choices = new List<RadioButton>();
+            foreach (var option in options)
+            {
+                var radio = new RadioButton { Content = option, FontSize = 13, Foreground = Brush("#514D45"), Margin = new Thickness(0,0,0,12), GroupName = "academyQuiz" };
+                choices.Add(radio);
+                panel.Children.Add(radio);
+            }
+            var submit = MakeActionButton("Periksa jawaban");
+            submit.Margin = new Thickness(0,12,0,0);
+            submit.Click += (s,e) =>
+            {
+                var selected = choices.FindIndex(x => x.IsChecked == true);
+                if (selected < 0) { MessageBox.Show(dialog, "Pilih satu jawaban terlebih dahulu.", "Latihan Lentera Academy", MessageBoxButton.OK, MessageBoxImage.Information); return; }
+                MessageBox.Show(dialog, selected == correct ? "Tepat! Pertahankan kebiasaan belajar dan terapkan dalam pelayanan." : "Belum tepat. Baca kembali materi, lalu coba lagi. Jawaban yang benar: " + options[correct], "Hasil latihan", MessageBoxButton.OK, MessageBoxImage.Information);
+                if (selected == correct) dialog.Close();
+            };
+            panel.Children.Add(submit);
+            dialog.Content = panel;
+            dialog.ShowDialog();
         }
 
         private void RefreshDashboard_Click(object sender, RoutedEventArgs e)
