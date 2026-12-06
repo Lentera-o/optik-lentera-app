@@ -930,6 +930,13 @@ namespace OptikLentera.Win7
             };
         }
 
+        private const string VerificationWebAppBase = "https://script.google.com/macros/s/AKfycbyQWJDvT8HPu4isaz7wtNNxD8qrrbDPSSQ5U0IS6MLyUEO1uFuf5sfg-3Yz-U26srNJ/exec?t=";
+
+        private static string BuildVerificationUrl(string token)
+        {
+            return String.IsNullOrWhiteSpace(token) ? "" : VerificationWebAppBase + Uri.EscapeDataString(token.Trim());
+        }
+
         private StackPanel MakeDocumentContent(string heading, Order order, Payment payment, bool printMode)
         {
             // Enlarge invoice/receipt artwork to use the Epson LQ-300+II
@@ -1097,29 +1104,38 @@ namespace OptikLentera.Win7
             Grid.SetColumn(thanks, 0);
             footer.Children.Add(thanks);
 
-            string docNumber = payment == null ? invoiceNo : payment.ReceiptNumber;
-            // Keep QR payload compact so dot-matrix output retains sufficiently
-            // large modules for phone-camera scanning. Prefer a real verification
-            // or PDF URL only when it is a valid, reasonably short HTTP(S) link.
+            // QR dokumen WAJIB berisi URL verifikasi Web App Apps Script.
+            // Jangan pernah mengganti URL yang kosong dengan teks kuitansi/invoice.
             string candidateUrl = payment == null
-                ? (!String.IsNullOrWhiteSpace(order.InvoiceVerificationUrl) ? order.InvoiceVerificationUrl : order.InvoicePdf)
-                : payment.ReceiptPdf;
+                ? order.InvoiceVerificationUrl
+                : payment.ReceiptVerificationUrl;
             Uri qrUri;
             bool usableUrl = Uri.TryCreate(candidateUrl, UriKind.Absolute, out qrUri) &&
                 (qrUri.Scheme == Uri.UriSchemeHttp || qrUri.Scheme == Uri.UriSchemeHttps) &&
-                candidateUrl.Length <= 180;
-            string qrPayload = usableUrl ? candidateUrl :
-                (payment == null
-                    ? "OPTIK LENTERA|INVOICE|" + docNumber + "|" + order.Total.ToString("0")
-                    : "OPTIK LENTERA|KUITANSI|" + docNumber + "|" + invoiceNo + "|" + payment.Amount.ToString("0"));
+                qrUri.Host.Equals("script.google.com", StringComparison.OrdinalIgnoreCase);
             var qrStack = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
-            qrStack.Children.Add(new Image
+            if (usableUrl)
             {
-                Source = CreateQrImage(qrPayload), Width = 108, Height = 108,
-                Stretch = Stretch.Uniform, HorizontalAlignment = HorizontalAlignment.Center,
-                SnapsToDevicePixels = true
-            });
-            qrStack.Children.Add(new TextBlock { Text = "QR DOKUMEN", FontSize = 8, TextAlignment = TextAlignment.Center });
+                qrStack.Children.Add(new Image
+                {
+                    Source = CreateQrImage(candidateUrl), Width = 108, Height = 108,
+                    Stretch = Stretch.Uniform, HorizontalAlignment = HorizontalAlignment.Center,
+                    SnapsToDevicePixels = true
+                });
+                qrStack.Children.Add(new TextBlock { Text = "SCAN VERIFIKASI WEB", FontSize = 8, TextAlignment = TextAlignment.Center });
+            }
+            else
+            {
+                qrStack.Children.Add(new TextBlock
+                {
+                    Text = "QR BELUM\nTERHUBUNG",
+                    FontSize = 10, FontWeight = FontWeights.Bold,
+                    TextAlignment = TextAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
+                    Foreground = printMode ? Brushes.Black : Brush("#8B352B"),
+                    Width = 108, Height = 108
+                });
+                qrStack.Children.Add(new TextBlock { Text = "URL VERIFIKASI BELUM ADA", FontSize = 7, TextAlignment = TextAlignment.Center });
+            }
             Grid.SetColumn(qrStack, 1);
             footer.Children.Add(qrStack);
 
@@ -2056,6 +2072,7 @@ namespace OptikLentera.Win7
                     payments.Add(new Payment {
                         ReceiptNumber = receipt, InvoiceNumber = invoice, OrderKey = invoice, ApiSynced = true,
                         ReceiptPdf = SharedApi.Text(row, "PDF Kuitansi", "Link PDF Kuitansi", "Receipt PDF"),
+                        ReceiptVerificationUrl = BuildVerificationUrl(SharedApi.Text(row, "Token Verifikasi")),
                         OrderDate = linked == null ? "" : linked.Date,
                         CustomerName = linked == null ? SharedApi.Text(row, "Nama pelanggan", "Nama Pelanggan") : linked.CustomerName,
                         CustomerPhone = linked == null ? "" : linked.CustomerPhone,
@@ -2193,6 +2210,9 @@ namespace OptikLentera.Win7
                         InvoiceNumber = invoice, ApiSynced = true,
                         InvoicePdf = SharedApi.Text(row, "PDF Invoice", "Link PDF Invoice", "Invoice PDF"),
                         InvoiceVerificationUrl = SharedApi.Text(row, "URL Verifikasi Invoice", "Link Verifikasi Invoice", "QR Invoice"),
+                        InvoiceVerificationUrl = String.IsNullOrWhiteSpace(SharedApi.Text(row, "URL Verifikasi Invoice", "Link Verifikasi Invoice", "QR Invoice"))
+                            ? BuildVerificationUrl(SharedApi.Text(row, "Token Verifikasi Invoice", "Token Invoice"))
+                            : SharedApi.Text(row, "URL Verifikasi Invoice", "Link Verifikasi Invoice", "QR Invoice"),
                         Date = SharedApi.Text(row, "Cap waktu", "Tanggal Pesanan", "Tanggal", "Timestamp"),
                         CustomerName = SharedApi.Text(row, "Nama pelanggan", "Nama Pelanggan", "Nama"),
                         CustomerPhone = SharedApi.Text(row, "Nomor HP / WhatsApp", "Nomor HP/WA", "Nomor WhatsApp", "No HP", "No. HP"),
@@ -2758,6 +2778,7 @@ namespace OptikLentera.Win7
             public bool ApiSynced { get; set; }
             public string Category { get; set; }
             public string ReceiptPdf { get; set; }
+            public string ReceiptVerificationUrl { get; set; }
             public string OrderKey { get; set; }
             public string OrderDate { get; set; }
             public string CustomerName { get; set; }
