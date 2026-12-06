@@ -1081,7 +1081,7 @@ namespace OptikLentera.Win7
 
             var footer = new Grid
             {
-                Height = 84,
+                Height = 126,
                 Margin = new Thickness(14, 2, 14, 5),
                 VerticalAlignment = VerticalAlignment.Bottom
             };
@@ -1111,7 +1111,12 @@ namespace OptikLentera.Win7
                     ? "OPTIK LENTERA|INVOICE|" + docNumber + "|" + order.Total.ToString("0")
                     : "OPTIK LENTERA|KUITANSI|" + docNumber + "|" + invoiceNo + "|" + payment.Amount.ToString("0"));
             var qrStack = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
-            qrStack.Children.Add(new Image { Source = CreateQrImage(qrPayload), Width = 104, Height = 104, Stretch = Stretch.Uniform, HorizontalAlignment = HorizontalAlignment.Center });
+            qrStack.Children.Add(new Image
+            {
+                Source = CreateQrImage(qrPayload), Width = 132, Height = 132,
+                Stretch = Stretch.Uniform, HorizontalAlignment = HorizontalAlignment.Center,
+                SnapsToDevicePixels = true
+            });
             qrStack.Children.Add(new TextBlock { Text = "QR DOKUMEN", FontSize = 8, TextAlignment = TextAlignment.Center });
             Grid.SetColumn(qrStack, 1);
             footer.Children.Add(qrStack);
@@ -1169,13 +1174,15 @@ namespace OptikLentera.Win7
             // Legacy Epson/Windows 7 printer drivers can fail when PrintVisual
             // contains bitmap image sources. Vector modules keep the QR sharp
             // and preserve the original, proven WPF PrintVisual document layout.
+            // Medium error correction keeps the symbol less dense than level Q.
+            // The printed QR is deliberately oversized for the Epson LQ dot matrix.
             using (var generator = new QRCodeGenerator())
-            using (var data = generator.CreateQrCode(payload, QRCodeGenerator.ECCLevel.Q))
+            using (var data = generator.CreateQrCode(payload, QRCodeGenerator.ECCLevel.M))
             {
                 var modules = data.ModuleMatrix;
                 int count = modules.Count;
                 const double quiet = 4.0;
-                const double moduleSize = 3.5;
+                const double moduleSize = 4.5;
                 double extent = (count + quiet * 2) * moduleSize;
 
                 var geometry = new GeometryGroup();
