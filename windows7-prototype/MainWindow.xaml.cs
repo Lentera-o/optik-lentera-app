@@ -1132,6 +1132,19 @@ namespace OptikLentera.Win7
                     Text = "Metode pembayaran: " + (payment.Method ?? "—"),
                     FontSize = 9, TextAlignment = TextAlignment.Center, Margin = new Thickness(0, 2, 0, 0)
                 });
+                receiptStack.Children.Add(new TextBlock
+                {
+                    Text = "Terbilang",
+                    FontSize = 9, FontWeight = FontWeights.SemiBold,
+                    TextAlignment = TextAlignment.Center, Margin = new Thickness(0, 7, 0, 1)
+                });
+                receiptStack.Children.Add(new TextBlock
+                {
+                    Text = "# " + TerbilangRupiah(payment.Amount) + " #",
+                    FontSize = 11, FontWeight = FontWeights.Bold,
+                    TextAlignment = TextAlignment.Center, TextWrapping = TextWrapping.Wrap,
+                    Margin = new Thickness(0, 0, 0, 1)
+                });
                 receiptHero.Child = receiptStack;
                 Grid.SetRow(receiptHero, 3);
                 Grid.SetColumnSpan(receiptHero, 2);
@@ -1200,6 +1213,31 @@ namespace OptikLentera.Win7
             page.Children.Add(footer);
             root.Children.Add(page);
             return root;
+        }
+
+
+        private static string TerbilangRupiah(decimal amount)
+        {
+            long value = (long)Math.Round(Math.Abs(amount), 0, MidpointRounding.AwayFromZero);
+            if (value == 0) return "Nol rupiah";
+            string words = TerbilangBilangan(value).Trim();
+            if (amount < 0) words = "Minus " + words;
+            return System.Globalization.CultureInfo.GetCultureInfo("id-ID").TextInfo.ToTitleCase(words.ToLowerInvariant()) + " rupiah";
+        }
+
+        private static string TerbilangBilangan(long value)
+        {
+            string[] angka = { "Nol", "Satu", "Dua", "Tiga", "Empat", "Lima", "Enam", "Tujuh", "Delapan", "Sembilan", "Sepuluh", "Sebelas" };
+            if (value < 12) return angka[value];
+            if (value < 20) return TerbilangBilangan(value - 10) + " Belas";
+            if (value < 100) return TerbilangBilangan(value / 10) + " Puluh" + (value % 10 == 0 ? "" : " " + TerbilangBilangan(value % 10));
+            if (value < 200) return "Seratus" + (value == 100 ? "" : " " + TerbilangBilangan(value - 100));
+            if (value < 1000) return TerbilangBilangan(value / 100) + " Ratus" + (value % 100 == 0 ? "" : " " + TerbilangBilangan(value % 100));
+            if (value < 2000) return "Seribu" + (value == 1000 ? "" : " " + TerbilangBilangan(value - 1000));
+            if (value < 1000000) return TerbilangBilangan(value / 1000) + " Ribu" + (value % 1000 == 0 ? "" : " " + TerbilangBilangan(value % 1000));
+            if (value < 1000000000) return TerbilangBilangan(value / 1000000) + " Juta" + (value % 1000000 == 0 ? "" : " " + TerbilangBilangan(value % 1000000));
+            if (value < 1000000000000) return TerbilangBilangan(value / 1000000000) + " Miliar" + (value % 1000000000 == 0 ? "" : " " + TerbilangBilangan(value % 1000000000));
+            return TerbilangBilangan(value / 1000000000000) + " Triliun" + (value % 1000000000000 == 0 ? "" : " " + TerbilangBilangan(value % 1000000000000));
         }
 
         private ImageSource CreatePrintLogoSource()
