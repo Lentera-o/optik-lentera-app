@@ -955,9 +955,9 @@ namespace OptikLentera.Win7
             // Allocate the limited 140 mm page height deliberately. The previous
             // fixed rows left only ~29 DIP for FRAME/LENSA, clipping their details.
             // Keep the centered letterhead readable and give the product row real space.
-            page.RowDefinitions.Add(new RowDefinition { Height = new GridLength(108) });
-            page.RowDefinitions.Add(new RowDefinition { Height = new GridLength(34) });
-            page.RowDefinitions.Add(new RowDefinition { Height = new GridLength(payment == null ? 88 : 100) });
+            page.RowDefinitions.Add(new RowDefinition { Height = new GridLength(116) });
+            page.RowDefinitions.Add(new RowDefinition { Height = new GridLength(40) });
+            page.RowDefinitions.Add(new RowDefinition { Height = new GridLength(payment == null ? 98 : 110) });
             // Let product cards take only the height their text needs. The flexible
             // remainder belongs below them so the QR/signature footer stays at the
             // bottom of the fixed 220 x 140 mm form without giant empty product boxes.
@@ -990,7 +990,7 @@ namespace OptikLentera.Win7
             identity.Children.Add(new TextBlock
             {
                 Text = payment == null ? "NO. INVOICE: " + invoiceNo : "NO. KUITANSI: " + payment.ReceiptNumber,
-                FontSize = 10, FontWeight = FontWeights.Bold,
+                FontSize = 12, FontWeight = FontWeights.Bold,
                 Foreground = printMode ? Brushes.Black : Brush("#6F5428"),
                 TextWrapping = TextWrapping.Wrap,
                 TextTrimming = TextTrimming.None,
@@ -1000,12 +1000,12 @@ namespace OptikLentera.Win7
                 identity.Children.Add(new TextBlock
                 {
                     Text = "No. Invoice terkait: " + invoiceNo,
-                    FontSize = 9, Margin = new Thickness(0, 2, 0, 0),
+                    FontSize = 10, Margin = new Thickness(0, 3, 0, 0),
                     TextWrapping = TextWrapping.Wrap, TextTrimming = TextTrimming.None,
                     MaxWidth = 420
                 });
             identity.Children.Add(new TextBlock { Text = "Tanggal: " + (payment == null ? order.Date : payment.Date), FontSize = 9, Margin = new Thickness(0, 2, 0, 0) });
-            identity.Children.Add(new TextBlock { Text = "Pelanggan: " + (String.IsNullOrWhiteSpace(order.CustomerName) ? "—" : order.CustomerName), FontSize = 11, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 3, 0, 0) });
+            identity.Children.Add(new TextBlock { Text = "Pelanggan: " + (String.IsNullOrWhiteSpace(order.CustomerName) ? "—" : order.CustomerName), FontSize = 13, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 4, 0, 0) });
             identity.Children.Add(new TextBlock { Text = "WhatsApp: " + (String.IsNullOrWhiteSpace(order.CustomerPhone) ? "—" : order.CustomerPhone), FontSize = 9, Margin = new Thickness(0, 1, 0, 0) });
             identity.Children.Add(new TextBlock { Text = "Alamat: " + (String.IsNullOrWhiteSpace(order.Address) ? "—" : order.Address), FontSize = 9, TextWrapping = TextWrapping.Wrap, TextTrimming = TextTrimming.CharacterEllipsis, MaxHeight = 22, Margin = new Thickness(0, 1, 0, 0) });
             if (!String.IsNullOrWhiteSpace(order.Doctor)) identity.Children.Add(new TextBlock { Text = "Pemeriksa: " + order.Doctor, FontSize = 8, Margin = new Thickness(0, 1, 0, 0) });
@@ -1062,12 +1062,12 @@ namespace OptikLentera.Win7
                     BorderBrush = printMode ? Brushes.Black : Brush("#D8CBAE"),
                     BorderThickness = new Thickness(0.8),
                     Margin = new Thickness(column == 0 ? 2 : 5, 2, 5, 2),
-                    Padding = new Thickness(8, 6, 8, 6),
+                    Padding = new Thickness(10, 8, 10, 8),
                     Background = printMode ? Brushes.White : Brush("#FFFCF6")
                 };
                 var stack = new StackPanel();
                 stack.Children.Add(new TextBlock { Text = label, FontSize = 10, FontWeight = FontWeights.Bold, Foreground = printMode ? Brushes.Black : Brush("#8A6B32") });
-                stack.Children.Add(new TextBlock { Text = value, FontSize = 10, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 2) });
+                stack.Children.Add(new TextBlock { Text = value, FontSize = 11, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 5, 0, 3) });
                 card.Child = stack;
                 Grid.SetColumn(card, column);
                 products.Children.Add(card);
@@ -1081,12 +1081,12 @@ namespace OptikLentera.Win7
 
             var footer = new Grid
             {
-                Height = 126,
-                Margin = new Thickness(14, 2, 14, 5),
+                Height = 142,
+                Margin = new Thickness(10, 2, 10, 3),
                 VerticalAlignment = VerticalAlignment.Bottom
             };
-            footer.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.2, GridUnitType.Star) });
-            footer.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(0.65, GridUnitType.Star) });
+            footer.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.1, GridUnitType.Star) });
+            footer.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(0.8, GridUnitType.Star) });
             footer.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(0.8, GridUnitType.Star) });
 
             var thanks = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
@@ -1113,7 +1113,7 @@ namespace OptikLentera.Win7
             var qrStack = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
             qrStack.Children.Add(new Image
             {
-                Source = CreateQrImage(qrPayload), Width = 132, Height = 132,
+                Source = CreateQrImage(qrPayload), Width = 148, Height = 148,
                 Stretch = Stretch.Uniform, HorizontalAlignment = HorizontalAlignment.Center,
                 SnapsToDevicePixels = true
             });
@@ -1350,8 +1350,8 @@ namespace OptikLentera.Win7
             };
             for (int r=0;r<3;r++) for (int col=0;col<6;col++)
             {
-                var cell = new Border { BorderBrush = Brush("#D8D0C2"), BorderThickness = new Thickness(0,0,1,1), Padding = new Thickness(5,2,5,2), Background = r==0 ? Brush("#F2EBDD") : Brushes.White };
-                cell.Child = new TextBlock { Text = values[r][col] ?? "", FontSize = 10, FontWeight = r==0 ? FontWeights.Bold : FontWeights.Normal, Foreground = Brush("#292823"), TextAlignment = col==0 ? TextAlignment.Left : TextAlignment.Center };
+                var cell = new Border { BorderBrush = Brush("#D8D0C2"), BorderThickness = new Thickness(0,0,1,1), Padding = new Thickness(7,4,7,4), Background = r==0 ? Brush("#F2EBDD") : Brushes.White };
+                cell.Child = new TextBlock { Text = values[r][col] ?? "", FontSize = 12, FontWeight = r==0 ? FontWeights.Bold : FontWeights.Normal, Foreground = Brush("#292823"), TextAlignment = col==0 ? TextAlignment.Left : TextAlignment.Center };
                 Grid.SetRow(cell,r); Grid.SetColumn(cell,col); table.Children.Add(cell);
             }
             root.Children.Add(table);
@@ -1364,7 +1364,7 @@ namespace OptikLentera.Win7
             if (!String.IsNullOrWhiteSpace(exam.QrPayload))
             {
                 var qrFooter = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0,5,0,0) };
-                qrFooter.Children.Add(new Image { Source = CreateQrImage(exam.QrPayload), Width = 54, Height = 54, Stretch = Stretch.Uniform });
+                qrFooter.Children.Add(new Image { Source = CreateQrImage(exam.QrPayload), Width = 68, Height = 68, Stretch = Stretch.Uniform });
                 qrFooter.Children.Add(new TextBlock { Text = "SCAN UNTUK VERIFIKASI RESEP", FontSize = 8, FontWeight = FontWeights.Bold, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8,0,0,0) });
                 root.Children.Add(qrFooter);
             }
@@ -1397,8 +1397,8 @@ namespace OptikLentera.Win7
         {
             double axis;
             bool hasAxis = double.TryParse(axisText, out axis);
-            var canvas = new Canvas { Width = 104, Height = 84, Background = Brushes.White };
-            const double cx = 52, cy = 42, radius = 33;
+            var canvas = new Canvas { Width = 116, Height = 94, Background = Brushes.White };
+            const double cx = 58, cy = 47, radius = 37;
             canvas.Children.Add(new Ellipse
             {
                 Width = radius * 2, Height = radius * 2,
