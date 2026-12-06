@@ -2046,7 +2046,7 @@ namespace OptikLentera.Win7
                     {
                         // A row remains visible even when a legacy invoice header is blank or named differently.
                         OrderId = !String.IsNullOrWhiteSpace(invoice) ? invoice : "SHEET-" + sheetRowIndex.ToString("D5"),
-                        InvoiceNumber = invoice, ApiSynced = !String.IsNullOrWhiteSpace(invoice),
+                        InvoiceNumber = invoice, ApiSynced = true,
                         InvoicePdf = SharedApi.Text(row, "PDF Invoice", "Link PDF Invoice", "Invoice PDF"),
                         InvoiceVerificationUrl = SharedApi.Text(row, "URL Verifikasi Invoice", "Link Verifikasi Invoice", "QR Invoice"),
                         Date = SharedApi.Text(row, "Cap waktu", "Tanggal Pesanan", "Tanggal", "Timestamp"),
@@ -2107,9 +2107,11 @@ namespace OptikLentera.Win7
                             x.FramePrice == item.FramePrice && x.LensPrice == item.LensPrice && x.OtherPrice == item.OtherPrice);
                     if (duplicate == null && !String.IsNullOrWhiteSpace(item.CustomerName))
                         orders.Add(item);
-                    else if (duplicate != null && duplicate.ApiSynced)
+                    else if (duplicate != null)
                     {
                         // Server data wins over stale local cache, without deleting local records.
+                        duplicate.OrderId = item.OrderId;
+                        duplicate.ApiSynced = true;
                         duplicate.InvoiceNumber = item.InvoiceNumber;
                         duplicate.InvoicePdf = item.InvoicePdf;
                         duplicate.InvoiceVerificationUrl = item.InvoiceVerificationUrl;
@@ -2127,6 +2129,11 @@ namespace OptikLentera.Win7
                         duplicate.OtherItem = item.OtherItem;
                         duplicate.OtherPrice = item.OtherPrice;
                         duplicate.StoredTotal = item.StoredTotal;
+                        duplicate.InitialPayment = item.InitialPayment;
+                        duplicate.TotalPaid = item.TotalPaid;
+                        duplicate.Remaining = item.Remaining;
+                        duplicate.Status = item.Status;
+                        duplicate.Notes = item.Notes;
                         duplicate.Doctor = item.Doctor;
                         duplicate.ODSPH = item.ODSPH; duplicate.ODCYL = item.ODCYL; duplicate.ODAXIS = item.ODAXIS; duplicate.ODADD = item.ODADD; duplicate.ODPD = item.ODPD;
                         duplicate.OSSPH = item.OSSPH; duplicate.OSCYL = item.OSCYL; duplicate.OSAXIS = item.OSAXIS; duplicate.OSADD = item.OSADD; duplicate.OSPD = item.OSPD;
