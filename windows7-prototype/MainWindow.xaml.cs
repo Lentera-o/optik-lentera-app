@@ -336,7 +336,7 @@ namespace OptikLentera.Win7
                 var paidBar = new Border { Width = 15, Height = Math.Max(2, (double)(paid / max) * 100), Background = Brush("#6F9B87"), CornerRadius = new CornerRadius(3,3,0,0), VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(2,0,1,0), ToolTip = "Pembayaran: Rp " + paid.ToString("N0") };
                 group.Children.Add(orderBar); group.Children.Add(paidBar);
                 Grid.SetColumn(group, i); bars.Children.Add(group);
-                var label = new TextBlock { Text = month.ToString("MMM", new System.Globalization.CultureInfo("id-ID")), FontSize = 9, Foreground = Brush("#817B70"), HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0,5,0,0) };
+                var label = new TextBlock { Text = month.ToString("MMM", new System.Globalization.CultureInfo("id-ID")), FontSize = 9, Foreground = Brush("#817B70"), HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0,2,0,0) };
                 Grid.SetRow(label, 1); Grid.SetColumn(label, i); bars.Children.Add(label);
             }
             Grid.SetRow(bars, 0); root.Children.Add(bars);
@@ -1331,7 +1331,7 @@ namespace OptikLentera.Win7
                 Background = Brushes.White
             };
             root.Children.Add(MakeLetterhead(true));
-            root.Children.Add(new TextBlock { Text = "RESEP KACAMATA", FontSize = 18, FontWeight = FontWeights.Bold, Foreground = Brushes.Black, TextAlignment = TextAlignment.Center, Margin = new Thickness(0,4,0,4) });
+            root.Children.Add(new TextBlock { Text = "RESEP KACAMATA", FontSize = 18, FontWeight = FontWeights.Bold, Foreground = Brushes.Black, TextAlignment = TextAlignment.Center, Margin = new Thickness(0,2,0,2) });
             var identity = new Grid { Margin = new Thickness(0,0,0,4) };
             identity.ColumnDefinitions.Add(new ColumnDefinition());
             identity.ColumnDefinitions.Add(new ColumnDefinition());
@@ -1340,7 +1340,7 @@ namespace OptikLentera.Win7
             Grid.SetColumn(date,1); identity.Children.Add(date); root.Children.Add(identity);
             root.Children.Add(new TextBlock { Text = "HASIL PEMERIKSAAN", FontSize = 11, FontWeight = FontWeights.Bold, Foreground = Brush("#A7833F"), Margin = new Thickness(0,0,0,4) });
             root.Children.Add(BuildCylinderAxisDiagram(exam.ODAXIS, exam.OSAXIS));
-            var table = new Grid { Margin = new Thickness(0,0,0,6) };
+            var table = new Grid { Margin = new Thickness(0,0,0,4) };
             for (int i=0;i<6;i++) table.ColumnDefinitions.Add(new ColumnDefinition());
             for (int i=0;i<3;i++) table.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
             string[][] values = new string[][] {
