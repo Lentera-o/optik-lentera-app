@@ -1351,6 +1351,7 @@ namespace OptikLentera.Win7
             var payment = documentPaymentBox == null ? null : documentPaymentBox.SelectedItem as Payment;
             if (order == null || payment == null) { documentStatus.Text = "Pilih pembayaran untuk mencetak kuitansi."; return; }
             if (!payment.ApiSynced || String.IsNullOrWhiteSpace(payment.ReceiptNumber) || payment.ReceiptNumber.StartsWith("MENUNGGU-", StringComparison.OrdinalIgnoreCase)) { documentStatus.Text = "Kuitansi belum tersinkron ke server. Cetak setelah koneksi berhasil."; return; }
+            // Prevent issuing a zero-value receipt when payment data has not loaded correctly.
             if (payment.Amount <= 0) { documentStatus.Text = "Nominal pembayaran belum terbaca dari DATA_PEMBAYARAN. Kuitansi diblokir agar tidak tercetak Rp 0."; return; }
             PrintDocumentVisual(MakeDocumentContent("KUITANSI PEMBAYARAN", order, payment, true), "Kuitansi OPTIK LENTERA", true);
         }
