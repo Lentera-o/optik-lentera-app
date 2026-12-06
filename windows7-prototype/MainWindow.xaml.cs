@@ -2565,6 +2565,10 @@ namespace OptikLentera.Win7
                 payment.ReceiptNumber = receipt;
                 payment.ReceiptPdf = ApiResultText(result, "receiptPdf");
                 payment.ReceiptVerificationUrl = ApiResultText(result, "receiptVerificationUrl");
+                // Payment processing writes the receipt token to DATA_PEMBAYARAN.
+                // Clear the table cache BEFORE reading it, otherwise this lookup can
+                // see the pre-payment snapshot and leave the receipt QR disconnected.
+                SharedApi.Invalidate("DATA_PEMBAYARAN");
                 if (String.IsNullOrWhiteSpace(payment.ReceiptVerificationUrl))
                 {
                     var paymentRow = SharedApi.ReadTable("DATA_PEMBAYARAN").FirstOrDefault(row =>
@@ -2572,7 +2576,6 @@ namespace OptikLentera.Win7
                     if (paymentRow != null) payment.ReceiptVerificationUrl = BuildVerificationUrl(SharedApi.Text(paymentRow, "Token Verifikasi"));
                 }
                 payment.ApiSynced = true;
-                SharedApi.Invalidate("DATA_PEMBAYARAN");
                 return true;
             }
             catch { return false; }
