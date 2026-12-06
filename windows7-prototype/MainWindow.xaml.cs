@@ -279,6 +279,11 @@ namespace OptikLentera.Win7
             lessonPanel.Children.Add(new TextBlock { Text = lesson.Title, FontSize = 22, FontWeight = FontWeights.Bold, Foreground = Brushes.White, Margin = new Thickness(0,8,0,6), TextWrapping = TextWrapping.Wrap });
             lessonPanel.Children.Add(new TextBlock { Text = lesson.Body, FontSize = 11, Foreground = Brush("#E1D9CA"), TextWrapping = TextWrapping.Wrap, LineHeight = 18 });
             lessonPanel.Children.Add(new TextBlock { Text = "Wawasan baru, pelayanan makin bermutu.", FontSize = 10, FontWeight = FontWeights.SemiBold, Foreground = Brush("#E8CB8C"), Margin = new Thickness(0,10,0,0) });
+            var openLearning = MakeActionButton("Buka ruang belajar  →");
+            openLearning.HorizontalAlignment = HorizontalAlignment.Left;
+            openLearning.Margin = new Thickness(0,12,0,0);
+            openLearning.Click += (s,e) => OpenLearningRoom("01  Pemeriksaan & resep");
+            lessonPanel.Children.Add(openLearning);
             learnGrid.Children.Add(lessonPanel);
             var topics = new StackPanel { Margin = new Thickness(18,0,0,0) };
             topics.Children.Add(new TextBlock { Text = "RUANG BELAJAR LENTERA", FontSize = 10, FontWeight = FontWeights.Bold, Foreground = Brush("#E8CB8C"), Margin = new Thickness(0,0,0,10) });
@@ -295,10 +300,94 @@ namespace OptikLentera.Win7
 
         private void AddLearningTopicDark(Panel panel, string title, string description)
         {
-            var item = new StackPanel { Margin = new Thickness(0,0,0,12) };
-            item.Children.Add(new TextBlock { Text = title, FontSize = 12, FontWeight = FontWeights.Bold, Foreground = Brush("#FFFDF7") });
-            item.Children.Add(new TextBlock { Text = description, FontSize = 10, Foreground = Brush("#D4CCBE"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0,3,0,0) });
+            var item = new Button
+            {
+                Content = new StackPanel
+                {
+                    Children =
+                    {
+                        new TextBlock { Text = title, FontSize = 12, FontWeight = FontWeights.Bold, Foreground = Brush("#FFFDF7") },
+                        new TextBlock { Text = description, FontSize = 10, Foreground = Brush("#D4CCBE"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0,3,0,0) },
+                        new TextBlock { Text = "Buka materi  →", FontSize = 9, FontWeight = FontWeights.Bold, Foreground = Brush("#E8CB8C"), Margin = new Thickness(0,6,0,0) }
+                    }
+                },
+                Background = new SolidColorBrush(Color.FromArgb(22,255,255,255)),
+                BorderBrush = new SolidColorBrush(Color.FromArgb(65,232,203,140)),
+                BorderThickness = new Thickness(1),
+                Padding = new Thickness(10,9,10,9),
+                HorizontalContentAlignment = HorizontalAlignment.Stretch,
+                Cursor = System.Windows.Input.Cursors.Hand,
+                Margin = new Thickness(0,0,0,8)
+            };
+            item.Click += (s,e) => OpenLearningRoom(title);
             panel.Children.Add(item);
+        }
+
+        private void OpenLearningRoom(string selectedTopic)
+        {
+            var lessons = new List<Tuple<string,string,string>>
+            {
+                Tuple.Create("01  Pemeriksaan & resep", "Membaca resep dengan teliti", "OD adalah mata kanan dan OS adalah mata kiri. SPH menunjukkan kekuatan lensa sferis, CYL menunjukkan besar koreksi silinder, sedangkan AXIS menunjukkan arah koreksi silinder dalam derajat. ADD adalah tambahan kekuatan untuk kebutuhan dekat, dan PD adalah jarak antarpupil yang membantu menentukan pusat optik lensa.\n\nLANGKAH PRAKTIS\n1. Pastikan resep mencantumkan mata kanan dan kiri dengan benar.\n2. Periksa SPH, CYL, dan AXIS sebagai satu rangkaian; AXIS relevan ketika ada nilai CYL.\n3. Cocokkan ADD dan PD dengan kebutuhan pemakaian.\n4. Jika ada angka atau tulisan yang tidak jelas, konfirmasi sebelum lensa dipesan.\n\nCATATAN PELAYANAN\nJangan menebak atau mengubah angka resep. Bila resep meragukan, minta klarifikasi dari pemeriksa yang berwenang."),
+                Tuple.Create("02  Jenis lensa & coating", "Memilih lensa berdasarkan kebutuhan", "Pemilihan lensa sebaiknya dimulai dari resep, aktivitas harian, kenyamanan, dan anggaran pelanggan. Bahan serta indeks lensa memengaruhi ketebalan dan bobot. Coating dapat membantu mengurangi pantulan atau memudahkan perawatan, bergantung pada jenis lapisannya.\n\nLANGKAH PRAKTIS\n1. Tanyakan aktivitas utama: bekerja di depan layar, berkendara, membaca, atau aktivitas luar ruang.\n2. Jelaskan pilihan bahan dan indeks dengan bahasa sederhana.\n3. Terangkan fungsi coating beserta batasannya; hindari janji bahwa satu coating cocok untuk semua orang.\n4. Ulangi pilihan dan harga sebelum pesanan dikonfirmasi.\n\nCATATAN PELAYANAN\nUtamakan kecocokan kebutuhan, bukan sekadar menawarkan fitur paling banyak."),
+                Tuple.Create("03  Frame & pelayanan", "Fitting frame yang nyaman", "Frame yang baik bukan hanya terlihat menarik, tetapi juga stabil dan nyaman. Lebar frame, posisi nose pad, panjang gagang, serta keselarasan frame memengaruhi kenyamanan saat dipakai.\n\nLANGKAH PRAKTIS\n1. Periksa apakah frame terlalu menekan pelipis atau terlalu longgar.\n2. Pastikan nose pad menopang dengan nyaman dan tidak meninggalkan tekanan berlebihan.\n3. Periksa posisi frame agar tidak mudah melorot.\n4. Minta pelanggan mencoba menoleh dan menunduk perlahan untuk memastikan kestabilan.\n\nCATATAN PELAYANAN\nBerikan waktu kepada pelanggan untuk mencoba dan sampaikan bahwa penyetelan akhir dapat diperlukan."),
+                Tuple.Create("04  Kebiasaan sehat melihat", "Istirahatkan mata saat bekerja", "Saat menggunakan layar dalam waktu lama, terapkan aturan 20-20-20 sebagai pengingat untuk beristirahat: setiap 20 menit, lihat objek sekitar 20 kaki atau 6 meter selama 20 detik. Atur pencahayaan dan jarak layar agar nyaman.\n\nLANGKAH PRAKTIS\n1. Atur posisi layar sedikit di bawah garis pandang.\n2. Sesuaikan ukuran teks dan pencahayaan ruangan.\n3. Sering berkedip dan ambil jeda secara berkala.\n4. Jika keluhan menetap atau mengganggu, sarankan pemeriksaan oleh tenaga kesehatan mata.\n\nCATATAN PELAYANAN\nSampaikan tips sebagai edukasi umum, bukan diagnosis atau pengganti pemeriksaan."),
+                Tuple.Create("05  Perawatan kacamata", "Menjaga lensa dan frame tetap awet", "Perawatan sederhana membantu menjaga kebersihan dan kondisi kacamata. Debu yang digosok dalam keadaan kering dapat menggores permukaan lensa. Simpan kacamata dengan aman ketika tidak digunakan.\n\nLANGKAH PRAKTIS\n1. Bilas debu dengan air bersih sebelum mengelap bila memungkinkan.\n2. Gunakan cairan pembersih lensa dan kain microfiber yang bersih.\n3. Hindari meletakkan lensa menghadap ke bawah.\n4. Simpan di dalam kotak dan jauhkan dari panas berlebihan.\n\nCATATAN PELAYANAN\nIngatkan pelanggan untuk melepas kacamata menggunakan kedua tangan agar gagang tidak cepat longgar."),
+                Tuple.Create("06  Komunikasi pelanggan", "Membangun kepercayaan lewat pelayanan", "Pelayanan yang baik dimulai dengan mendengarkan. Pahami keluhan, aktivitas, dan harapan pelanggan sebelum menawarkan pilihan. Gunakan kalimat sederhana dan pastikan pelanggan memahami perbedaan produk.\n\nLANGKAH PRAKTIS\n1. Ajukan pertanyaan terbuka tentang kebutuhan penglihatan sehari-hari.\n2. Dengarkan tanpa memotong pembicaraan.\n3. Berikan dua atau tiga pilihan yang relevan beserta perbedaannya.\n4. Ulangi kesepakatan produk, harga, dan estimasi proses.\n\nCATATAN PELAYANAN\nKejujuran tentang manfaat dan batasan produk adalah dasar kepercayaan jangka panjang.")
+            };
+            var chosen = lessons.FirstOrDefault(x => x.Item1 == selectedTopic) ?? lessons[0];
+            PageTitle.Text = "Ruang Belajar Lentera";
+            PageSubtitle.Text = "Wawasan optik, keterampilan pelayanan, dan pengetahuan produk";
+            DashboardContent.Children.Clear();
+
+            var root = new StackPanel();
+            var header = new Grid { Margin = new Thickness(0,0,0,16) };
+            header.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1,GridUnitType.Star) });
+            header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            var heading = new StackPanel();
+            heading.Children.Add(new TextBlock { Text = "LENTERA ACADEMY  /  KNOWLEDGE SPACE", FontSize = 10, FontWeight = FontWeights.Bold, Foreground = Brush("#A78342") });
+            heading.Children.Add(new TextBlock { Text = "Ruang Belajar Lentera", FontSize = 27, FontWeight = FontWeights.Bold, Foreground = Brush("#292823"), Margin = new Thickness(0,4,0,2) });
+            heading.Children.Add(new TextBlock { Text = "Belajar sedikit demi sedikit, tumbuh dalam setiap pelayanan.", FontSize = 11, Foreground = Brush("#81796C") });
+            header.Children.Add(heading);
+            var back = MakeActionButton("←  Kembali ke dashboard");
+            back.VerticalAlignment = VerticalAlignment.Center;
+            back.Click += (s,e) => { PageTitle.Text = "Dashboard"; PageSubtitle.Text = "Ringkasan aktivitas OPTIK LENTERA"; DashboardContent.Children.Clear(); BuildDashboardPlaceholder(); };
+            Grid.SetColumn(back,1);
+            header.Children.Add(back);
+            root.Children.Add(header);
+
+            var hero = new Border { Background = new LinearGradientBrush(Brush("#25251F").Color, Brush("#51432D").Color, 0), BorderBrush = Brush("#B99550"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(17), Padding = new Thickness(22), Margin = new Thickness(0,0,0,16) };
+            var heroStack = new StackPanel();
+            heroStack.Children.Add(new TextBlock { Text = "✦  BELAJAR • MEMAHAMI • MELAYANI", FontSize = 10, FontWeight = FontWeights.Bold, Foreground = Brush("#E8CB8C") });
+            heroStack.Children.Add(new TextBlock { Text = "Pengetahuan yang baik membuat pelayanan lebih berarti.", FontSize = 22, FontWeight = FontWeights.Bold, Foreground = Brushes.White, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0,8,0,5) });
+            heroStack.Children.Add(new TextBlock { Text = "Pilih materi di samping. Setiap topik berisi penjelasan singkat, langkah praktis, dan catatan pelayanan yang bisa diterapkan sehari-hari.", FontSize = 11, Foreground = Brush("#E1D9CA"), TextWrapping = TextWrapping.Wrap });
+            hero.Child = heroStack;
+            root.Children.Add(hero);
+
+            var content = new Grid();
+            content.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(0.85,GridUnitType.Star) });
+            content.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.7,GridUnitType.Star) });
+            var menu = new Border { Background = Brush("#25251F"), BorderBrush = Brush("#B99550"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(14), Padding = new Thickness(14), Margin = new Thickness(0,0,14,0) };
+            var menuStack = new StackPanel();
+            menuStack.Children.Add(new TextBlock { Text = "DAFTAR MATERI", FontSize = 10, FontWeight = FontWeights.Bold, Foreground = Brush("#E8CB8C"), Margin = new Thickness(0,0,0,10) });
+            foreach (var topic in lessons)
+            {
+                var topicButton = new Button { Content = topic.Item1, Tag = topic.Item1, Background = topic.Item1 == chosen.Item1 ? Brush("#51432D") : Brushes.Transparent, Foreground = Brushes.White, BorderBrush = topic.Item1 == chosen.Item1 ? Brush("#B99550") : Brushes.Transparent, BorderThickness = new Thickness(1), Padding = new Thickness(10,11,10,11), HorizontalContentAlignment = HorizontalAlignment.Left, Margin = new Thickness(0,0,0,6), Cursor = System.Windows.Input.Cursors.Hand };
+                topicButton.Click += (s,e) => OpenLearningRoom(topic.Item1);
+                menuStack.Children.Add(topicButton);
+            }
+            menu.Child = menuStack;
+            content.Children.Add(menu);
+
+            var article = new Border { Background = Brushes.White, BorderBrush = Brush("#E9E2D6"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(14), Padding = new Thickness(24) };
+            var articleStack = new StackPanel();
+            articleStack.Children.Add(new TextBlock { Text = "MATERI PEMBELAJARAN", FontSize = 10, FontWeight = FontWeights.Bold, Foreground = Brush("#A78342") });
+            articleStack.Children.Add(new TextBlock { Text = chosen.Item2, FontSize = 23, FontWeight = FontWeights.Bold, Foreground = Brush("#292823"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0,8,0,14) });
+            articleStack.Children.Add(new TextBlock { Text = chosen.Item3, FontSize = 13, Foreground = Brush("#514D45"), TextWrapping = TextWrapping.Wrap, LineHeight = 23 });
+            article.Child = articleStack;
+            Grid.SetColumn(article,1);
+            content.Children.Add(article);
+            root.Children.Add(content);
+            DashboardContent.Children.Add(root);
         }
 
         private void RefreshDashboard_Click(object sender, RoutedEventArgs e)
