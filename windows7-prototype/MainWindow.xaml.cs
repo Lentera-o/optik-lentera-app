@@ -867,7 +867,9 @@ namespace OptikLentera.Win7
             var header = new StackPanel
             {
                 HorizontalAlignment = HorizontalAlignment.Stretch,
-                VerticalAlignment = VerticalAlignment.Center,
+                // Anchor the letterhead to the top of its reserved row so it
+                // sits slightly higher on the printed 220 x 140 mm form.
+                VerticalAlignment = VerticalAlignment.Top,
                 Margin = new Thickness(0,0,0,5)
             };
             var logo = new Image
