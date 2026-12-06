@@ -1066,6 +1066,8 @@ namespace OptikLentera.Win7
                 itemLine("LENSA", order.LensDescription, order.LensPrice);
                 if (!String.IsNullOrWhiteSpace(order.OtherItem) || order.OtherPrice > 0)
                     itemLine("TAMBAHAN", order.OtherItem, order.OtherPrice);
+                items.Children.Add(new TextBlock { Text = "DIBAYAR SEKARANG: Rp " + payment.Amount.ToString("N0"), FontSize = 10, FontWeight = FontWeights.Bold, Margin = new Thickness(0,5,0,0) });
+                items.Children.Add(new TextBlock { Text = "Total pembayaran: Rp " + PaidForOrder(order).ToString("N0") + "   |   Sisa: Rp " + Math.Max(0m, order.Total - PaidForOrder(order)).ToString("N0"), FontSize = 8, Margin = new Thickness(0,2,0,0) });
                 items.Children.Add(new TextBlock { Text = "Metode: " + (payment.Method ?? "—"), FontSize = 8, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0,2,0,0) });
                 summary.Child = items;
             }
