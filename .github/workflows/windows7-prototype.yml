@@ -6,6 +6,7 @@ on:
     branches:
       - windows7-prototype
       - win7-print-engine-rebuild
+      - win7-android-module-parity
     paths:
       - 'windows7-prototype/**'
       - '.github/workflows/windows7-prototype.yml'
