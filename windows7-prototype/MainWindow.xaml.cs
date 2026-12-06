@@ -2152,9 +2152,13 @@ namespace OptikLentera.Win7
                     if (String.IsNullOrWhiteSpace(receipt)) receipt = SharedApi.TextByTokens(row, "kuitansi");
                     var invoice = SharedApi.Text(row, "Nomor Invoice", "No. Invoice", "Invoice", "No Invoice");
                     if (String.IsNullOrWhiteSpace(invoice)) invoice = SharedApi.TextByTokens(row, "invoice");
-                    if (receipt.Length == 0 || payments.Any(x => String.Equals(x.ReceiptNumber, receipt, StringComparison.OrdinalIgnoreCase))) continue;
+                    if (receipt.Length == 0) continue;
                     var linked = orders.FirstOrDefault(x => String.Equals(x.InvoiceNumber, invoice, StringComparison.OrdinalIgnoreCase));
-                    payments.Add(new Payment {
+                    var amount = SharedApi.Money(row, "Jumlah Pembayaran", "Jumlah dibayar", "Nominal", "Nominal Pembayaran", "Jumlah Bayar", "Total Dibayar", "Dibayar Sekarang");
+                    if (amount <= 0) amount = SharedApi.MoneyByTokens(row, "jumlah", "bayar");
+                    if (amount <= 0) amount = SharedApi.MoneyByTokens(row, "nominal");
+                    if (amount <= 0) amount = SharedApi.MoneyByTokens(row, "total", "dibayar");
+                    var remotePayment = new Payment {
                         ReceiptNumber = receipt, InvoiceNumber = invoice, OrderKey = invoice, ApiSynced = true,
                         ReceiptPdf = SharedApi.Text(row, "PDF Kuitansi", "Link PDF Kuitansi", "Receipt PDF"),
                         ReceiptVerificationUrl = BuildVerificationUrl(SharedApi.Text(row, "Token Verifikasi")),
@@ -2163,11 +2167,28 @@ namespace OptikLentera.Win7
                         CustomerPhone = linked == null ? "" : linked.CustomerPhone,
                         Date = SharedApi.Text(row, "Tanggal Pembayaran", "Tanggal"),
                         Category = SharedApi.Text(row, "Jenis Pembayaran", "Kategori Pembayaran", "Kategori", "Category"),
-                        Amount = SharedApi.Money(row, "Jumlah Pembayaran", "Jumlah dibayar", "Nominal", "Nominal Pembayaran", "Jumlah Bayar", "Total Dibayar"),
+                        Amount = amount,
                         Method = SharedApi.Text(row, "Metode Pembayaran", "Metode"),
                         Notes = SharedApi.Text(row, "Catatan", "Keterangan Pembayaran"),
                         OrderTotal = linked == null ? 0 : linked.Total
-                    });
+                    };
+                    // Data server adalah sumber utama. Perbarui cache lokal yang memiliki
+                    // nomor kuitansi sama agar nilai Amount lama/kosong tidak menimpa nominal asli.
+                    var existing = payments.FirstOrDefault(x => String.Equals(x.ReceiptNumber, receipt, StringComparison.OrdinalIgnoreCase));
+                    if (existing == null) payments.Add(remotePayment);
+                    else {
+                        if (amount > 0) existing.Amount = amount;
+                        if (!String.IsNullOrWhiteSpace(remotePayment.InvoiceNumber)) existing.InvoiceNumber = remotePayment.InvoiceNumber;
+                        if (!String.IsNullOrWhiteSpace(remotePayment.Date)) existing.Date = remotePayment.Date;
+                        if (!String.IsNullOrWhiteSpace(remotePayment.Method)) existing.Method = remotePayment.Method;
+                        if (!String.IsNullOrWhiteSpace(remotePayment.Category)) existing.Category = remotePayment.Category;
+                        if (!String.IsNullOrWhiteSpace(remotePayment.ReceiptPdf)) existing.ReceiptPdf = remotePayment.ReceiptPdf;
+                        if (!String.IsNullOrWhiteSpace(remotePayment.ReceiptVerificationUrl)) existing.ReceiptVerificationUrl = remotePayment.ReceiptVerificationUrl;
+                        if (!String.IsNullOrWhiteSpace(remotePayment.CustomerName)) existing.CustomerName = remotePayment.CustomerName;
+                        existing.OrderKey = remotePayment.OrderKey;
+                        existing.OrderTotal = remotePayment.OrderTotal;
+                        existing.ApiSynced = true;
+                    }
                 }
             }
             catch { }
