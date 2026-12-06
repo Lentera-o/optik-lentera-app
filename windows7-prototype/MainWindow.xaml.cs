@@ -1754,14 +1754,12 @@ namespace OptikLentera.Win7
                     printerDocument.DefaultPageSettings.Margins = new System.Drawing.Printing.Margins(0, 0, 0, 0);
                     printerDocument.OriginAtMargins = false;
 
-                    // Restrict the spool job itself to page 1. HasMorePages=false
-                    // prevents application pagination; PrintRange additionally tells
-                    // the Windows/Epson driver not to emit any later page in the job.
-                    printerDocument.PrinterSettings.PrintRange = System.Drawing.Printing.PrintRange.SomePages;
-                    printerDocument.PrinterSettings.FromPage = 1;
-                    printerDocument.PrinterSettings.ToPage = 1;
-                    printerDocument.PrinterSettings.MinimumPage = 1;
-                    printerDocument.PrinterSettings.MaximumPage = 1;
+                    // Submit a normal single-page print job. PrintPage below draws the
+                    // single raster sheet and explicitly sets HasMorePages=false.
+                    // Avoid PrintRange.SomePages here: this job has no page-range dialog,
+                    // and legacy Epson continuous-form drivers can interpret that range
+                    // state inconsistently when resolving the custom form.
+                    printerDocument.PrinterSettings.PrintRange = System.Drawing.Printing.PrintRange.AllPages;
 
                     printerDocument.PrintController = new System.Drawing.Printing.StandardPrintController();
 
