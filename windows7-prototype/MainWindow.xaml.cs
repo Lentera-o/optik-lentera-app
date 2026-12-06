@@ -369,7 +369,7 @@ namespace OptikLentera.Win7
         private void AddLearningTopic(Panel panel, string title, string description)
         {
             var item = new StackPanel { Margin = new Thickness(0,0,0,10) };
-            item.Children.Add(new TextBlock { Text = title, FontSize = 12, FontWeight = FontWeights.Bold, Foreground = Brush("#35322B") });
+            item.Children.Add(new TextBlock { Text = title, FontSize = 13, FontWeight = FontWeights.Bold, Foreground = Brush("#35322B") });
             item.Children.Add(new TextBlock { Text = description, FontSize = 10, Foreground = Brush("#777168"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0,3,0,0) });
             panel.Children.Add(item);
         }
@@ -888,7 +888,7 @@ namespace OptikLentera.Win7
             var logo = new Image
             {
                 Source = CreatePrintLogoSource(),
-                Width = 88, Height = 38, Stretch = Stretch.Uniform,
+                Width = 96, Height = 42, Stretch = Stretch.Uniform,
                 HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center
             };
@@ -903,7 +903,7 @@ namespace OptikLentera.Win7
 
             header.Children.Add(new TextBlock
             {
-                Text = "OPTIK LENTERA", FontSize = 19, FontWeight = FontWeights.Bold,
+                Text = "OPTIK LENTERA", FontSize = 20, FontWeight = FontWeights.Bold,
                 Foreground = printMode ? Brushes.Black : Brush("#98752A"),
                 TextAlignment = TextAlignment.Center,
                 Margin = new Thickness(0,0,0,0)
@@ -911,13 +911,13 @@ namespace OptikLentera.Win7
             header.Children.Add(new TextBlock
             {
                 Text = "Jl. Cibarengkok RT.03 RW.01 Peusar, Kec. Panongan, Kab. Tangerang",
-                FontSize = 9, Foreground = printMode ? Brushes.Black : Brush("#51484A"),
+                FontSize = 10, Foreground = printMode ? Brushes.Black : Brush("#51484A"),
                 TextAlignment = TextAlignment.Center, TextWrapping = TextWrapping.Wrap,
                 Margin = new Thickness(0,0,0,0)
             });
             header.Children.Add(new TextBlock
             {
-                Text = "Telp/WA: 0858 9312 8257", FontSize = 9,
+                Text = "Telp/WA: 0858 9312 8257", FontSize = 10,
                 Foreground = printMode ? Brushes.Black : Brush("#51484A"),
                 TextAlignment = TextAlignment.Center, Margin = new Thickness(0,0,0,0)
             });
@@ -991,11 +991,11 @@ namespace OptikLentera.Win7
             string invoiceSuffix = new string((order.OrderKey ?? order.OrderId ?? "ORDER").Where(char.IsLetterOrDigit).Take(6).ToArray()).ToUpperInvariant();
             string invoiceNo = !String.IsNullOrWhiteSpace(order.InvoiceNumber) ? order.InvoiceNumber : "BELUM TERSINKRON";
 
-            var details = new Grid { Margin = new Thickness(12, 8, 12, 5) };
+            var details = new Grid { Margin = new Thickness(12, 3, 12, 5) };
             details.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.55, GridUnitType.Star) });
             details.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 
-            var identity = new StackPanel { Margin = new Thickness(3, 4, 12, 2), VerticalAlignment = VerticalAlignment.Center };
+            var identity = new StackPanel { Margin = new Thickness(3, 1, 12, 2), VerticalAlignment = VerticalAlignment.Top };
             identity.Children.Add(new TextBlock
             {
                 Text = payment == null ? "NO. INVOICE: " + invoiceNo : "NO. KUITANSI: " + payment.ReceiptNumber,
@@ -1003,24 +1003,24 @@ namespace OptikLentera.Win7
                 Foreground = printMode ? Brushes.Black : Brush("#6F5428"),
                 TextWrapping = TextWrapping.Wrap,
                 TextTrimming = TextTrimming.None,
-                MaxWidth = 420, Margin = new Thickness(0, 0, 0, 7)
+                MaxWidth = 440, Margin = new Thickness(0, 0, 0, 6)
             });
             if (payment != null)
                 identity.Children.Add(new TextBlock
                 {
                     Text = "No. Invoice terkait: " + invoiceNo,
-                    FontSize = 10, Margin = new Thickness(0, 0, 0, 7),
+                    FontSize = 11, Margin = new Thickness(0, 0, 0, 6),
                     TextWrapping = TextWrapping.Wrap, TextTrimming = TextTrimming.None,
-                    MaxWidth = 420
+                    MaxWidth = 440
                 });
-            identity.Children.Add(new TextBlock { Text = "Tanggal: " + (payment == null ? order.Date : payment.Date), FontSize = 9, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 5) });
-            identity.Children.Add(new TextBlock { Text = "Pelanggan: " + (String.IsNullOrWhiteSpace(order.CustomerName) ? "—" : order.CustomerName), FontSize = 13, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 3) });
-            identity.Children.Add(new TextBlock { Text = "WhatsApp: " + (String.IsNullOrWhiteSpace(order.CustomerPhone) ? "—" : order.CustomerPhone), FontSize = 9, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 1, 0, 0) });
-            identity.Children.Add(new TextBlock { Text = "Alamat: " + (String.IsNullOrWhiteSpace(order.Address) ? "—" : order.Address), FontSize = 9, TextWrapping = TextWrapping.Wrap, TextTrimming = TextTrimming.CharacterEllipsis, MaxHeight = 22, Margin = new Thickness(0, 1, 0, 0) });
-            if (!String.IsNullOrWhiteSpace(order.Doctor)) identity.Children.Add(new TextBlock { Text = "Pemeriksa: " + order.Doctor, FontSize = 8, Margin = new Thickness(0, 1, 0, 0) });
+            identity.Children.Add(new TextBlock { Text = "Tanggal: " + (payment == null ? order.Date : payment.Date), FontSize = 10, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 4) });
+            identity.Children.Add(new TextBlock { Text = "Pelanggan: " + (String.IsNullOrWhiteSpace(order.CustomerName) ? "—" : order.CustomerName), FontSize = 14, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 3) });
+            identity.Children.Add(new TextBlock { Text = "WhatsApp: " + (String.IsNullOrWhiteSpace(order.CustomerPhone) ? "—" : order.CustomerPhone), FontSize = 10, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 1, 0, 0) });
+            identity.Children.Add(new TextBlock { Text = "Alamat: " + (String.IsNullOrWhiteSpace(order.Address) ? "—" : order.Address), FontSize = 10, TextWrapping = TextWrapping.Wrap, TextTrimming = TextTrimming.CharacterEllipsis, MaxHeight = 22, Margin = new Thickness(0, 1, 0, 0) });
+            if (!String.IsNullOrWhiteSpace(order.Doctor)) identity.Children.Add(new TextBlock { Text = "Pemeriksa: " + order.Doctor, FontSize = 9, Margin = new Thickness(0, 1, 0, 0) });
             string rxSummary = "OD " + order.ODSummary + "  |  OS " + order.OSSummary;
             if (rxSummary.Replace("OD", "").Replace("OS", "").Replace("|", "").Replace("/", "").Trim().Length > 0)
-                identity.Children.Add(new TextBlock { Text = "Resep: " + rxSummary, FontSize = 8, TextWrapping = TextWrapping.Wrap, TextTrimming = TextTrimming.CharacterEllipsis, MaxHeight = 18, Margin = new Thickness(0, 1, 0, 0) });
+                identity.Children.Add(new TextBlock { Text = "Resep: " + rxSummary, FontSize = 9, TextWrapping = TextWrapping.Wrap, TextTrimming = TextTrimming.CharacterEllipsis, MaxHeight = 18, Margin = new Thickness(0, 1, 0, 0) });
             Grid.SetColumn(identity, 0);
             details.Children.Add(identity);
 
@@ -1033,20 +1033,20 @@ namespace OptikLentera.Win7
                 VerticalAlignment = VerticalAlignment.Top
             };
             var totals = new StackPanel();
-            totals.Children.Add(new TextBlock { Text = "TOTAL PESANAN", FontSize = 8, FontWeight = FontWeights.Bold, HorizontalAlignment = HorizontalAlignment.Right });
+            totals.Children.Add(new TextBlock { Text = "TOTAL PESANAN", FontSize = 9, FontWeight = FontWeights.Bold, HorizontalAlignment = HorizontalAlignment.Right });
             totals.Children.Add(new TextBlock
             {
-                Text = "Rp " + order.Total.ToString("N0"), FontSize = 14, FontWeight = FontWeights.Bold,
+                Text = "Rp " + order.Total.ToString("N0"), FontSize = 15, FontWeight = FontWeights.Bold,
                 Foreground = printMode ? Brushes.Black : Brush("#A78342"), HorizontalAlignment = HorizontalAlignment.Right
             });
             if (payment != null)
             {
                 decimal paid = PaidForOrder(order);
                 decimal remaining = Math.Max(0m, order.Total - paid);
-                totals.Children.Add(new TextBlock { Text = "Diterima saat ini: Rp " + payment.Amount.ToString("N0"), FontSize = 8, Margin = new Thickness(0, 2, 0, 0), HorizontalAlignment = HorizontalAlignment.Right });
-                totals.Children.Add(new TextBlock { Text = "Total dibayar: Rp " + paid.ToString("N0"), FontSize = 8, HorizontalAlignment = HorizontalAlignment.Right });
+                totals.Children.Add(new TextBlock { Text = "Diterima saat ini: Rp " + payment.Amount.ToString("N0"), FontSize = 9, Margin = new Thickness(0, 2, 0, 0), HorizontalAlignment = HorizontalAlignment.Right });
+                totals.Children.Add(new TextBlock { Text = "Total dibayar: Rp " + paid.ToString("N0"), FontSize = 9, HorizontalAlignment = HorizontalAlignment.Right });
                 totals.Children.Add(new TextBlock { Text = "Sisa tagihan: Rp " + remaining.ToString("N0"), FontSize = 9, FontWeight = FontWeights.Bold, HorizontalAlignment = HorizontalAlignment.Right });
-                totals.Children.Add(new TextBlock { Text = "Metode: " + payment.Method + "  |  " + (remaining == 0 ? "LUNAS" : "DP / ANGSURAN"), FontSize = 8, HorizontalAlignment = HorizontalAlignment.Right });
+                totals.Children.Add(new TextBlock { Text = "Metode: " + payment.Method + "  |  " + (remaining == 0 ? "LUNAS" : "DP / ANGSURAN"), FontSize = 9, HorizontalAlignment = HorizontalAlignment.Right });
             }
             summary.Child = totals;
             Grid.SetColumn(summary, 1);
@@ -1075,8 +1075,8 @@ namespace OptikLentera.Win7
                     Background = printMode ? Brushes.White : Brush("#FFFCF6")
                 };
                 var stack = new StackPanel();
-                stack.Children.Add(new TextBlock { Text = label, FontSize = 10, FontWeight = FontWeights.Bold, Foreground = printMode ? Brushes.Black : Brush("#8A6B32") });
-                stack.Children.Add(new TextBlock { Text = value, FontSize = 11, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 5, 0, 3) });
+                stack.Children.Add(new TextBlock { Text = label, FontSize = 11, FontWeight = FontWeights.Bold, Foreground = printMode ? Brushes.Black : Brush("#8A6B32") });
+                stack.Children.Add(new TextBlock { Text = value, FontSize = 12, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 5, 0, 3) });
                 card.Child = stack;
                 Grid.SetColumn(card, column);
                 products.Children.Add(card);
@@ -1099,8 +1099,8 @@ namespace OptikLentera.Win7
             footer.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(0.8, GridUnitType.Star) });
 
             var thanks = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-            thanks.Children.Add(new TextBlock { Text = "Terima kasih atas kepercayaan Anda.", FontSize = 8, FontWeight = FontWeights.SemiBold });
-            thanks.Children.Add(new TextBlock { Text = "OPTIK LENTERA • Jelas lihatnya, jelas rejekinya.", FontSize = 7, Margin = new Thickness(0, 2, 0, 0) });
+            thanks.Children.Add(new TextBlock { Text = "Terima kasih atas kepercayaan Anda.", FontSize = 9, FontWeight = FontWeights.SemiBold });
+            thanks.Children.Add(new TextBlock { Text = "OPTIK LENTERA • Jelas lihatnya, jelas rejekinya.", FontSize = 8, Margin = new Thickness(0, 2, 0, 0) });
             Grid.SetColumn(thanks, 0);
             footer.Children.Add(thanks);
 
@@ -1118,11 +1118,11 @@ namespace OptikLentera.Win7
             {
                 qrStack.Children.Add(new Image
                 {
-                    Source = CreateQrImage(candidateUrl), Width = 108, Height = 108,
+                    Source = CreateQrImage(candidateUrl), Width = 112, Height = 112,
                     Stretch = Stretch.Uniform, HorizontalAlignment = HorizontalAlignment.Center,
                     SnapsToDevicePixels = true
                 });
-                qrStack.Children.Add(new TextBlock { Text = "SCAN VERIFIKASI WEB", FontSize = 8, TextAlignment = TextAlignment.Center });
+                qrStack.Children.Add(new TextBlock { Text = "SCAN VERIFIKASI WEB", FontSize = 9, TextAlignment = TextAlignment.Center });
             }
             else
             {
@@ -1140,9 +1140,9 @@ namespace OptikLentera.Win7
             footer.Children.Add(qrStack);
 
             var sign = new StackPanel { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Stretch, Margin = new Thickness(5, 0, 0, 0) };
-            sign.Children.Add(new TextBlock { Text = payment == null ? "Hormat kami, OPTIK LENTERA" : "Penerima pembayaran", FontSize = 8, FontWeight = FontWeights.SemiBold, TextAlignment = TextAlignment.Center });
+            sign.Children.Add(new TextBlock { Text = payment == null ? "Hormat kami, OPTIK LENTERA" : "Penerima pembayaran", FontSize = 9, FontWeight = FontWeights.SemiBold, TextAlignment = TextAlignment.Center });
             sign.Children.Add(new Border { Height = 25, BorderBrush = printMode ? Brushes.Black : Brush("#BDA56F"), BorderThickness = new Thickness(0, 0, 0, 0.8), Margin = new Thickness(0, 0, 0, 1) });
-            sign.Children.Add(new TextBlock { Text = "Tanda tangan / cap", FontSize = 7, TextAlignment = TextAlignment.Center });
+            sign.Children.Add(new TextBlock { Text = "Tanda tangan / cap", FontSize = 8, TextAlignment = TextAlignment.Center });
             Grid.SetColumn(sign, 2);
             footer.Children.Add(sign);
 
