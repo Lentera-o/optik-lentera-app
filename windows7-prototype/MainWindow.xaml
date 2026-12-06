@@ -83,7 +83,7 @@
     <StackPanel DockPanel.Dock="Bottom" Margin="0,20,0,4">
      <Border Height="1" Background="#393832" Margin="0,0,0,14"/>
      <TextBlock Text="MODE DESKTOP" Foreground="#C8A45D" FontSize="10" FontWeight="Bold"/>
-     <TextBlock Text="Data lokal • Offline" Foreground="#AAA49A" FontSize="11" Margin="0,5,0,0"/>
+     <TextBlock Text="Database bersama • Android / Google Sheets" Foreground="#AAA49A" FontSize="11" Margin="0,5,0,0"/>
      <TextBlock Text="OPTIK LENTERA  |  WINDOWS" Foreground="#77736B" FontSize="10" Margin="0,16,0,0"/>
     </StackPanel>
    </DockPanel>
@@ -96,7 +96,7 @@
      <TextBlock x:Name="PageSubtitle" Text="Ringkasan aktivitas OPTIK LENTERA" Foreground="#817C72" FontSize="12" Margin="0,4,0,0"/>
     </StackPanel>
     <Border HorizontalAlignment="Right" VerticalAlignment="Center" Background="#FFFEFC" BorderBrush="#E4D8C2" BorderThickness="1" CornerRadius="20" Padding="14,8">
-     <StackPanel Orientation="Horizontal"><Ellipse Width="7" Height="7" Fill="#C8A45D" Margin="0,0,8,0"/><TextBlock Text="DESKTOP  •  OFFLINE" Foreground="#67583C" FontSize="10" FontWeight="SemiBold"/></StackPanel>
+     <StackPanel Orientation="Horizontal"><Ellipse Width="7" Height="7" Fill="#C8A45D" Margin="0,0,8,0"/><TextBlock Text="DESKTOP  •  DATABASE BERSAMA" Foreground="#67583C" FontSize="10" FontWeight="SemiBold"/></StackPanel>
     </Border>
    </Grid>
    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
