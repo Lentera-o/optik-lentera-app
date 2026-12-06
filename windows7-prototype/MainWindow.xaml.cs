@@ -1021,7 +1021,7 @@ namespace OptikLentera.Win7
                 BorderThickness = new Thickness(0.8),
                 Padding = new Thickness(8, 5, 8, 5),
                 Margin = new Thickness(4, 0, 3, 0),
-                VerticalAlignment = VerticalAlignment.Stretch
+                VerticalAlignment = VerticalAlignment.Top
             };
             var totals = new StackPanel();
             totals.Children.Add(new TextBlock { Text = "TOTAL PESANAN", FontSize = 8, FontWeight = FontWeights.Bold, HorizontalAlignment = HorizontalAlignment.Right });
