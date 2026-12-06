@@ -955,9 +955,9 @@ namespace OptikLentera.Win7
             // Allocate the limited 140 mm page height deliberately. The previous
             // fixed rows left only ~29 DIP for FRAME/LENSA, clipping their details.
             // Keep the centered letterhead readable and give the product row real space.
-            page.RowDefinitions.Add(new RowDefinition { Height = new GridLength(116) });
-            page.RowDefinitions.Add(new RowDefinition { Height = new GridLength(40) });
-            page.RowDefinitions.Add(new RowDefinition { Height = new GridLength(payment == null ? 98 : 110) });
+            page.RowDefinitions.Add(new RowDefinition { Height = new GridLength(100) });
+            page.RowDefinitions.Add(new RowDefinition { Height = new GridLength(34) });
+            page.RowDefinitions.Add(new RowDefinition { Height = new GridLength(payment == null ? 120 : 132) });
             // Let product cards take only the height their text needs. The flexible
             // remainder belongs below them so the QR/signature footer stays at the
             // bottom of the fixed 220 x 140 mm form without giant empty product boxes.
@@ -1004,9 +1004,9 @@ namespace OptikLentera.Win7
                     TextWrapping = TextWrapping.Wrap, TextTrimming = TextTrimming.None,
                     MaxWidth = 420
                 });
-            identity.Children.Add(new TextBlock { Text = "Tanggal: " + (payment == null ? order.Date : payment.Date), FontSize = 9, Margin = new Thickness(0, 2, 0, 0) });
-            identity.Children.Add(new TextBlock { Text = "Pelanggan: " + (String.IsNullOrWhiteSpace(order.CustomerName) ? "—" : order.CustomerName), FontSize = 13, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 4, 0, 0) });
-            identity.Children.Add(new TextBlock { Text = "WhatsApp: " + (String.IsNullOrWhiteSpace(order.CustomerPhone) ? "—" : order.CustomerPhone), FontSize = 9, Margin = new Thickness(0, 1, 0, 0) });
+            identity.Children.Add(new TextBlock { Text = "Tanggal: " + (payment == null ? order.Date : payment.Date), FontSize = 9, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 0) });
+            identity.Children.Add(new TextBlock { Text = "Pelanggan: " + (String.IsNullOrWhiteSpace(order.CustomerName) ? "—" : order.CustomerName), FontSize = 13, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 3, 0, 0) });
+            identity.Children.Add(new TextBlock { Text = "WhatsApp: " + (String.IsNullOrWhiteSpace(order.CustomerPhone) ? "—" : order.CustomerPhone), FontSize = 9, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 1, 0, 0) });
             identity.Children.Add(new TextBlock { Text = "Alamat: " + (String.IsNullOrWhiteSpace(order.Address) ? "—" : order.Address), FontSize = 9, TextWrapping = TextWrapping.Wrap, TextTrimming = TextTrimming.CharacterEllipsis, MaxHeight = 22, Margin = new Thickness(0, 1, 0, 0) });
             if (!String.IsNullOrWhiteSpace(order.Doctor)) identity.Children.Add(new TextBlock { Text = "Pemeriksa: " + order.Doctor, FontSize = 8, Margin = new Thickness(0, 1, 0, 0) });
             string rxSummary = "OD " + order.ODSummary + "  |  OS " + order.OSSummary;
@@ -1062,7 +1062,7 @@ namespace OptikLentera.Win7
                     BorderBrush = printMode ? Brushes.Black : Brush("#D8CBAE"),
                     BorderThickness = new Thickness(0.8),
                     Margin = new Thickness(column == 0 ? 2 : 5, 2, 5, 2),
-                    Padding = new Thickness(10, 8, 10, 8),
+                    Padding = new Thickness(8, 5, 8, 5),
                     Background = printMode ? Brushes.White : Brush("#FFFCF6")
                 };
                 var stack = new StackPanel();
@@ -1081,8 +1081,8 @@ namespace OptikLentera.Win7
 
             var footer = new Grid
             {
-                Height = 142,
-                Margin = new Thickness(10, 2, 10, 3),
+                Height = 150,
+                Margin = new Thickness(10, 1, 10, 2),
                 VerticalAlignment = VerticalAlignment.Bottom
             };
             footer.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.1, GridUnitType.Star) });
@@ -1113,7 +1113,7 @@ namespace OptikLentera.Win7
             var qrStack = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
             qrStack.Children.Add(new Image
             {
-                Source = CreateQrImage(qrPayload), Width = 148, Height = 148,
+                Source = CreateQrImage(qrPayload), Width = 136, Height = 136,
                 Stretch = Stretch.Uniform, HorizontalAlignment = HorizontalAlignment.Center,
                 SnapsToDevicePixels = true
             });
