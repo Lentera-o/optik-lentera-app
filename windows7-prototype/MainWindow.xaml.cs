@@ -553,9 +553,10 @@ namespace OptikLentera.Win7
             identity.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
             var customerWrap = new StackPanel { Margin = new Thickness(0,0,10,10) };
             customerWrap.Children.Add(new TextBlock { Text = "Pelanggan", FontSize = 11, Foreground = Brush("#777168"), Margin = new Thickness(0,0,0,5) });
-            orderCustomerBox = new ComboBox { Height = 34, Padding = new Thickness(7,5,7,5), FontSize = 12, ItemsSource = customers, DisplayMemberPath = "Name" };
+            orderCustomerBox = new ComboBox { Height = 34, Padding = new Thickness(7,5,7,5), FontSize = 12, ItemsSource = customers, DisplayMemberPath = "OrderLookupLabel", IsEditable = true, IsTextSearchEnabled = true, StaysOpenOnEdit = true, ToolTip = "Ketik nama atau nomor WhatsApp, lalu pilih pelanggan lama" };
+            System.Windows.Controls.TextSearch.SetTextPath(orderCustomerBox, "OrderLookupLabel");
+            orderCustomerBox.SelectionChanged += OrderCustomer_Changed;
             EnableEnterToNext(orderCustomerBox);
-            if (customers.Count > 0) orderCustomerBox.SelectedIndex = 0;
             customerWrap.Children.Add(orderCustomerBox);
             identity.Children.Add(customerWrap);
             orderDateBox = AddField(identity, "Tanggal pesanan", 0, 1);
@@ -661,8 +662,47 @@ namespace OptikLentera.Win7
             otherPriceBox.TextChanged += OrderPrice_Changed;
             UpdateOrderTotal();
             ApplyOrderSearch();
+            if (customers.Count > 0) orderCustomerBox.SelectedIndex = 0;
         }
 
+        private void OrderCustomer_Changed(object sender, SelectionChangedEventArgs e)
+        {
+            var customer = orderCustomerBox == null ? null : orderCustomerBox.SelectedItem as Customer;
+            if (customer == null) return;
+
+            // Reuse the existing customer record; do not create a second customer for repeat orders.
+            var sameCustomer = new Func<string, string, bool>((name, phone) =>
+                (!String.IsNullOrWhiteSpace(customer.Phone) && !String.IsNullOrWhiteSpace(phone) && NormalizePhone(customer.Phone) == NormalizePhone(phone)) ||
+                (!String.IsNullOrWhiteSpace(customer.Name) && String.Equals(customer.Name.Trim(), (name ?? "").Trim(), StringComparison.OrdinalIgnoreCase)));
+            var latestExam = examinations.Where(x => sameCustomer(x.CustomerName, x.Phone))
+                .OrderByDescending(x => ParseDateForSort(x.Date)).FirstOrDefault();
+            var latestOrder = orders.Where(x => sameCustomer(x.CustomerName, x.CustomerPhone))
+                .OrderByDescending(x => ParseDateForSort(x.Date)).FirstOrDefault();
+
+            if (orderDoctorBox != null) orderDoctorBox.Text = latestOrder == null ? "" : latestOrder.Doctor ?? "";
+            Action<TextBox, string, string> fill = (box, examValue, orderValue) =>
+            {
+                if (box != null) box.Text = !String.IsNullOrWhiteSpace(examValue) ? examValue : (orderValue ?? "");
+            };
+            fill(orderOdSphBox, latestExam == null ? "" : latestExam.ODSPH, latestOrder == null ? "" : latestOrder.ODSPH);
+            fill(orderOdCylBox, latestExam == null ? "" : latestExam.ODCYL, latestOrder == null ? "" : latestOrder.ODCYL);
+            fill(orderOdAxisBox, latestExam == null ? "" : latestExam.ODAXIS, latestOrder == null ? "" : latestOrder.ODAXIS);
+            fill(orderOdAddBox, latestExam == null ? "" : latestExam.ODADD, latestOrder == null ? "" : latestOrder.ODADD);
+            fill(orderOdPdBox, latestExam == null ? "" : latestExam.ODPD, latestOrder == null ? "" : latestOrder.ODPD);
+            fill(orderOsSphBox, latestExam == null ? "" : latestExam.OSSPH, latestOrder == null ? "" : latestOrder.OSSPH);
+            fill(orderOsCylBox, latestExam == null ? "" : latestExam.OSCYL, latestOrder == null ? "" : latestOrder.OSCYL);
+            fill(orderOsAxisBox, latestExam == null ? "" : latestExam.OSAXIS, latestOrder == null ? "" : latestOrder.OSAXIS);
+            fill(orderOsAddBox, latestExam == null ? "" : latestExam.OSADD, latestOrder == null ? "" : latestOrder.OSADD);
+            fill(orderOsPdBox, latestExam == null ? "" : latestExam.OSPD, latestOrder == null ? "" : latestOrder.OSPD);
+            if (orderRxNoteBox != null) orderRxNoteBox.Text = latestExam != null && !String.IsNullOrWhiteSpace(latestExam.Notes)
+                ? latestExam.Notes : (latestOrder == null ? "" : latestOrder.PrescriptionNotes ?? "");
+            if (orderStatus != null)
+            {
+                var address = String.IsNullOrWhiteSpace(customer.Address) ? "alamat belum tercatat" : customer.Address;
+                var rx = latestExam != null ? "Resep pemeriksaan terakhir ikut dimuat." : (latestOrder != null ? "Resep dari pesanan terakhir ikut dimuat." : "Belum ada riwayat resep.");
+                orderStatus.Text = customer.Name + " • " + customer.Phone + " • " + address + " | " + rx;
+            }
+        }
 
         private void BuildPaymentPage()
         {
@@ -1983,7 +2023,7 @@ namespace OptikLentera.Win7
             if (framePrice <= 0 || lensPrice <= 0) { orderStatus.Text = "Harga frame dan lensa wajib diisi."; return; }
             var record = new Order {
                 OrderId = Guid.NewGuid().ToString("N"), ApiRequestId = Guid.NewGuid().ToString("N"), ApiSynced = false,
-                Date = Read(orderDateBox), CustomerName = customer.Name, CustomerPhone = customer.Phone,
+                Date = Read(orderDateBox), CustomerName = customer.Name, CustomerPhone = customer.Phone, Address = customer.Address,
                 Doctor = Read(orderDoctorBox), ODSPH = Read(orderOdSphBox), ODCYL = Read(orderOdCylBox), ODAXIS = Read(orderOdAxisBox), ODADD = Read(orderOdAddBox), ODPD = Read(orderOdPdBox),
                 OSSPH = Read(orderOsSphBox), OSCYL = Read(orderOsCylBox), OSAXIS = Read(orderOsAxisBox), OSADD = Read(orderOsAddBox), OSPD = Read(orderOsPdBox), PrescriptionNotes = Read(orderRxNoteBox),
                 FrameBrand = Read(frameBrandBox), FrameModel = Read(frameModelBox), FrameColor = Read(frameColorBox), FramePrice = framePrice,
@@ -2552,7 +2592,7 @@ namespace OptikLentera.Win7
 
         private SolidColorBrush Brush(string hex) { return new SolidColorBrush((Color)ColorConverter.ConvertFromString(hex)); }
 
-        public class Customer { public string Name { get; set; } public string Phone { get; set; } public string Address { get; set; } }
+        public class Customer { public string Name { get; set; } public string Phone { get; set; } public string Address { get; set; } public string OrderLookupLabel { get { return (Name ?? "") + (String.IsNullOrWhiteSpace(Phone) ? "" : " • " + Phone); } } }
 
         public class Order
         {
