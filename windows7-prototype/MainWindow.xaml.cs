@@ -953,7 +953,7 @@ namespace OptikLentera.Win7
 
             var title = new TextBlock
             {
-                Text = heading, FontSize = 15, FontWeight = FontWeights.Bold,
+                Text = heading, FontSize = 16, FontWeight = FontWeights.Bold,
                 Foreground = printMode ? Brushes.Black : Brush("#25241F"),
                 HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center,
@@ -973,18 +973,18 @@ namespace OptikLentera.Win7
             identity.Children.Add(new TextBlock
             {
                 Text = payment == null ? "NO. INVOICE: " + invoiceNo : "NO. KUITANSI: " + payment.ReceiptNumber,
-                FontSize = 10, FontWeight = FontWeights.Bold, Foreground = printMode ? Brushes.Black : Brush("#6F5428")
+                FontSize = 11, FontWeight = FontWeights.Bold, Foreground = printMode ? Brushes.Black : Brush("#6F5428")
             });
             if (payment != null)
-                identity.Children.Add(new TextBlock { Text = "No. Invoice terkait: " + invoiceNo, FontSize = 9, Margin = new Thickness(0, 2, 0, 0) });
+                identity.Children.Add(new TextBlock { Text = "No. Invoice terkait: " + invoiceNo, FontSize = 10, Margin = new Thickness(0, 2, 0, 0) });
             identity.Children.Add(new TextBlock { Text = "Tanggal: " + (payment == null ? order.Date : payment.Date), FontSize = 9, Margin = new Thickness(0, 2, 0, 0) });
-            identity.Children.Add(new TextBlock { Text = "Pelanggan: " + (String.IsNullOrWhiteSpace(order.CustomerName) ? "—" : order.CustomerName), FontSize = 10, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 3, 0, 0) });
+            identity.Children.Add(new TextBlock { Text = "Pelanggan: " + (String.IsNullOrWhiteSpace(order.CustomerName) ? "—" : order.CustomerName), FontSize = 11, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 3, 0, 0) });
             identity.Children.Add(new TextBlock { Text = "WhatsApp: " + (String.IsNullOrWhiteSpace(order.CustomerPhone) ? "—" : order.CustomerPhone), FontSize = 9, Margin = new Thickness(0, 1, 0, 0) });
-            identity.Children.Add(new TextBlock { Text = "Alamat: " + (String.IsNullOrWhiteSpace(order.Address) ? "—" : order.Address), FontSize = 8, TextWrapping = TextWrapping.Wrap, TextTrimming = TextTrimming.CharacterEllipsis, MaxHeight = 22, Margin = new Thickness(0, 1, 0, 0) });
+            identity.Children.Add(new TextBlock { Text = "Alamat: " + (String.IsNullOrWhiteSpace(order.Address) ? "—" : order.Address), FontSize = 9, TextWrapping = TextWrapping.Wrap, TextTrimming = TextTrimming.CharacterEllipsis, MaxHeight = 22, Margin = new Thickness(0, 1, 0, 0) });
             if (!String.IsNullOrWhiteSpace(order.Doctor)) identity.Children.Add(new TextBlock { Text = "Pemeriksa: " + order.Doctor, FontSize = 8, Margin = new Thickness(0, 1, 0, 0) });
             string rxSummary = "OD " + order.ODSummary + "  |  OS " + order.OSSummary;
             if (rxSummary.Replace("OD", "").Replace("OS", "").Replace("|", "").Replace("/", "").Trim().Length > 0)
-                identity.Children.Add(new TextBlock { Text = "Resep: " + rxSummary, FontSize = 7, TextWrapping = TextWrapping.Wrap, TextTrimming = TextTrimming.CharacterEllipsis, MaxHeight = 18, Margin = new Thickness(0, 1, 0, 0) });
+                identity.Children.Add(new TextBlock { Text = "Resep: " + rxSummary, FontSize = 8, TextWrapping = TextWrapping.Wrap, TextTrimming = TextTrimming.CharacterEllipsis, MaxHeight = 18, Margin = new Thickness(0, 1, 0, 0) });
             Grid.SetColumn(identity, 0);
             details.Children.Add(identity);
 
@@ -1039,8 +1039,8 @@ namespace OptikLentera.Win7
                     Background = printMode ? Brushes.White : Brush("#FFFCF6")
                 };
                 var stack = new StackPanel();
-                stack.Children.Add(new TextBlock { Text = label, FontSize = 9, FontWeight = FontWeights.Bold, Foreground = printMode ? Brushes.Black : Brush("#8A6B32") });
-                stack.Children.Add(new TextBlock { Text = value, FontSize = 9, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 2) });
+                stack.Children.Add(new TextBlock { Text = label, FontSize = 10, FontWeight = FontWeights.Bold, Foreground = printMode ? Brushes.Black : Brush("#8A6B32") });
+                stack.Children.Add(new TextBlock { Text = value, FontSize = 10, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 2) });
                 card.Child = stack;
                 Grid.SetColumn(card, column);
                 products.Children.Add(card);
@@ -1075,8 +1075,8 @@ namespace OptikLentera.Win7
                 : (!String.IsNullOrWhiteSpace(payment.ReceiptPdf) ? payment.ReceiptPdf :
                     "OL|KW|" + docNumber + "|" + invoiceNo + "|" + payment.Date + "|" + payment.Amount.ToString("0") + "|" + Math.Max(0, order.Total - PaidForOrder(order)).ToString("0"));
             var qrStack = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
-            qrStack.Children.Add(new Image { Source = CreateQrImage(qrPayload), Width = 70, Height = 70, Stretch = Stretch.Uniform, HorizontalAlignment = HorizontalAlignment.Center });
-            qrStack.Children.Add(new TextBlock { Text = "QR DOKUMEN", FontSize = 7, TextAlignment = TextAlignment.Center });
+            qrStack.Children.Add(new Image { Source = CreateQrImage(qrPayload), Width = 82, Height = 82, Stretch = Stretch.Uniform, HorizontalAlignment = HorizontalAlignment.Center });
+            qrStack.Children.Add(new TextBlock { Text = "QR DOKUMEN", FontSize = 8, TextAlignment = TextAlignment.Center });
             Grid.SetColumn(qrStack, 1);
             footer.Children.Add(qrStack);
 
@@ -1846,8 +1846,8 @@ namespace OptikLentera.Win7
             var panel = MakePanel();
             var st = new StackPanel();
             var sales = orders.Sum(o => o.Total);
-            var paid = payments.Sum(p => p.Amount);
-            var due = orders.Sum(o => Math.Max(0,o.Total-PaidForOrder(o)));
+            var paid = orders.Sum(o => PaidForOrder(o));
+            var due = orders.Sum(o => Math.Max(0m, o.Total - PaidForOrder(o)));
             st.Children.Add(new TextBlock { Text = "RINGKASAN USAHA", FontSize = 16, FontWeight = FontWeights.Bold, Foreground = Brush("#292823"), Margin = new Thickness(0,0,0,14) });
             st.Children.Add(new TextBlock { Text = "Jumlah pesanan: " + orders.Count, FontSize = 13, Margin = new Thickness(0,4,0,4) });
             st.Children.Add(new TextBlock { Text = "Nilai seluruh pesanan: Rp " + sales.ToString("N0"), FontSize = 13, Margin = new Thickness(0,4,0,4) });
@@ -1879,7 +1879,14 @@ namespace OptikLentera.Win7
         private decimal PaidForOrder(Order order)
         {
             if (order == null) return 0;
-            return payments.Where(p => p.OrderKey == order.OrderKey).Sum(p => p.Amount);
+            // DATA_PESANAN menyimpan ringkasan DP/total dibayar, sedangkan DATA_PEMBAYARAN
+            // menyimpan rincian kuitansi. Gunakan nilai terbesar agar DP yang sudah
+            // tercatat di pesanan tetap dihitung meski tabel kuitansi belum terbaca.
+            var paymentRowsTotal = payments.Where(p =>
+                String.Equals(p.OrderKey, order.OrderKey, StringComparison.OrdinalIgnoreCase) ||
+                (!String.IsNullOrWhiteSpace(order.InvoiceNumber) && String.Equals(p.InvoiceNumber, order.InvoiceNumber, StringComparison.OrdinalIgnoreCase)))
+                .Sum(p => p.Amount);
+            return Math.Max(paymentRowsTotal, Math.Max(order.TotalPaid, order.InitialPayment));
         }
 
         private void UpdatePaymentBalance()
@@ -1950,8 +1957,10 @@ namespace OptikLentera.Win7
             {
                 foreach (var row in SharedApi.ReadTable("DATA_PEMBAYARAN"))
                 {
-                    var receipt = SharedApi.Text(row, "Nomor Kuitansi", "No. Kuitansi", "Nomor Kwitansi", "No Kwitansi");
-                    var invoice = SharedApi.Text(row, "Nomor Invoice", "No. Invoice", "Invoice");
+                    var receipt = SharedApi.Text(row, "Nomor Kuitansi", "No. Kuitansi", "Nomor Kwitansi", "No Kwitansi", "No Kuitansi", "Nomor Bukti Pembayaran");
+                    if (String.IsNullOrWhiteSpace(receipt)) receipt = SharedApi.TextByTokens(row, "kuitansi");
+                    var invoice = SharedApi.Text(row, "Nomor Invoice", "No. Invoice", "Invoice", "No Invoice");
+                    if (String.IsNullOrWhiteSpace(invoice)) invoice = SharedApi.TextByTokens(row, "invoice");
                     if (receipt.Length == 0 || payments.Any(x => String.Equals(x.ReceiptNumber, receipt, StringComparison.OrdinalIgnoreCase))) continue;
                     var linked = orders.FirstOrDefault(x => String.Equals(x.InvoiceNumber, invoice, StringComparison.OrdinalIgnoreCase));
                     payments.Add(new Payment {
@@ -1961,7 +1970,7 @@ namespace OptikLentera.Win7
                         CustomerName = linked == null ? SharedApi.Text(row, "Nama pelanggan", "Nama Pelanggan") : linked.CustomerName,
                         CustomerPhone = linked == null ? "" : linked.CustomerPhone,
                         Date = SharedApi.Text(row, "Tanggal Pembayaran", "Tanggal"),
-                        Amount = SharedApi.Money(row, "Jumlah Pembayaran", "Jumlah dibayar", "Nominal"),
+                        Amount = SharedApi.Money(row, "Jumlah Pembayaran", "Jumlah dibayar", "Nominal", "Nominal Pembayaran", "Jumlah Bayar", "Total Dibayar"),
                         Method = SharedApi.Text(row, "Metode Pembayaran", "Metode"),
                         Notes = SharedApi.Text(row, "Catatan", "Keterangan Pembayaran"),
                         OrderTotal = linked == null ? 0 : linked.Total
