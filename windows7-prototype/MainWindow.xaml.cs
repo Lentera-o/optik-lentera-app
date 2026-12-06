@@ -1088,7 +1088,7 @@ namespace OptikLentera.Win7
                     ? "OPTIK LENTERA|INVOICE|" + docNumber + "|" + order.Total.ToString("0")
                     : "OPTIK LENTERA|KUITANSI|" + docNumber + "|" + invoiceNo + "|" + payment.Amount.ToString("0"));
             var qrStack = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
-            qrStack.Children.Add(new Image { Source = CreateQrImage(qrPayload), Width = 96, Height = 96, Stretch = Stretch.Uniform, HorizontalAlignment = HorizontalAlignment.Center });
+            qrStack.Children.Add(new Image { Source = CreateQrImage(qrPayload), Width = 104, Height = 104, Stretch = Stretch.Uniform, HorizontalAlignment = HorizontalAlignment.Center });
             qrStack.Children.Add(new TextBlock { Text = "QR DOKUMEN", FontSize = 8, TextAlignment = TextAlignment.Center });
             Grid.SetColumn(qrStack, 1);
             footer.Children.Add(qrStack);
