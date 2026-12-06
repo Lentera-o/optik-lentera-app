@@ -2043,6 +2043,7 @@ namespace OptikLentera.Win7
                         CustomerName = linked == null ? SharedApi.Text(row, "Nama pelanggan", "Nama Pelanggan") : linked.CustomerName,
                         CustomerPhone = linked == null ? "" : linked.CustomerPhone,
                         Date = SharedApi.Text(row, "Tanggal Pembayaran", "Tanggal"),
+                        Category = SharedApi.Text(row, "Jenis Pembayaran", "Kategori Pembayaran", "Kategori", "Category"),
                         Amount = SharedApi.Money(row, "Jumlah Pembayaran", "Jumlah dibayar", "Nominal", "Nominal Pembayaran", "Jumlah Bayar", "Total Dibayar"),
                         Method = SharedApi.Text(row, "Metode Pembayaran", "Metode"),
                         Notes = SharedApi.Text(row, "Catatan", "Keterangan Pembayaran"),
