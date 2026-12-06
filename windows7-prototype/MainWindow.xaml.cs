@@ -888,7 +888,7 @@ namespace OptikLentera.Win7
             var logo = new Image
             {
                 Source = CreatePrintLogoSource(),
-                Width = 92, Height = 44, Stretch = Stretch.Uniform,
+                Width = 88, Height = 38, Stretch = Stretch.Uniform,
                 HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center
             };
@@ -906,20 +906,20 @@ namespace OptikLentera.Win7
                 Text = "OPTIK LENTERA", FontSize = 19, FontWeight = FontWeights.Bold,
                 Foreground = printMode ? Brushes.Black : Brush("#98752A"),
                 TextAlignment = TextAlignment.Center,
-                Margin = new Thickness(0,1,0,0)
+                Margin = new Thickness(0,0,0,0)
             });
             header.Children.Add(new TextBlock
             {
                 Text = "Jl. Cibarengkok RT.03 RW.01 Peusar, Kec. Panongan, Kab. Tangerang",
                 FontSize = 9, Foreground = printMode ? Brushes.Black : Brush("#51484A"),
                 TextAlignment = TextAlignment.Center, TextWrapping = TextWrapping.Wrap,
-                Margin = new Thickness(0,1,0,0)
+                Margin = new Thickness(0,0,0,0)
             });
             header.Children.Add(new TextBlock
             {
                 Text = "Telp/WA: 0858 9312 8257", FontSize = 9,
                 Foreground = printMode ? Brushes.Black : Brush("#51484A"),
-                TextAlignment = TextAlignment.Center, Margin = new Thickness(0,1,0,0)
+                TextAlignment = TextAlignment.Center, Margin = new Thickness(0,0,0,0)
             });
             return new Border
             {
@@ -957,8 +957,8 @@ namespace OptikLentera.Win7
             // Keep the centered letterhead readable and give the product row real space.
             // Reserve enough height for the complete letterhead: logo, business name,
             // address AND Telp/WA. The old 100-DIP row clipped the phone line.
-            page.RowDefinitions.Add(new RowDefinition { Height = new GridLength(118) });
-            page.RowDefinitions.Add(new RowDefinition { Height = new GridLength(32) });
+            page.RowDefinitions.Add(new RowDefinition { Height = new GridLength(108) });
+            page.RowDefinitions.Add(new RowDefinition { Height = new GridLength(30) });
             page.RowDefinitions.Add(new RowDefinition { Height = new GridLength(payment == null ? 112 : 124) });
             // Let product cards take only the height their text needs. The flexible
             // remainder belongs below them so the QR/signature footer stays at the
@@ -1083,8 +1083,8 @@ namespace OptikLentera.Win7
 
             var footer = new Grid
             {
-                Height = 150,
-                Margin = new Thickness(10, 1, 10, 2),
+                Height = 124,
+                Margin = new Thickness(10, 0, 10, 2),
                 VerticalAlignment = VerticalAlignment.Bottom
             };
             footer.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.1, GridUnitType.Star) });
@@ -1115,7 +1115,7 @@ namespace OptikLentera.Win7
             var qrStack = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
             qrStack.Children.Add(new Image
             {
-                Source = CreateQrImage(qrPayload), Width = 136, Height = 136,
+                Source = CreateQrImage(qrPayload), Width = 108, Height = 108,
                 Stretch = Stretch.Uniform, HorizontalAlignment = HorizontalAlignment.Center,
                 SnapsToDevicePixels = true
             });
