@@ -990,10 +990,20 @@ namespace OptikLentera.Win7
             identity.Children.Add(new TextBlock
             {
                 Text = payment == null ? "NO. INVOICE: " + invoiceNo : "NO. KUITANSI: " + payment.ReceiptNumber,
-                FontSize = 11, FontWeight = FontWeights.Bold, Foreground = printMode ? Brushes.Black : Brush("#6F5428")
+                FontSize = 10, FontWeight = FontWeights.Bold,
+                Foreground = printMode ? Brushes.Black : Brush("#6F5428"),
+                TextWrapping = TextWrapping.Wrap,
+                TextTrimming = TextTrimming.None,
+                MaxWidth = 420
             });
             if (payment != null)
-                identity.Children.Add(new TextBlock { Text = "No. Invoice terkait: " + invoiceNo, FontSize = 10, Margin = new Thickness(0, 2, 0, 0) });
+                identity.Children.Add(new TextBlock
+                {
+                    Text = "No. Invoice terkait: " + invoiceNo,
+                    FontSize = 9, Margin = new Thickness(0, 2, 0, 0),
+                    TextWrapping = TextWrapping.Wrap, TextTrimming = TextTrimming.None,
+                    MaxWidth = 420
+                });
             identity.Children.Add(new TextBlock { Text = "Tanggal: " + (payment == null ? order.Date : payment.Date), FontSize = 9, Margin = new Thickness(0, 2, 0, 0) });
             identity.Children.Add(new TextBlock { Text = "Pelanggan: " + (String.IsNullOrWhiteSpace(order.CustomerName) ? "—" : order.CustomerName), FontSize = 11, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 3, 0, 0) });
             identity.Children.Add(new TextBlock { Text = "WhatsApp: " + (String.IsNullOrWhiteSpace(order.CustomerPhone) ? "—" : order.CustomerPhone), FontSize = 9, Margin = new Thickness(0, 1, 0, 0) });
