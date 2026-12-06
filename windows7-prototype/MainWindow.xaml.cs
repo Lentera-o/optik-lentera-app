@@ -1231,8 +1231,51 @@ namespace OptikLentera.Win7
 
         private void PrintSelectedExamination_Click(object sender, RoutedEventArgs e)
         {
-            var exam = documentExamBox == null ? null : documentExamBox.SelectedItem as Examination;
-            PrintSelectedExamination(exam);
+            // Dokumen resep dari halaman transaksi mengikuti pesanan yang sedang
+            // dipilih, sehingga staf tidak perlu memilih riwayat pemeriksaan lain.
+            var order = documentOrderBox == null ? null : documentOrderBox.SelectedItem as Order;
+            if (order != null)
+            {
+                var exam = new Examination
+                {
+                    CustomerName = order.CustomerName,
+                    Date = order.Date,
+                    ODSPH = order.ODSPH, ODCYL = order.ODCYL, ODAXIS = order.ODAXIS,
+                    ODADD = order.ODADD, ODPD = order.ODPD,
+                    OSSPH = order.OSSPH, OSCYL = order.OSCYL, OSAXIS = order.OSAXIS,
+                    OSADD = order.OSADD, OSPD = order.OSPD,
+                    Notes = String.IsNullOrWhiteSpace(order.PrescriptionNotes) ? order.Notes : order.PrescriptionNotes
+                };
+
+                // Jika pesanan lama tidak menyimpan resep, cari pemeriksaan
+                // pelanggan yang sama; jangan pernah mengambil pemeriksaan pelanggan lain.
+                bool hasOrderRx = new[] { exam.ODSPH, exam.ODCYL, exam.ODAXIS, exam.ODADD, exam.ODPD,
+                    exam.OSSPH, exam.OSCYL, exam.OSAXIS, exam.OSADD, exam.OSPD }
+                    .Any(value => !String.IsNullOrWhiteSpace(value));
+                if (!hasOrderRx)
+                {
+                    var matching = examinations
+                        .Where(x => String.Equals((x.CustomerName ?? "").Trim(), (order.CustomerName ?? "").Trim(), StringComparison.OrdinalIgnoreCase))
+                        .OrderByDescending(x => String.Equals((x.Date ?? "").Trim(), (order.Date ?? "").Trim(), StringComparison.OrdinalIgnoreCase))
+                        .FirstOrDefault();
+                    if (matching != null) exam = matching;
+                }
+
+                bool hasRx = new[] { exam.ODSPH, exam.ODCYL, exam.ODAXIS, exam.ODADD, exam.ODPD,
+                    exam.OSSPH, exam.OSCYL, exam.OSAXIS, exam.OSADD, exam.OSPD }
+                    .Any(value => !String.IsNullOrWhiteSpace(value));
+                if (!hasRx)
+                {
+                    if (documentStatus != null) documentStatus.Text = "Data resep belum diisi pada pesanan atau pemeriksaan pelanggan ini.";
+                    return;
+                }
+                PrintDocumentVisual(MakePrescriptionContent(exam), "Resep OPTIK LENTERA", true);
+                if (documentStatus != null) documentStatus.Text = "Resep dicetak mengikuti pesanan " + order.CustomerName + ".";
+                return;
+            }
+
+            var selected = documentExamBox == null ? null : documentExamBox.SelectedItem as Examination;
+            PrintSelectedExamination(selected);
         }
 
         private void PrintSelectedExamination(Examination exam)
