@@ -69,6 +69,7 @@
      <TextBlock Text="RUANG KERJA" Foreground="#8C877D" FontSize="10" FontWeight="Bold" Margin="10,0,0,8"/>
      <Button Style="{StaticResource NavButton}" Tag="Dashboard" Click="Navigate_Click" Background="#343027" Foreground="#E5C987"><TextBlock Text="▦   Dashboard"/></Button>
      <Button Style="{StaticResource NavButton}" Tag="Pelanggan" Click="Navigate_Click"><TextBlock Text="♙   Pelanggan"/></Button>
+     <Button Style="{StaticResource NavButton}" Tag="WhatsApp Center" Click="Navigate_Click"><TextBlock Text="☏   WhatsApp Center"/></Button>
      <Button Style="{StaticResource NavButton}" Tag="Pemeriksaan Mata" Click="Navigate_Click"><TextBlock Text="◉   Pemeriksaan Mata"/></Button>
      <TextBlock Text="TRANSAKSI" Foreground="#8C877D" FontSize="10" FontWeight="Bold" Margin="10,16,0,8"/>
      <Button Style="{StaticResource NavButton}" Tag="Pesanan" Click="Navigate_Click"><TextBlock Text="▤   Pesanan"/></Button>
