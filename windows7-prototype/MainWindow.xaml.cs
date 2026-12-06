@@ -235,7 +235,7 @@ namespace OptikLentera.Win7
 
             var workRow = new Grid { Margin = new Thickness(0,0,0,16) };
             workRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.55, GridUnitType.Star) });
-            workRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) };
+            workRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             var chartCard = MakePanel();
             chartCard.Margin = new Thickness(0,0,12,0);
             var chartBody = new StackPanel();
