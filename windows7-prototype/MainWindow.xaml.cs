@@ -840,9 +840,20 @@ namespace OptikLentera.Win7
             Grid.SetColumn(pw, 1);
             selectors.Children.Add(pw);
             stack.Children.Add(selectors);
+            // Resep tetap tersedia sebagai cetak terpisah bila pelanggan meminta.
+            // Form resep memakai kanvas continuous paper 220 x 140 mm, bukan A4.
+            var examWrap = new StackPanel { Margin = new Thickness(0,4,0,4) };
+            examWrap.Children.Add(new TextBlock { Text = "Resep (opsional, cetak terpisah)", FontSize = 11, Foreground = Brush("#777168"), Margin = new Thickness(0,0,0,5) });
+            documentExamBox = new ComboBox { Height = 34, DisplayMemberPath = "ExamLabel", ItemsSource = examinations };
+            EnableEnterToNext(documentExamBox);
+            if (examinations.Count > 0) documentExamBox.SelectedIndex = examinations.Count - 1;
+            examWrap.Children.Add(documentExamBox);
+            stack.Children.Add(examWrap);
             var actions = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0,8,0,12) };
-            var ib = MakeActionButton("Cetak Invoice"); ib.Click += PrintInvoice_Click; actions.Children.Add(ib);            var rb = MakeActionButton("Cetak Kuitansi"); rb.Margin = new Thickness(10,0,0,0); rb.Click += PrintReceipt_Click; actions.Children.Add(rb);
-            documentStatus = new TextBlock { Text = "Pilih pesanan untuk invoice atau pembayaran untuk kuitansi.", FontSize = 11, Foreground = Brush("#777168"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12,0,0,0) };
+            var ib = MakeActionButton("Cetak Invoice"); ib.Click += PrintInvoice_Click; actions.Children.Add(ib);
+            var rb = MakeActionButton("Cetak Kuitansi"); rb.Margin = new Thickness(10,0,0,0); rb.Click += PrintReceipt_Click; actions.Children.Add(rb);
+            var eb = MakeActionButton("Cetak Resep"); eb.Margin = new Thickness(10,0,0,0); eb.Click += PrintSelectedExamination_Click; actions.Children.Add(eb);
+            documentStatus = new TextBlock { Text = "Pilih pesanan, pembayaran, atau resep yang ingin dicetak.", FontSize = 11, Foreground = Brush("#777168"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12,0,0,0) };
             actions.Children.Add(documentStatus);
             stack.Children.Add(actions);
             panel.Child = stack; root.Children.Add(panel);
