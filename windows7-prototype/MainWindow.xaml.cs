@@ -164,6 +164,27 @@ namespace OptikLentera.Win7
             LoadExaminations();
 
             var root = new StackPanel();
+
+            // Dashboard live refresh: invalidate cached Sheets tables before reloading
+            // so the desktop view can be brought in line with the Android app on demand.
+            var dashboardTop = new Grid { Margin = new Thickness(0, 0, 0, 10) };
+            dashboardTop.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            dashboardTop.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            var dashboardGreeting = new TextBlock
+            {
+                Text = "Ruang usaha yang terus bertumbuh",
+                FontSize = 12, FontWeight = FontWeights.SemiBold,
+                Foreground = Brush("#756B58"), VerticalAlignment = VerticalAlignment.Center
+            };
+            dashboardTop.Children.Add(dashboardGreeting);
+            var refreshDashboard = MakeActionButton("↻  Segarkan data");
+            refreshDashboard.Padding = new Thickness(15, 8, 15, 8);
+            refreshDashboard.ToolTip = "Ambil ulang pelanggan, pesanan, pembayaran, dan pemeriksaan dari Google Sheets";
+            refreshDashboard.Click += RefreshDashboard_Click;
+            Grid.SetColumn(refreshDashboard, 1);
+            dashboardTop.Children.Add(refreshDashboard);
+            root.Children.Add(dashboardTop);
+
             var connectionBanner = new Border
             {
                 Background = SharedApi.IsOnline ? Brush("#EAF5EC") : Brush("#FCEDEA"),
@@ -287,6 +308,22 @@ namespace OptikLentera.Win7
             root.Children.Add(learning);
 
             DashboardContent.Children.Add(root);
+        }
+
+        private void RefreshDashboard_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                SharedApi.Invalidate("DATA_PESANAN");
+                SharedApi.Invalidate("DATA_PEMBAYARAN");
+                SharedApi.Invalidate("DATA_PEMERIKSAAN");
+                BuildDashboardPlaceholder();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Penyegaran dashboard belum berhasil: " + ex.Message,
+                    "OPTIK LENTERA", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
         }
 
         private DateTime DashboardDate(string value)
