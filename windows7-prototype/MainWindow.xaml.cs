@@ -954,7 +954,7 @@ namespace OptikLentera.Win7
             const double pageWidth = 768.0;
             // Keep the complete artwork inside the single 220 x 140 mm form.
             // The print pipeline rasterizes this fixed canvas as exactly one page.
-            const double pageHeight = 480.0;
+            const double pageHeight = 497.0;
             var root = new StackPanel
             {
                 Width = pageWidth,
@@ -1140,7 +1140,7 @@ namespace OptikLentera.Win7
 
             var footer = new Grid
             {
-                Height = 124,
+                Height = 112,
                 Margin = new Thickness(10, 0, 10, 2),
                 VerticalAlignment = VerticalAlignment.Bottom
             };
@@ -1168,7 +1168,7 @@ namespace OptikLentera.Win7
             {
                 qrStack.Children.Add(new Image
                 {
-                    Source = CreateQrImage(candidateUrl), Width = 112, Height = 112,
+                    Source = CreateQrImage(candidateUrl), Width = 96, Height = 96,
                     Stretch = Stretch.Uniform, HorizontalAlignment = HorizontalAlignment.Center,
                     SnapsToDevicePixels = true
                 });
