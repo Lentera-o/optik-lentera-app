@@ -1479,7 +1479,8 @@ namespace OptikLentera.Win7
                 var window = new MainWindow();
                 var order = new Order
                 {
-                    OrderId = "SMOKE-20261127-001", Date = "27-11-2026",
+                    OrderId = "SMOKE-20261127-001", InvoiceNumber = "INV-SMOKE-0001", Date = "27-11-2026",
+                    InvoiceVerificationUrl = BuildVerificationUrl("SMOKE-INVOICE-TOKEN-001"),
                     CustomerName = "CONTOH PELANGGAN", CustomerPhone = "081234567890",
                     FrameBrand = "LENTERA", FrameModel = "CLASSIC 01", FrameColor = "HITAM",
                     FramePrice = 350000m, LensType = "BLUECUT", LensSize = "1.56",
@@ -1488,7 +1489,8 @@ namespace OptikLentera.Win7
                 };
                 var payment = new Payment
                 {
-                    ReceiptNumber = "KW-2026-0001", OrderKey = order.OrderKey,
+                    ReceiptNumber = "KW-SMOKE-0001", InvoiceNumber = order.InvoiceNumber, OrderKey = order.OrderKey,
+                    ReceiptVerificationUrl = BuildVerificationUrl("SMOKE-RECEIPT-TOKEN-001"),
                     Date = "27-11-2026", Amount = 400000m, Method = "TRANSFER"
                 };
                 window.payments.Add(payment);
