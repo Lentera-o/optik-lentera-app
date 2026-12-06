@@ -930,11 +930,15 @@ namespace OptikLentera.Win7
             };
         }
 
-        private const string VerificationWebAppBase = "https://script.google.com/macros/s/AKfycbyQWJDvT8HPu4isaz7wtNNxD8qrrbDPSSQ5U0IS6MLyUEO1uFuf5sfg-3Yz-U26srNJ/exec?t=";
+        // Match the Android QR verification contract exactly:
+        // AppConfig.appsScriptUrl + ?verify=<invoice number>.
+        // This endpoint verifies the linked invoice in the shared Google Sheets database.
+        private const string VerificationWebAppBase = "https://script.google.com/macros/s/AKfycbz6LykoZH9w3LM9elrD5qRhDrEpPWfiK2vb1WYrAD9b-m1NIwLMfkph82EOFRrSZY4/exec";
 
-        private static string BuildVerificationUrl(string token)
+        private static string BuildVerificationUrl(string invoiceNumber)
         {
-            return String.IsNullOrWhiteSpace(token) ? "" : VerificationWebAppBase + Uri.EscapeDataString(token.Trim());
+            if (String.IsNullOrWhiteSpace(invoiceNumber)) return "";
+            return VerificationWebAppBase + "?verify=" + Uri.EscapeDataString(invoiceNumber.Trim());
         }
 
         private StackPanel MakeDocumentContent(string heading, Order order, Payment payment, bool printMode)
@@ -1106,9 +1110,9 @@ namespace OptikLentera.Win7
 
             // QR dokumen WAJIB berisi URL verifikasi Web App Apps Script.
             // Jangan pernah mengganti URL yang kosong dengan teks kuitansi/invoice.
-            string candidateUrl = payment == null
-                ? order.InvoiceVerificationUrl
-                : payment.ReceiptVerificationUrl;
+            // Invoice and receipt both open the same Apps Script invoice verification
+            // page used by the Android QR. A receipt is linked to its parent invoice.
+            string candidateUrl = BuildVerificationUrl(invoiceNo);
             Uri qrUri;
             bool usableUrl = Uri.TryCreate(candidateUrl, UriKind.Absolute, out qrUri) &&
                 (qrUri.Scheme == Uri.UriSchemeHttp || qrUri.Scheme == Uri.UriSchemeHttps) &&
