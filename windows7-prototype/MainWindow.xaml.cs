@@ -978,8 +978,13 @@ namespace OptikLentera.Win7
             if (payment != null)
                 identity.Children.Add(new TextBlock { Text = "No. Invoice terkait: " + invoiceNo, FontSize = 9, Margin = new Thickness(0, 2, 0, 0) });
             identity.Children.Add(new TextBlock { Text = "Tanggal: " + (payment == null ? order.Date : payment.Date), FontSize = 9, Margin = new Thickness(0, 2, 0, 0) });
-            identity.Children.Add(new TextBlock { Text = "Pelanggan: " + order.CustomerName, FontSize = 10, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 3, 0, 0) });
-            identity.Children.Add(new TextBlock { Text = "WhatsApp: " + order.CustomerPhone, FontSize = 9, Margin = new Thickness(0, 1, 0, 0) });
+            identity.Children.Add(new TextBlock { Text = "Pelanggan: " + (String.IsNullOrWhiteSpace(order.CustomerName) ? "—" : order.CustomerName), FontSize = 10, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 3, 0, 0) });
+            identity.Children.Add(new TextBlock { Text = "WhatsApp: " + (String.IsNullOrWhiteSpace(order.CustomerPhone) ? "—" : order.CustomerPhone), FontSize = 9, Margin = new Thickness(0, 1, 0, 0) });
+            identity.Children.Add(new TextBlock { Text = "Alamat: " + (String.IsNullOrWhiteSpace(order.Address) ? "—" : order.Address), FontSize = 8, TextWrapping = TextWrapping.Wrap, TextTrimming = TextTrimming.CharacterEllipsis, MaxHeight = 22, Margin = new Thickness(0, 1, 0, 0) });
+            if (!String.IsNullOrWhiteSpace(order.Doctor)) identity.Children.Add(new TextBlock { Text = "Pemeriksa: " + order.Doctor, FontSize = 8, Margin = new Thickness(0, 1, 0, 0) });
+            string rxSummary = "OD " + order.ODSummary + "  |  OS " + order.OSSummary;
+            if (rxSummary.Replace("OD", "").Replace("OS", "").Replace("|", "").Replace("/", "").Trim().Length > 0)
+                identity.Children.Add(new TextBlock { Text = "Resep: " + rxSummary, FontSize = 7, TextWrapping = TextWrapping.Wrap, TextTrimming = TextTrimming.CharacterEllipsis, MaxHeight = 18, Margin = new Thickness(0, 1, 0, 0) });
             Grid.SetColumn(identity, 0);
             details.Children.Add(identity);
 
@@ -2119,6 +2124,11 @@ namespace OptikLentera.Win7
                         Notes = SharedApi.Text(row, "Catatan invoice", "Catatan", "Catatan pesanan")
                     };
 
+                    // Fallback alias untuk variasi judul kolom dari Google Form/Sheets lama.
+                    if (String.IsNullOrWhiteSpace(item.Address)) item.Address = SharedApi.TextByTokens(row, "alamat");
+                    if (String.IsNullOrWhiteSpace(item.Doctor)) item.Doctor = SharedApi.TextByTokens(row, "dokter");
+                    if (String.IsNullOrWhiteSpace(item.FrameBrand)) item.FrameBrand = SharedApi.TextByTokens(row, "frame", "merek");
+                    if (String.IsNullOrWhiteSpace(item.LensSize)) item.LensSize = SharedApi.TextByTokens(row, "lensa", "jenis");
                     // Header lama kadang menaruh OD/OS di belakang nama parameter.
                     if (item.FramePrice == 0) item.FramePrice = SharedApi.MoneyByTokens(row, "harga", "frame");
                     if (item.LensPrice == 0) item.LensPrice = SharedApi.MoneyByTokens(row, "harga", "lensa");
@@ -2155,6 +2165,7 @@ namespace OptikLentera.Win7
                         duplicate.InvoicePdf = item.InvoicePdf;
                         duplicate.InvoiceVerificationUrl = item.InvoiceVerificationUrl;
                         duplicate.Date = item.Date;
+                        duplicate.CustomerName = item.CustomerName;
                         duplicate.CustomerPhone = item.CustomerPhone;
                         duplicate.Address = item.Address;
                         duplicate.FrameBrand = item.FrameBrand;
