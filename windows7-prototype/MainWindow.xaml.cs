@@ -44,7 +44,7 @@ namespace OptikLentera.Win7
 
         private readonly ObservableCollection<Payment> payments = new ObservableCollection<Payment>();
         private string paymentFile;
-        private ComboBox paymentOrderBox, paymentMethodBox;
+        private ComboBox paymentOrderBox, paymentMethodBox, paymentCategoryBox;
         private TextBox paymentDateBox, paymentAmountBox, paymentNotesBox, paymentSearchBox;
         private TextBlock paymentTotalText, paymentPaidText, paymentRemainingText, paymentStatus, paymentCount;
         private DataGrid paymentGrid;
@@ -712,7 +712,7 @@ namespace OptikLentera.Win7
             var form = MakePanel();
             var stack = new StackPanel();
             stack.Children.Add(new TextBlock { Text = "CATAT PEMBAYARAN", FontSize = 16, FontWeight = FontWeights.Bold, Foreground = Brush("#292823"), Margin = new Thickness(0,0,0,5) });
-            stack.Children.Add(new TextBlock { Text = "Pilih pesanan, masukkan DP atau pelunasan. Saldo dihitung dari seluruh pembayaran yang tersimpan.", FontSize = 11, Foreground = Brush("#777168"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0,0,0,12) });
+            stack.Children.Add(new TextBlock { Text = "Pilih jenis pembayaran: tambah DP, cicilan, atau pelunasan. Saldo dihitung otomatis dari seluruh pembayaran.", FontSize = 11, Foreground = Brush("#777168"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0,0,0,12) });
 
             var identity = new Grid();
             identity.ColumnDefinitions.Add(new ColumnDefinition());
@@ -747,6 +747,18 @@ namespace OptikLentera.Win7
             Grid.SetColumn(methodWrap, 1);
             moneyGrid.Children.Add(methodWrap);
             paymentNotesBox = AddField(moneyGrid, "Catatan (opsional)", 0, 2);
+            paymentCategoryBox = new ComboBox { Height = 34, Padding = new Thickness(7,5,7,5), FontSize = 12, Margin = new Thickness(0,0,10,10) };
+            EnableEnterToNext(paymentCategoryBox);
+            paymentCategoryBox.Items.Add("DP tambahan");
+            paymentCategoryBox.Items.Add("Cicilan");
+            paymentCategoryBox.Items.Add("Pelunasan");
+            paymentCategoryBox.SelectedIndex = 0;
+            var categoryWrap = new StackPanel { Margin = new Thickness(0,0,10,0) };
+            categoryWrap.Children.Add(new TextBlock { Text = "Jenis pembayaran", FontSize = 11, Foreground = Brush("#777168"), Margin = new Thickness(0,0,0,5) });
+            categoryWrap.Children.Add(paymentCategoryBox);
+            Grid.SetRow(categoryWrap, 1);
+            Grid.SetColumn(categoryWrap, 0);
+            moneyGrid.Children.Add(categoryWrap);
             stack.Children.Add(moneyGrid);
 
             var balance = new Border { Background = Brush("#20211F"), CornerRadius = new CornerRadius(10), Padding = new Thickness(16,12,16,12), Margin = new Thickness(0,5,0,0) };
@@ -786,6 +798,7 @@ namespace OptikLentera.Win7
             paymentGrid.Columns.Add(new DataGridTextColumn { Header = "No. Kuitansi", Binding = new System.Windows.Data.Binding("ReceiptNumber"), Width = 165 });
             paymentGrid.Columns.Add(new DataGridTextColumn { Header = "Tanggal", Binding = new System.Windows.Data.Binding("Date"), Width = 105 });
             paymentGrid.Columns.Add(new DataGridTextColumn { Header = "Pelanggan", Binding = new System.Windows.Data.Binding("CustomerName"), Width = new DataGridLength(1, DataGridLengthUnitType.Star) });
+            paymentGrid.Columns.Add(new DataGridTextColumn { Header = "Jenis", Binding = new System.Windows.Data.Binding("Category"), Width = 115 });
             paymentGrid.Columns.Add(new DataGridTextColumn { Header = "Metode", Binding = new System.Windows.Data.Binding("Method"), Width = 120 });
             paymentGrid.Columns.Add(new DataGridTextColumn { Header = "Dibayar", Binding = new System.Windows.Data.Binding("AmountDisplay"), Width = 130 });
             listStack.Children.Add(paymentGrid);
@@ -1965,6 +1978,9 @@ namespace OptikLentera.Win7
             var remaining = order.Total - PaidForOrder(order);
             if (remaining <= 0) { paymentStatus.Text = "Pesanan ini sudah lunas."; return; }
             if (amount > remaining) { paymentStatus.Text = "Jumlah melebihi sisa tagihan Rp " + remaining.ToString("N0") + "."; return; }
+            var category = paymentCategoryBox == null || paymentCategoryBox.SelectedItem == null ? "DP tambahan" : paymentCategoryBox.SelectedItem.ToString();
+            if (category == "Pelunasan" && amount != remaining) { paymentStatus.Text = "Untuk pelunasan, jumlah harus tepat sebesar sisa tagihan Rp " + remaining.ToString("N0") + "."; return; }
+            if (category != "Pelunasan" && amount >= remaining) { paymentStatus.Text = "Jumlah ini akan melunasi tagihan. Pilih Pelunasan agar jenis kuitansi sesuai."; return; }
             if (String.IsNullOrWhiteSpace(order.InvoiceNumber))
             {
                 TrySendOrder(order);
@@ -1977,7 +1993,7 @@ namespace OptikLentera.Win7
                 ReceiptNumber = "MENUNGGU-" + Guid.NewGuid().ToString("N").Substring(0, 8).ToUpperInvariant(),
                 OrderKey = order.OrderKey, InvoiceNumber = order.InvoiceNumber, ApiRequestId = Guid.NewGuid().ToString("N"), ApiSynced = false,
                 OrderDate = order.Date, CustomerName = order.CustomerName, CustomerPhone = order.CustomerPhone,
-                Date = dateText, Amount = amount, Method = method, Category = amount >= remaining ? "Pelunasan" : "DP tambahan",
+                Date = dateText, Amount = amount, Method = method, Category = category,
                 Notes = Read(paymentNotesBox), OrderTotal = order.Total
             };
             payments.Add(record);
@@ -1987,6 +2003,7 @@ namespace OptikLentera.Win7
             if (!sent) { paymentStatus.Text = "Pembayaran tersimpan lokal, belum terkirim. Akan dicoba lagi saat data dimuat."; ApplyPaymentSearch(); return; }
             paymentAmountBox.Clear();
             paymentNotesBox.Clear();
+            if (paymentCategoryBox != null) paymentCategoryBox.SelectedIndex = 0;
             UpdatePaymentBalance();
             ApplyPaymentSearch();
             paymentStatus.Text = "Pembayaran tersimpan. No. kuitansi: " + record.ReceiptNumber;
