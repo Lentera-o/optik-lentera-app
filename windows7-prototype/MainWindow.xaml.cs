@@ -108,6 +108,12 @@ namespace OptikLentera.Win7
                 BuildCustomerPage();
                 return;
             }
+            if (page == "WhatsApp Center")
+            {
+                PageSubtitle.Text = "Hubungi pelanggan dengan template pesan WhatsApp yang siap ditinjau";
+                BuildWhatsAppPage();
+                return;
+            }
             if (page == "Pemeriksaan Mata")
             {
                 PageSubtitle.Text = "Riwayat pemeriksaan tersinkron dengan database bersama";
