@@ -39,3 +39,34 @@ The intended integration is:
 - Add privacy notice and test on Android/mobile browsers.
 
 Do not modify the existing Windows desktop workflow, Android app, or operational Google Sheets schema as part of this static website prototype.
+
+
+## Admin katalog produk (fondasi siap, deployment belum dilakukan)
+
+File layanan terpisah:
+- `backend/CATALOG_WEBAPP.gs`
+- `backend/CATALOG_ADMIN.html`
+
+Layanan katalog ini sengaja berdiri di proyek Google Apps Script TERPISAH agar tidak mengubah `doGet/doPost`, trigger, spreadsheet transaksi, maupun token API desktop/Android yang sudah berjalan. Pada inisialisasi pertama, layanan membuat spreadsheet khusus `OPTIK LENTERA — Katalog Website` dan folder Drive khusus foto produk. Hanya data produk yang dikelola di sana.
+
+### Setup layanan katalog
+
+1. Buat proyek Google Apps Script baru (jangan gunakan proyek transaksi yang sedang aktif).
+2. Buat file script dan HTML bernama persis `CATALOG_ADMIN`, lalu salin isi kedua file dari folder `backend` di repository.
+3. Di Project Settings → Script Properties, set `OL_CATALOG_ADMIN_PIN` ke PIN/password pribadi minimal 12 karakter. Jangan commit atau kirim PIN ke GitHub/chat.
+4. Deploy sebagai Web App, execute as **Me**, access **Anyone**. Admin mutasi tetap dilindungi PIN yang diverifikasi server.
+5. Buka URL deployment dengan `?page=admin` untuk mengelola katalog.
+6. Buka URL deployment dengan `?action=catalog` untuk memeriksa JSON katalog publik.
+7. Masukkan URL deployment ke `website/config.js` pada `window.OL_CATALOG_API_URL`.
+
+### Batasan dan perlindungan
+
+- Spreadsheet katalog dan folder foto dibuat terpisah; sheet transaksi yang ada tidak disentuh.
+- Hanya produk berstatus `Tampil` yang dikirim ke etalase publik.
+- Foto produk yang dipilih admin dibuat dapat dilihat publik melalui tautan Drive; jangan unggah foto pelanggan, resep, atau dokumen transaksi.
+- PIN admin hanya disimpan di Script Properties dan diperiksa server-side. Jangan masukkan PIN ke `config.js`.
+- Foto maksimal 2 MB per unggahan. Produk dapat diedit, ditampilkan/disembunyikan, dan dihapus.
+- Endpoint tracking pesanan BELUM dibuat. Jangan menghubungkan data pesanan publik sebelum mekanisme verifikasi pelanggan dan pemetaan status operasional diaudit.
+- URL Google Maps dan WhatsApp resmi masih perlu diisi sebelum publikasi.
+
+Layanan katalog ini belum di-deploy. Jangan menganggap panel admin atau sinkronisasi produk aktif sebelum URL Apps Script dimasukkan ke `website/config.js` dan dites.
