@@ -35,13 +35,34 @@
 @media(max-width:800px){.heroGrid{min-height:auto}.brandlogo{width:43px;height:43px}}
 @media(max-width:480px){.brandlogo{width:40px;height:40px}.hero h1{line-height:1.08}}
 
+
+/* Ruang edukasi pelanggan */
+.education{background:#fffdf8}
+.eduIntro{max-width:690px;color:#777166;font-size:13px;margin-top:14px}
+.eduFeature{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:28px 0}
+.eduHighlight{background:#171714;color:#f8f4e9;padding:28px;border-top:3px solid var(--gold);border-radius:4px}
+.eduHighlight .eyebrow{color:var(--gold2)}
+.eduHighlight h3{font:400 27px/1.15 Georgia,serif;margin:10px 0}
+.eduHighlight p{font-size:12px;color:#c5beaf;margin:0}
+.eduGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.eduCard{background:#f5f1e8;border:1px solid #e8dfcf;padding:21px;border-radius:4px}
+.eduNum{font:400 25px Georgia,serif;color:#a18442}
+.eduCard h3{font:400 20px Georgia,serif;margin:8px 0}
+.eduCard p{font-size:12px;color:#777166;margin:0 0 12px}
+.eduCard details{border-top:1px solid #ded5c3;padding-top:10px}
+.eduCard summary{font-size:11px;color:#8b7139;font-weight:700;cursor:pointer}
+.eduCard details p{margin:10px 0 0;color:#625d52}
+.eduDisclaimer{font-size:10px;color:#898274;margin-top:17px}
+@media(max-width:800px){.eduGrid{grid-template-columns:repeat(2,1fr)}.eduFeature{grid-template-columns:1fr}}
+@media(max-width:480px){.eduGrid{grid-template-columns:1fr}.eduCard{padding:18px}}
+
 </style>
 </head>
 <body>
 <div class="topline">OPTIK LENTERA · OPTICAL CARE & EYEWEAR EXPERIENCE</div>
 <header class="nav"><div class="wrap navin">
 <a class="brand" href="#home"><img class="brandlogo" src="https://raw.githubusercontent.com/Lentera-o/optik-lentera-app/feature/landing-page/assets/optik_lentera_launcher.jpg" alt="Logo OPTIK LENTERA"><span><span class="brandname">OPTIK LENTERA</span><span class="brandtag">JELAS LIHATNYA, JELAS REJEKINYA</span></span></a>
-<nav class="navlinks" id="navlinks"><a href="#koleksi">Koleksi</a><a href="#layanan">Layanan</a><a href="#tracking">Cek Pesanan</a><a href="#ulasan">Ulasan</a></nav>
+<nav class="navlinks" id="navlinks"><a href="#koleksi">Koleksi</a><a href="#edukasi">Ruang Edukasi</a><a href="#layanan">Layanan</a><a href="#tracking">Cek Pesanan</a><a href="#ulasan">Ulasan</a></nav>
 <a class="navcta" href="#koleksi">JELAJAHI KOLEKSI ↗</a><button class="menu" id="menuBtn" aria-label="Buka menu">☰</button>
 </div></header>
 <main id="home">
@@ -55,6 +76,24 @@
 <div class="filters"><div class="chips" id="chips"><button class="chip active" data-filter="Semua">Semua</button><button class="chip" data-filter="Frame">Frame</button><button class="chip" data-filter="Lensa">Lensa</button><button class="chip" data-filter="Aksesori">Aksesori</button><button class="chip" data-filter="Layanan">Layanan</button></div><input class="search" id="productSearch" type="search" placeholder="Cari produk..."></div>
 <div class="productGrid" id="productGrid"></div><div class="demoNote">Tampilan contoh katalog. Nama, foto, deskripsi, dan harga akan diganti dengan data produk milik OPTIK LENTERA dari panel admin.</div>
 </div></section>
+
+<section class="section education" id="edukasi"><div class="wrap">
+<div class="sectionHead"><div><div class="eyebrow">Ilmu ringan, manfaat sehari-hari</div><h2>Ruang Edukasi Mata</h2></div><p class="eduIntro">Bukan cuma memilih kacamata. Di sini Anda bisa belajar merawat mata, memahami lensa, dan menjaga kacamata agar nyaman dipakai setiap hari.</p></div>
+<div class="eduFeature">
+<article class="eduHighlight"><div class="eyebrow">Kebiasaan sederhana</div><h3>Ingat aturan 20–20–20</h3><p>Saat menatap layar dalam waktu lama, setiap 20 menit alihkan pandangan ke objek sekitar 20 kaki (6 meter) selama 20 detik. Kebiasaan ini dapat membantu mengurangi rasa lelah saat melihat dekat.</p></article>
+<article class="eduHighlight"><div class="eyebrow">Pesan OPTIK LENTERA</div><h3>Jelas melihat dimulai dari kebiasaan baik.</h3><p>Gunakan pencahayaan yang nyaman, beri jeda untuk mata, dan periksa penglihatan secara berkala sesuai kebutuhan.</p></article>
+</div>
+<div class="eduGrid">
+<article class="eduCard"><div class="eduNum">01</div><h3>Kenali tanda mata lelah</h3><p>Mata terasa kering, pegal, sulit fokus, atau kepala terasa tidak nyaman setelah aktivitas visual?</p><details><summary>Baca tipsnya</summary><p>Istirahatkan pandangan, berkedip dengan sadar, sesuaikan jarak layar, dan atur pencahayaan. Jika keluhan sering muncul, menetap, atau mengganggu aktivitas, konsultasikan dengan tenaga kesehatan mata.</p></details></article>
+<article class="eduCard"><div class="eduNum">02</div><h3>Cara membersihkan lensa</h3><p>Hindari menggosok lensa saat masih berdebu atau menggunakan ujung baju.</p><details><summary>Baca tipsnya</summary><p>Bilas lensa dengan air bersih mengalir, gunakan cairan pembersih kacamata yang sesuai, lalu lap perlahan memakai kain microfiber bersih. Hindari tisu kasar dan bahan kimia rumah tangga.</p></details></article>
+<article class="eduCard"><div class="eduNum">03</div><h3>Frame yang pas di wajah</h3><p>Kacamata nyaman bukan hanya soal model, tetapi juga ukuran dan posisi.</p><details><summary>Baca tipsnya</summary><p>Frame sebaiknya tidak menekan pelipis atau hidung, tidak mudah melorot, dan posisi lensa berada dengan baik di depan mata. Minta bantuan optik untuk penyetelan.</p></details></article>
+<article class="eduCard"><div class="eduNum">04</div><h3>Memahami lapisan lensa</h3><p>Istilah coating sering terdengar saat memilih lensa. Apa gunanya?</p><details><summary>Baca tipsnya</summary><p>Lapisan lensa memiliki fungsi berbeda, misalnya membantu mengurangi pantulan atau memudahkan pembersihan. Pilih berdasarkan kebutuhan, aktivitas, dan penjelasan tenaga optik—bukan sekadar nama fitur.</p></details></article>
+<article class="eduCard"><div class="eduNum">05</div><h3>Simpan kacamata dengan benar</h3><p>Kebiasaan kecil dapat membantu menjaga frame dan lensa lebih awet.</p><details><summary>Baca tipsnya</summary><p>Simpan dalam kotak saat tidak digunakan, letakkan dengan lensa menghadap ke atas, gunakan dua tangan saat melepas, dan jangan tinggalkan kacamata di tempat bersuhu sangat panas seperti dashboard mobil.</p></details></article>
+<article class="eduCard"><div class="eduNum">06</div><h3>Kapan perlu periksa mata?</h3><p>Jangan menunggu sampai penglihatan terasa sangat terganggu.</p><details><summary>Baca tipsnya</summary><p>Jadwalkan pemeriksaan sesuai usia, kondisi, dan saran tenaga kesehatan. Perubahan penglihatan mendadak, nyeri mata berat, kilatan cahaya baru, atau bayangan seperti tirai perlu dinilai segera oleh layanan kesehatan mata.</p></details></article>
+</div>
+<p class="eduDisclaimer">Informasi ini bersifat edukasi umum dan bukan pengganti pemeriksaan atau diagnosis. Kebutuhan setiap orang bisa berbeda.</p>
+</div></section>
+
 <section class="section tracking" id="tracking"><div class="wrap trackGrid">
 <div><div class="eyebrow">Layanan pelanggan</div><h2>Pesanan Anda,<br>selalu terpantau.</h2><p>Masukkan nomor invoice untuk melihat perkembangan pesanan. Informasi yang ditampilkan akan mengikuti pembaruan status dari pusat operasional OPTIK LENTERA.</p></div>
 <div class="trackCard"><div class="eyebrow">Order tracking</div><h3 style="font-family:Georgia,serif;font-weight:400;font-size:25px;margin:8px 0 20px">Cek status pesanan</h3><form id="trackForm"><label for="invoice">Nomor invoice</label><div class="trackRow"><input id="invoice" name="invoice" placeholder="Contoh: INV-2026-0001" autocomplete="off" required><button class="btn dark" type="submit">LACAK →</button></div></form><div class="trackHelp">Demi keamanan, proses verifikasi pelanggan akan diterapkan saat tracking dihubungkan ke sistem.</div><div class="trackResult" id="trackResult" role="status"></div></div>
