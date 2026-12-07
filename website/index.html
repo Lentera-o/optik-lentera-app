@@ -56,13 +56,32 @@
 @media(max-width:800px){.eduGrid{grid-template-columns:repeat(2,1fr)}.eduFeature{grid-template-columns:1fr}}
 @media(max-width:480px){.eduGrid{grid-template-columns:1fr}.eduCard{padding:18px}}
 
+
+/* Ruang inspirasi dan refleksi */
+.inspiration{background:linear-gradient(135deg,#e8dfcd 0%,#f5f0e5 58%,#e9dfcb 100%);position:relative;overflow:hidden}
+.inspiration:after{content:'✦';position:absolute;right:7%;top:15px;font:180px Georgia,serif;color:rgba(161,132,66,.08);pointer-events:none}
+.inspireWrap{position:relative;z-index:1}
+.inspirePanel{display:grid;grid-template-columns:1.1fr .9fr;gap:24px;align-items:stretch}
+.inspireMain{background:#171714;color:#f8f4e9;padding:34px;border-radius:4px;border-top:3px solid var(--gold);display:flex;flex-direction:column;justify-content:space-between;min-height:260px}
+.inspireMain blockquote{font:400 clamp(25px,3.4vw,39px)/1.2 Georgia,serif;margin:18px 0 24px;max-width:640px}
+.inspireMain blockquote span{color:var(--gold2)}
+.inspireMeta{font-size:10px;letter-spacing:.16em;color:#bcb39e;text-transform:uppercase}
+.inspireButton{align-self:flex-start;border:1px solid var(--gold);background:transparent;color:var(--gold2);padding:10px 15px;font-size:11px;cursor:pointer;border-radius:2px}
+.inspireButton:hover{background:var(--gold);color:#171714}
+.inspireSide{display:grid;gap:12px}
+.inspireNote{background:rgba(255,253,248,.8);padding:20px;border:1px solid #e1d7c4;border-radius:4px}
+.inspireNote b{font:400 20px Georgia,serif;display:block;margin-bottom:5px;color:#4e4229}
+.inspireNote p{font-size:12px;color:#70695d;margin:0}
+.inspireFooter{font-size:10px;color:#827969;margin-top:16px}
+@media(max-width:800px){.inspirePanel{grid-template-columns:1fr}.inspireMain{min-height:240px}}
+
 </style>
 </head>
 <body>
 <div class="topline">OPTIK LENTERA · OPTICAL CARE & EYEWEAR EXPERIENCE</div>
 <header class="nav"><div class="wrap navin">
 <a class="brand" href="#home"><img class="brandlogo" src="https://raw.githubusercontent.com/Lentera-o/optik-lentera-app/feature/landing-page/assets/optik_lentera_launcher.jpg" alt="Logo OPTIK LENTERA"><span><span class="brandname">OPTIK LENTERA</span><span class="brandtag">JELAS LIHATNYA, JELAS REJEKINYA</span></span></a>
-<nav class="navlinks" id="navlinks"><a href="#koleksi">Koleksi</a><a href="#edukasi">Ruang Edukasi</a><a href="#layanan">Layanan</a><a href="#tracking">Cek Pesanan</a><a href="#ulasan">Ulasan</a></nav>
+<nav class="navlinks" id="navlinks"><a href="#koleksi">Koleksi</a><a href="#edukasi">Ruang Edukasi</a><a href="#inspirasi">Ruang Semangat</a><a href="#layanan">Layanan</a><a href="#tracking">Cek Pesanan</a><a href="#ulasan">Ulasan</a></nav>
 <a class="navcta" href="#koleksi">JELAJAHI KOLEKSI ↗</a><button class="menu" id="menuBtn" aria-label="Buka menu">☰</button>
 </div></header>
 <main id="home">
@@ -92,6 +111,19 @@
 <article class="eduCard"><div class="eduNum">06</div><h3>Kapan perlu periksa mata?</h3><p>Jangan menunggu sampai penglihatan terasa sangat terganggu.</p><details><summary>Baca tipsnya</summary><p>Jadwalkan pemeriksaan sesuai usia, kondisi, dan saran tenaga kesehatan. Perubahan penglihatan mendadak, nyeri mata berat, kilatan cahaya baru, atau bayangan seperti tirai perlu dinilai segera oleh layanan kesehatan mata.</p></details></article>
 </div>
 <p class="eduDisclaimer">Informasi ini bersifat edukasi umum dan bukan pengganti pemeriksaan atau diagnosis. Kebutuhan setiap orang bisa berbeda.</p>
+</div></section>
+
+
+<section class="section inspiration" id="inspirasi"><div class="wrap inspireWrap">
+<div class="sectionHead"><div><div class="eyebrow">Untuk hati yang terus berjuang</div><h2>Ruang Semangat</h2></div><p>Karena setiap orang punya cerita, tanggung jawab, dan perjuangan masing-masing. Semoga ada satu kalimat di sini yang menemani langkah Anda hari ini.</p></div>
+<div class="inspirePanel">
+<article class="inspireMain"><div><div class="inspireMeta" id="inspireDate">Pesan hari ini · OPTIK LENTERA</div><blockquote id="dailyQuote">“Kamu tidak harus menyelesaikan semuanya hari ini. Satu langkah kecil yang kamu jaga tetap berarti.”</blockquote></div><button class="inspireButton" id="nextQuote" type="button">BACA PESAN LAIN ↗</button></article>
+<div class="inspireSide">
+<article class="inspireNote"><b>Pelan bukan berarti tertinggal.</b><p>Setiap orang punya waktunya sendiri. Fokus pada kemajuanmu, bukan perlombaan orang lain.</p></article>
+<article class="inspireNote"><b>Istirahat juga bagian dari usaha.</b><p>Menjaga diri bukan tanda menyerah. Tubuh dan pikiran yang terawat membantu kita melangkah lebih baik.</p></article>
+<article class="inspireNote"><b>Rayakan langkah kecil.</b><p>Selesaikan satu hal, belajar satu hal, atau berbuat baik satu kali. Hal sederhana pun layak dihargai.</p></article>
+</div></div>
+<div class="inspireFooter">Inspirasi untuk refleksi dan semangat sehari-hari. Bukan pengganti bantuan profesional saat seseorang sedang mengalami tekanan psikologis berat.</div>
 </div></section>
 
 <section class="section tracking" id="tracking"><div class="wrap trackGrid">
@@ -124,6 +156,24 @@ document.getElementById("productSearch").addEventListener("input",renderProducts
 document.getElementById("trackForm").addEventListener("submit",e=>{e.preventDefault();const n=document.getElementById("invoice").value.trim();const r=document.getElementById("trackResult");r.style.display="block";r.textContent="Nomor "+n+" diterima. Tracking langsung akan aktif setelah koneksi aman ke sistem pesanan dipasang.";});
 document.getElementById("menuBtn").addEventListener("click",()=>document.getElementById("navlinks").classList.toggle("open"));
 document.querySelectorAll("#navlinks a").forEach(a=>a.addEventListener("click",()=>document.getElementById("navlinks").classList.remove("open")));
+
+const inspirationQuotes=[
+"“Kamu tidak harus menyelesaikan semuanya hari ini. Satu langkah kecil yang kamu jaga tetap berarti.”",
+"“Jangan ukur perjalananmu dengan kecepatan orang lain. Kamu punya waktu dan jalanmu sendiri.”",
+"“Hari yang berat bukan berarti hidupmu gagal. Beri dirimu kesempatan untuk mencoba lagi.”",
+"“Kamu sudah melewati banyak hal. Jangan lupa menghargai dirimu yang terus bertahan dan belajar.”",
+"“Tidak apa-apa beristirahat. Bahkan cahaya pun terasa lebih berarti setelah gelap.”",
+"“Kemajuan tidak selalu ramai terlihat. Kadang, bangun dan mencoba lagi adalah kemenangan.”",
+"“Jangan menunggu sempurna untuk memulai. Mulailah dengan yang kamu punya, lalu bertumbuh.”",
+"“Kebaikan kecil yang kamu berikan hari ini bisa menjadi alasan seseorang kembali percaya.”",
+"“Masa depan dibangun dari keputusan kecil yang kamu rawat hari ini.”",
+"“Kamu layak diperlakukan dengan baik, termasuk oleh dirimu sendiri.”"
+];
+let quoteIndex=Math.floor(Date.now()/86400000)%inspirationQuotes.length;
+function showInspiration(){const q=document.getElementById("dailyQuote");if(q)q.textContent=inspirationQuotes[quoteIndex];const d=document.getElementById("inspireDate");if(d)d.textContent="PESAN HARI INI · OPTIK LENTERA";}
+document.getElementById("nextQuote")?.addEventListener("click",()=>{quoteIndex=(quoteIndex+1)%inspirationQuotes.length;showInspiration()});
+showInspiration();
+
 document.getElementById("year").textContent=new Date().getFullYear();renderProducts();loadLiveCatalog();
 </script>
 </body></html>
