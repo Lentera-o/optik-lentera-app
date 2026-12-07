@@ -2143,16 +2143,18 @@ class _WhatsAppCenterScreenState extends State<WhatsAppCenterScreen> with Widget
       'URL Verifikasi Invoice',
       'Tautan Verifikasi Invoice',
     ];
-    final candidates = <String>[
-      _cell(order, aliases),
-      ...order.entries
-          .where((entry) => RegExp(r'tracking|statuspesanan|verifikasiinvoice|verificationurl', caseSensitive: false).hasMatch(entry.key))
-          .map((entry) => entry.value),
-    ];
-    for (final candidate in candidates) {
-      final match = RegExp(r'https://[^\\s<>"]+', caseSensitive: false).firstMatch(candidate.trim());
-      if (match == null) continue;
-      final raw = match.group(0)!.replaceFirst(RegExp(r'[.,;)]+    final customer = selectedCustomer;
+    final value = _cell(order, aliases).trim();
+    final uri = Uri.tryParse(value);
+    if (uri == null || uri.scheme != 'https') return '';
+    if (uri.host == 'script.google.com' ||
+        uri.host == 'optik-lentera.pages.dev') {
+      return uri.toString();
+    }
+    return '';
+  }
+
+  void _buildMessage() {
+    final customer = selectedCustomer;
     final order = selectedOfficialOrder;
     if (customer == null) { message.text = ''; return; }
     final invoice = order == null ? '-' : _invoiceNumber(order);
