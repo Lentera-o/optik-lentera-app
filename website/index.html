@@ -331,7 +331,7 @@ function requestOrderTracking(invoice, phone){
   showTrackMessage("Invoice "+data.invoice+"\nStatus: "+data.status+dateLine,false);
  };
  window[callback]=data=>finish(data,false);
- const url=endpoint+(endpoint.includes("?")?"&":"?")+"action=trackOrder&invoice="+encodeURIComponent(invoice)+"&phone="+encodeURIComponent(phone)+"&callback="+callback;
+ const url=endpoint+(endpoint.includes("?")?"&":"?")+"action=trackStatus&invoice="+encodeURIComponent(invoice)+"&phone="+encodeURIComponent(phone)+"&callback="+callback;
  script.src=url;
  script.onerror=()=>finish(null,true);
  const timer=setTimeout(()=>finish(null,true),12000);
