@@ -2129,30 +2129,6 @@ class _WhatsAppCenterScreenState extends State<WhatsAppCenterScreen> with Widget
     return '';
   }
 
-  String _trackingUrlForOrder(Map<String, String>? order) {
-    if (order == null) return '';
-    const aliases = [
-      'Link Tracking Pesanan',
-      'Tautan Tracking Pesanan',
-      'URL Tracking Pesanan',
-      'Link Status Pesanan',
-      'URL Status Pesanan',
-      'Invoice Verification URL',
-      'Verification URL',
-      'Link Verifikasi Invoice',
-      'URL Verifikasi Invoice',
-      'Tautan Verifikasi Invoice',
-    ];
-    final value = _cell(order, aliases).trim();
-    final uri = Uri.tryParse(value);
-    if (uri == null || uri.scheme != 'https') return '';
-    if (uri.host == 'script.google.com' ||
-        uri.host == 'optik-lentera.pages.dev') {
-      return uri.toString();
-    }
-    return '';
-  }
-
   void _buildMessage() {
     final customer = selectedCustomer;
     final order = selectedOfficialOrder;
@@ -2176,7 +2152,9 @@ class _WhatsAppCenterScreenState extends State<WhatsAppCenterScreen> with Widget
       'PDF Kuitansi', 'Link PDF Kuitansi', 'Link Kuitansi', 'Link Kuitansi PDF', 'Kuitansi PDF',
     ]);
     final prescriptionPdf = _prescriptionPdfForOrder(order);
-    final trackingUrl = _trackingUrlForOrder(order);
+    final trackingUrl = order == null || invoice == '-'
+        ? ''
+        : Uri.https('optik-lentera.pages.dev', '/', {'invoice': invoice}).toString();
     final documentLinks =
         (trackingUrl.isEmpty ? '' : '\nLacak status pesanan Anda: ' + trackingUrl) +
         (prescriptionPdf.isEmpty ? '' : '\nPDF Resep Pemeriksaan: ' + prescriptionPdf) +
