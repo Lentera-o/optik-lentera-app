@@ -2152,9 +2152,16 @@ class _WhatsAppCenterScreenState extends State<WhatsAppCenterScreen> with Widget
       'PDF Kuitansi', 'Link PDF Kuitansi', 'Link Kuitansi', 'Link Kuitansi PDF', 'Kuitansi PDF',
     ]);
     final prescriptionPdf = _prescriptionPdfForOrder(order);
+    final trackingPhone = order == null || _phoneFromRow(order).isEmpty
+        ? customer.phone
+        : _phoneFromRow(order);
     final trackingUrl = order == null || invoice == '-'
         ? ''
-        : Uri.https('optik-lentera.pages.dev', '/', {'invoice': invoice}, 'tracking').toString();
+        : Uri.https(
+            'script.google.com',
+            '/macros/s/AKfycbxmsqzBvZyF36NernbNuG9nV3EC3BbuoBENuu868_ORjwzONT_W_AzNF-os99Q9Org/exec',
+            {'action': 'trackOrder', 'invoice': invoice, 'phone': trackingPhone},
+          ).toString();
     final documentLinks =
         (trackingUrl.isEmpty ? '' : '\nLacak status pesanan Anda: ' + trackingUrl) +
         (prescriptionPdf.isEmpty ? '' : '\nPDF Resep Pemeriksaan: ' + prescriptionPdf) +
