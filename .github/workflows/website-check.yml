@@ -26,17 +26,29 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Check inline JavaScript syntax
+      - name: Check JavaScript syntax
         run: |
           python - <<'PY'
           from pathlib import Path
           import re
-          html = Path("website/index.html").read_text(encoding="utf-8")
-          scripts = re.findall(r"<script\b[^>]*>([\s\S]*?)</script>", html, re.I)
-          inline = "\n".join(s for s in scripts if s.strip())
-          Path("/tmp/website-inline.js").write_text(inline, encoding="utf-8")
+
+          targets = {
+              "website/index.html": "/tmp/website-inline.js",
+              "backend/CATALOG_ADMIN.html": "/tmp/catalog-admin-inline.js",
+          }
+          for source, target in targets.items():
+              html = Path(source).read_text(encoding="utf-8")
+              scripts = re.findall(r"<script\\b[^>]*>([\\s\\S]*?)</script>", html, re.I)
+              inline = "\\n".join(s for s in scripts if s.strip())
+              Path(target).write_text(inline, encoding="utf-8")
+          Path("/tmp/catalog-webapp.js").write_text(
+              Path("backend/CATALOG_WEBAPP.gs").read_text(encoding="utf-8"),
+              encoding="utf-8"
+          )
           PY
           node --check /tmp/website-inline.js
+          node --check /tmp/catalog-admin-inline.js
+          node --check /tmp/catalog-webapp.js
       - name: Check page IDs and internal links
         run: |
           python - <<'PY'
@@ -57,11 +69,17 @@ jobs:
                   if href.startswith("#") and len(href) > 1:
                       self.targets.append(href[1:])
 
-          audit = Audit()
-          audit.feed(Path("website/index.html").read_text(encoding="utf-8"))
-          duplicates = [key for key, count in Counter(audit.ids).items() if count > 1]
-          missing = sorted(set(audit.targets) - set(audit.ids))
-          if duplicates or missing:
-              raise SystemExit(f"Duplicate IDs: {duplicates}; missing anchor targets: {missing}")
-          print(f"OK: {len(audit.ids)} unique IDs; all {len(audit.targets)} internal links resolve.")
+          for filename in ("website/index.html", "backend/CATALOG_ADMIN.html"):
+              audit = Audit()
+              audit.feed(Path(filename).read_text(encoding="utf-8"))
+              duplicates = [key for key, count in Counter(audit.ids).items() if count > 1]
+              missing = sorted(set(audit.targets) - set(audit.ids))
+              if duplicates or missing:
+                  raise SystemExit(
+                      f"{filename}: duplicate IDs: {duplicates}; missing anchors: {missing}"
+                  )
+              print(
+                  f"OK: {filename}: {len(audit.ids)} unique IDs; "
+                  f"all {len(audit.targets)} internal links resolve."
+              )
           PY
