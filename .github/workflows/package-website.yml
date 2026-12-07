@@ -1,0 +1,25 @@
+name: Package Optik Lentera Website
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'website/index.html'
+      - 'website/config.js'
+      - '.github/workflows/package-website.yml'
+  workflow_dispatch:
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Package website files
+        run: |
+          mkdir -p package
+          cp website/index.html website/config.js package/
+          cd package
+          zip -r ../OPTIK-LENTERA-WEBSITE.zip .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OPTIK-LENTERA-WEBSITE
+          path: OPTIK-LENTERA-WEBSITE.zip
+          retention-days: 7
