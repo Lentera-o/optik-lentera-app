@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#10100f">
+<meta name="theme-color" content="#11110f">
+<link rel="icon" type="image/jpeg" href="../assets/optik_lentera_launcher.jpg">
 <meta name="description" content="OPTIK LENTERA — pilihan eyewear, layanan optik, dan informasi pesanan. Jelas lihatnya, jelas rejekinya.">
 <title>OPTIK LENTERA — Jelas Lihatnya, Jelas Rejekinya</title>
 <style>
@@ -18,12 +19,28 @@
 .footer{background:#11110f;color:white;padding:48px 0 24px}.footerTop{display:flex;justify-content:space-between;gap:35px;align-items:start;padding-bottom:35px;border-bottom:1px solid #343229}.footer p{color:#aaa596;font-size:12px;max-width:360px}.footerLinks{display:flex;gap:20px;flex-wrap:wrap;color:#d7d1c2;font-size:12px}.copyright{display:flex;justify-content:space-between;gap:20px;padding-top:18px;color:#777366;font-size:10px}
 @media(max-width:800px){.navlinks{display:none;position:absolute;top:76px;left:0;right:0;background:#141411;padding:18px 22px 24px;flex-direction:column;align-items:stretch;gap:16px;border-bottom:1px solid var(--line)}.navlinks.open{display:flex}.navcta{display:none}.menu{display:block}.heroGrid{grid-template-columns:1fr;gap:25px;padding-top:58px}.heroVisual{min-height:320px}.heroPhoto{height:320px;max-width:440px}.heroStamp{left:0;bottom:12px}.trustin{grid-template-columns:1fr;gap:13px}.trustitem{justify-content:flex-start}.section{padding:65px 0}.sectionHead{display:block}.sectionHead p{margin-top:15px}.productGrid{grid-template-columns:repeat(2,1fr);gap:13px}.productImg{height:190px}.productBody{padding:13px}.product h3{font-size:19px}.trackGrid{grid-template-columns:1fr;gap:28px}.reviewBox{display:block;padding:28px}.reviewBox .btn{margin-top:20px}.footerTop{display:block}.footerLinks{margin-top:20px}}
 @media(max-width:480px){.wrap{width:min(100% - 28px,1160px)}.brandname{font-size:15px}.hero h1{font-size:43px}.heroVisual{min-height:280px}.heroPhoto{height:280px}.productGrid{grid-template-columns:1fr 1fr}.productImg{height:150px}.product p{font-size:11px;min-height:50px}.product h3{font-size:17px}.productFoot{align-items:flex-start;gap:8px;flex-direction:column}.filters{align-items:stretch}.search{width:100%}.trackRow{flex-direction:column}.trackRow .btn{width:100%}.copyright{display:block}.copyright span{display:block;margin-top:6px}}
+
+.brandlogo{width:48px;height:48px;object-fit:contain;border-radius:50%;background:#f7f1e4;padding:3px;border:1px solid var(--gold);box-shadow:0 0 0 4px rgba(201,168,94,.08)}
+.brand{gap:13px}.brandname{letter-spacing:.16em}.nav{box-shadow:0 8px 24px #0002}
+.hero{background:radial-gradient(ellipse at 78% 38%,rgba(201,168,94,.2),transparent 36%),linear-gradient(115deg,#10100e 0%,#1b1a16 58%,#282317 100%)}
+.heroGrid{min-height:590px}.hero h1{letter-spacing:-.045em}.heroPhoto{box-shadow:0 24px 70px #0006;filter:saturate(.72) contrast(1.03)}
+.heroStamp{box-shadow:0 14px 38px #0006;border:1px solid rgba(255,255,255,.18)}
+.trust{background:linear-gradient(90deg,#e9e2d4,#f3eee4,#e9e2d4)}
+.sectionHead h2{letter-spacing:-.025em}.product{border-radius:5px;overflow:hidden}.productImg{transition:transform .5s}.product:hover .productImg{transform:scale(1.035)}.productBody{background:linear-gradient(180deg,#fff,#fdfbf6)}
+.chip{transition:.2s}.search{border-radius:30px;padding:12px 16px}
+.trackCard{border-radius:4px}.trackRow input{border-radius:2px}
+.service{border-radius:4px;transition:.2s}.service:hover{transform:translateY(-3px);box-shadow:0 12px 28px #352b1710}
+.reviewBox{border-radius:4px;box-shadow:0 12px 32px #352b170b}
+.footer .brandlogo{background:#f7f1e4}
+@media(max-width:800px){.heroGrid{min-height:auto}.brandlogo{width:43px;height:43px}}
+@media(max-width:480px){.brandlogo{width:40px;height:40px}.hero h1{line-height:1.08}}
+
 </style>
 </head>
 <body>
 <div class="topline">OPTIK LENTERA · OPTICAL CARE & EYEWEAR EXPERIENCE</div>
 <header class="nav"><div class="wrap navin">
-<a class="brand" href="#home"><span class="brandmark">L</span><span><span class="brandname">OPTIK LENTERA</span><span class="brandtag">JELAS LIHATNYA, JELAS REJEKINYA</span></span></a>
+<a class="brand" href="#home"><img class="brandlogo" src="../assets/optik_lentera_launcher.jpg" alt="Logo OPTIK LENTERA"><span><span class="brandname">OPTIK LENTERA</span><span class="brandtag">JELAS LIHATNYA, JELAS REJEKINYA</span></span></a>
 <nav class="navlinks" id="navlinks"><a href="#koleksi">Koleksi</a><a href="#layanan">Layanan</a><a href="#tracking">Cek Pesanan</a><a href="#ulasan">Ulasan</a></nav>
 <a class="navcta" href="#koleksi">JELAJAHI KOLEKSI ↗</a><button class="menu" id="menuBtn" aria-label="Buka menu">☰</button>
 </div></header>
@@ -45,7 +62,7 @@
 <section class="section services" id="layanan"><div class="wrap"><div class="sectionHead"><div><div class="eyebrow">Lebih dari sekadar kacamata</div><h2>Perhatian untuk<br>penglihatan Anda.</h2></div><p>Kami ingin setiap pelanggan mendapatkan informasi dan bantuan yang jelas, dari memilih produk hingga pesanan diterima.</p></div><div class="serviceGrid"><article class="service"><div class="serviceIcon">◈</div><h3>Konsultasi Produk</h3><p>Kenali pilihan frame, lensa, dan coating yang sesuai dengan kebutuhan aktivitas Anda.</p></article><article class="service"><div class="serviceIcon">⌁</div><h3>Layanan Optik</h3><p>Dapatkan bantuan dan informasi seputar pemeriksaan serta kebutuhan kacamata.</p></article><article class="service"><div class="serviceIcon">✧</div><h3>Pendampingan Pesanan</h3><p>Pantau informasi pesanan dan hubungi tim kami bila membutuhkan bantuan.</p></article></div></div></section>
 <section class="section review" id="ulasan"><div class="wrap reviewBox"><div><div class="eyebrow">Cerita pengalaman Anda</div><h2>Pernah berkunjung?</h2><p>Masukan pelanggan membantu kami terus meningkatkan kualitas layanan. Bagikan pengalaman Anda melalui profil Google OPTIK LENTERA.</p></div><a class="btn dark" href="https://www.google.com/maps/search/?api=1&query=Optik+Lentera" target="_blank" rel="noopener">TEMUKAN DI GOOGLE MAPS ↗</a></div></section>
 </main>
-<footer class="footer"><div class="wrap"><div class="footerTop"><div><a class="brand" href="#home"><span class="brandmark">L</span><span><span class="brandname">OPTIK LENTERA</span><span class="brandtag">OPTICAL CARE & EYEWEAR EXPERIENCE</span></span></a><p>Jelas lihatnya, jelas rejekinya. Tumbuh bersama, terang bersama.</p></div><div class="footerLinks"><a href="#koleksi">Koleksi</a><a href="#layanan">Layanan</a><a href="#tracking">Cek Pesanan</a><a href="#ulasan">Google Maps</a></div></div><div class="copyright"><span>© <span id="year"></span> OPTIK LENTERA. Hak cipta dilindungi.</span><span>Usaha Bertumbuh, Pemiliknya Ikut Bertumbuh.</span></div></div></footer>
+<footer class="footer"><div class="wrap"><div class="footerTop"><div><a class="brand" href="#home"><img class="brandlogo" src="../assets/optik_lentera_launcher.jpg" alt="Logo OPTIK LENTERA"><span><span class="brandname">OPTIK LENTERA</span><span class="brandtag">OPTICAL CARE & EYEWEAR EXPERIENCE</span></span></a><p>Jelas lihatnya, jelas rejekinya. Tumbuh bersama, terang bersama.</p></div><div class="footerLinks"><a href="#koleksi">Koleksi</a><a href="#layanan">Layanan</a><a href="#tracking">Cek Pesanan</a><a href="#ulasan">Google Maps</a></div></div><div class="copyright"><span>© <span id="year"></span> OPTIK LENTERA. Hak cipta dilindungi.</span><span>Usaha Bertumbuh, Pemiliknya Ikut Bertumbuh.</span></div></div></footer>
 <script src="./config.js"></script>
 <script>
 let products=[
