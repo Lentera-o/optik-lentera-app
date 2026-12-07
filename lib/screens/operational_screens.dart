@@ -2156,14 +2156,13 @@ class _WhatsAppCenterScreenState extends State<WhatsAppCenterScreen> with Widget
     final trackingUrl = order == null || invoice == '-' || trackingPhone.isEmpty
         ? ''
         : Uri.https(
-            'script.google.com',
-            '/macros/s/AKfycbxmsqzBvZyF36NernbNuG9nV3EC3BbuoBENuu868_ORjwzONT_W_AzNF-os99Q9Org/exec',
+            'optik-lentera.pages.dev',
+            '/',
             {
-              'action': 'trackOrder',
               'invoice': invoice,
               'phone': trackingPhone,
             },
-          ).toString();
+          ).replace(fragment: 'tracking').toString();
     final documentLinks =
         (trackingUrl.isEmpty ? '' : '\nLacak status pesanan Anda: ' + trackingUrl) +
         (prescriptionPdf.isEmpty ? '' : '\nPDF Resep Pemeriksaan: ' + prescriptionPdf) +
