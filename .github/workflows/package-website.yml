@@ -1,4 +1,5 @@
 name: Package OPTIK LENTERA website
+# Rebuild archive after homepage hero refresh
 on:
   push:
     branches: [feature/landing-page]
