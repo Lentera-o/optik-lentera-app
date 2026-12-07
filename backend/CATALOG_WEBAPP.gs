@@ -74,7 +74,7 @@ function catalogAdminList(pin) {
     id:String(r[0]), name:String(r[1] || ''), category:String(r[2] || ''),
     description:String(r[3] || ''), price:Number(r[4] || 0),
     imageUrl:olCatalogImageUrl_(String(r[6] || ''), String(r[5] || '')), imageFileId:String(r[6] || ''),
-    imageUrls:olCatalogParseGallery_(r[9], olCatalogImageUrl_(String(r[6] || ''), String(r[5] || ''))),
+    imageUrls:olCatalogParseGallery_(r[9], olCatalogImageUrl_(String(r[6] || ''), String(r[5] || ''))), imageFileIds:(()=>{try{return JSON.parse(String(r[10]||'[]'))}catch(e){return []}})(),
     status:String(r[7] || 'Tampil'), updatedAt:r[8] instanceof Date ? r[8].toISOString() : String(r[8] || '')
   }));
 }
@@ -130,7 +130,7 @@ function catalogAdminSave(pin, product) {
   if (!gallery.length && imageUrl) gallery = [imageUrl];
   if (!galleryFileIds.length && imageFileId) galleryFileIds = [imageFileId];
   const record = [id,name,category,description,price,imageUrl,imageFileId,
-    String(product.status || 'Tampil') === 'Sembunyi' ? 'Sembunyi' : 'Tampil',new Date(),JSON.stringify(gallery)];
+    String(product.status || 'Tampil') === 'Sembunyi' ? 'Sembunyi' : 'Tampil',new Date(),JSON.stringify(gallery),JSON.stringify(galleryFileIds)];
   if (row > 0) sh.getRange(row,1,1,record.length).setValues([record]);
   else sh.appendRow(record);
   return {ok:true,id:id};
@@ -153,9 +153,9 @@ function catalogAdminDelete(pin, id) {
   const sh = olCatalogSheet_();
   const values = sh.getDataRange().getValues();
   for (let i=1;i<values.length;i++) if (String(values[i][0]) === String(id)) {
-    const fileId = String(values[i][6] || '');
+    const ids = (()=>{try{return JSON.parse(String(values[i][10]||'[]'))}catch(e){return [String(values[i][6]||'')].filter(Boolean)}})();
     sh.deleteRow(i+1);
-    if (fileId) { try { DriveApp.getFileById(fileId).setTrashed(true); } catch (e) {} }
+    ids.forEach(fileId=>{try{DriveApp.getFileById(fileId).setTrashed(true)}catch(e){}});
     return {ok:true};
   }
   throw new Error('Produk tidak ditemukan.');
@@ -212,6 +212,7 @@ function olCatalogSheet_() {
     sh.getRange(1,1,1,OL_CATALOG_HEADERS.length).setValues([OL_CATALOG_HEADERS]);
     sh.setFrozenRows(1);
   }
+  if (sh.getLastColumn() < OL_CATALOG_HEADERS.length) sh.getRange(1,1,1,OL_CATALOG_HEADERS.length).setValues([OL_CATALOG_HEADERS]);
   return sh;
 }
 function olCatalogFolder_() {
