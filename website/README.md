@@ -70,3 +70,20 @@ Layanan katalog ini sengaja berdiri di proyek Google Apps Script TERPISAH agar t
 - URL Google Maps dan WhatsApp resmi masih perlu diisi sebelum publikasi.
 
 Catatan penting tentang URL yang sudah ada: `website/config.js` saat ini tetap mempertahankan URL Apps Script dari website aktif agar integrasi lama tidak berubah. Keberadaan URL tersebut **tidak membuktikan** bahwa layanan katalog terpisah di folder `backend` sudah di-deploy atau bahwa endpoint itu mendukung panel admin baru. Jangan mengganti URL yang ada atau menganggap panel admin baru aktif sebelum endpoint diuji langsung (respons `?action=catalog`, callback JSONP, dan `?page=admin`) serta dipastikan tidak menyentuh proyek transaksi.
+
+
+## Tracking pesanan dari tautan WhatsApp
+
+Form tracking menerima nomor invoice dan nomor WhatsApp. Tautan dari WhatsApp hanya mengisi nomor invoice; pelanggan tetap harus memasukkan nomor WhatsApp yang terdaftar sebagai verifikasi kedua. Website hanya menampilkan nomor invoice, status pengerjaan, dan tanggal pesanan.
+
+### Menyiapkan endpoint tracking (terpisah dari API transaksi)
+
+1. Buat proyek Google Apps Script BARU. Jangan menempelkan file ini ke proyek transaksi aktif.
+2. Tambahkan file script dari `backend/ORDER_TRACKING_WEBAPP.gs`.
+3. Buka Project Settings → Script Properties, lalu set `OL_SPREADSHEET_ID` ke ID spreadsheet operasional OPTIK LENTERA yang sama dengan sumber data aplikasi.
+4. Deploy → New deployment → Web app. Pilih Execute as: Me dan Who has access: Anyone.
+5. Salin URL deployment yang berakhiran `/exec`.
+6. Isi `window.OL_TRACKING_API_URL` di `website/config.js` dengan URL tersebut.
+7. Deploy website, lalu uji satu invoice dengan nomor WhatsApp yang benar dan satu nomor yang salah.
+
+Endpoint hanya membaca tab `DATA_PESANAN`; tidak menulis atau mengubah transaksi. Ia tidak mengembalikan nama, alamat, nomor telepon, resep, nominal pembayaran, atau tautan PDF. Jangan memasukkan nomor WhatsApp ke tautan WhatsApp: pelanggan wajib mengisinya sendiri pada halaman tracking.

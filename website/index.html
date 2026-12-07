@@ -358,68 +358,30 @@ renderProducts();loadLiveCatalog();
 
 
 <script>
-/* Auto tracking berdiri sendiri agar tetap berjalan meski skrip katalog/UI mengalami error. */
+/* Link WhatsApp hanya mengisi invoice; pelanggan tetap memasukkan nomor WA
+   sebagai faktor verifikasi kedua sebelum status pesanan ditampilkan. */
 (function(){
-  function startOptikLenteraAutoTracking(){
-    const params=new URLSearchParams(window.location.search);
-    const invoice=(params.get("invoice")||"").trim();
-    const phone=(params.get("phone")||"").trim();
-    if(!invoice||!phone||window.__olTrackingAutoStarted)return;
-    window.__olTrackingAutoStarted=true;
-    const invoiceInput=document.getElementById("trackInvoice");
-    const phoneInput=document.getElementById("trackPhone");
-    const button=document.getElementById("trackSubmit");
-    const result=document.getElementById("trackResult");
-    const section=document.getElementById("tracking");
-    if(!invoiceInput||!phoneInput||!button||!result||!section)return;
-    invoiceInput.value=invoice;
-    phoneInput.value=phone;
-    result.style.display="block";
-    result.style.color="#6c5a31";
-    result.textContent="Memuat status pesanan OPTIK LENTERA…";
-    button.disabled=true;
-    button.textContent="MEMERIKSA…";
-    setTimeout(function(){
-      section.scrollIntoView({behavior:"smooth",block:"start"});
-      const endpoint=window.OL_TRACKING_API_URL||"";
-      if(!endpoint){
-        result.style.color="#8a3328";
-        result.textContent="Layanan pelacakan belum dikonfigurasi. Silakan hubungi OPTIK LENTERA.";
-        button.disabled=false;
-        button.textContent="PERIKSA STATUS PESANAN ↗";
-        return;
-      }
-      const callback="olTrackAutoCallback";
-      let finished=false;
-      const script=document.createElement("script");
-      function finish(data,failed){
-        if(finished)return;
-        finished=true;
-        clearTimeout(timer);
-        delete window[callback];
-        script.remove();
-        button.disabled=false;
-        button.textContent="PERIKSA STATUS PESANAN ↗";
-        if(failed||!data||!data.ok){
-          result.style.color="#8a3328";
-          result.textContent="Status belum dapat diperiksa. Coba kembali beberapa saat lagi.";
-        }else if(!data.found){
-          result.style.color="#8a3328";
-          result.textContent=data.message||"Nomor invoice atau WhatsApp tidak cocok.";
-        }else{
-          result.style.color="#6c5a31";
-          result.textContent="Invoice "+data.invoice+" — Status: "+data.status+(data.date?" · Tanggal: "+data.date:"");
-        }
-      }
-      window[callback]=function(data){finish(data,false)};
-      script.onerror=function(){finish(null,true)};
-      script.src=endpoint+(endpoint.includes("?")?"&":"?")+"action=trackStatus&invoice="+encodeURIComponent(invoice)+"&phone="+encodeURIComponent(phone)+"&callback="+callback;
-      const timer=setTimeout(function(){finish(null,true)},15000);
-      document.head.appendChild(script);
-    },250);
+  function prefillOrderTracking(){
+    const params = new URLSearchParams(window.location.search);
+    const invoice = (params.get("invoice") || "").trim();
+    if(!invoice) return;
+    const invoiceInput = document.getElementById("trackInvoice");
+    const section = document.getElementById("tracking");
+    const result = document.getElementById("trackResult");
+    if(!invoiceInput || !section) return;
+    invoiceInput.value = invoice;
+    if(result){
+      result.style.display = "block";
+      result.style.color = "#6c5a31";
+      result.textContent = "Invoice sudah terisi. Masukkan nomor WhatsApp yang terdaftar untuk memeriksa status pesanan.";
+    }
+    setTimeout(function(){ section.scrollIntoView({behavior:"smooth",block:"start"}); }, 250);
   }
-  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",startOptikLenteraAutoTracking,{once:true});
-  else startOptikLenteraAutoTracking();
+  if(document.readyState === "loading"){
+    document.addEventListener("DOMContentLoaded", prefillOrderTracking, {once:true});
+  } else {
+    prefillOrderTracking();
+  }
 })();
 </script>
 
