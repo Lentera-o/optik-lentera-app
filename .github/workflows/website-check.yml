@@ -32,8 +32,8 @@ jobs:
           from pathlib import Path
           import re
           html = Path("website/index.html").read_text(encoding="utf-8")
-          scripts = re.findall(r"<script\\b[^>]*>([\\s\\S]*?)</script>", html, re.I)
-          inline = "\\n".join(s for s in scripts if s.strip())
+          scripts = re.findall(r"<script\b[^>]*>([\s\S]*?)</script>", html, re.I)
+          inline = "\n".join(s for s in scripts if s.strip())
           Path("/tmp/website-inline.js").write_text(inline, encoding="utf-8")
           PY
           node --check /tmp/website-inline.js
