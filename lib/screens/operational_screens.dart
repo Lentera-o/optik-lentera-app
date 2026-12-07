@@ -458,7 +458,7 @@ class _WhatsAppCenterScreenState extends State<WhatsAppCenterScreen> {
         'tracking',
       ).toString();
       message.text = message.text.trimRight() +
-          '\\n\\nPantau status pesanan Anda melalui tautan berikut:\\n' +
+          '\n\nPantau status pesanan Anda melalui tautan berikut:\n' +
           trackingUrl;
     }
   }
