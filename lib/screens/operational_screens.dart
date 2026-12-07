@@ -2129,6 +2129,1163 @@ class _WhatsAppCenterScreenState extends State<WhatsAppCenterScreen> with Widget
     return '';
   }
 
+  String _trackingUrlForOrder(Map<String, String>? order) {
+    if (order == null) return '';
+    const aliases = [
+      'Link Tracking Pesanan',
+      'Tautan Tracking Pesanan',
+      'URL Tracking Pesanan',
+      'Link Status Pesanan',
+      'URL Status Pesanan',
+      'Invoice Verification URL',
+      'Verification URL',
+      'Link Verifikasi Invoice',
+      'URL Verifikasi Invoice',
+      'Tautan Verifikasi Invoice',
+    ];
+    final candidates = <String>[
+      _cell(order, aliases),
+      ...order.entries
+          .where((entry) => RegExp(r'tracking|statuspesanan|verifikasiinvoice|verificationurl', caseSensitive: false).hasMatch(entry.key))
+          .map((entry) => entry.value),
+    ];
+    for (final candidate in candidates) {
+      final match = RegExp(r'https://[^\\s<>"]+', caseSensitive: false).firstMatch(candidate.trim());
+      if (match == null) continue;
+      final raw = match.group(0)!.replaceFirst(RegExp(r'[.,;)]+    final customer = selectedCustomer;
+    final order = selectedOfficialOrder;
+    if (customer == null) { message.text = ''; return; }
+    final invoice = order == null ? '-' : _invoiceNumber(order);
+    final totalAmount = order == null ? 0 : _money(_cell(order, ['Total', 'Total Harga', 'Total Tagihan']));
+    final payments = selectedOfficialPayments;
+    final paymentSum = payments.fold<int>(0, (sum, row) =>
+      sum + _money(_cell(row, ['Jumlah Bayar', 'Jumlah Pembayaran', 'Nominal Pembayaran', 'Nominal Bayar', 'Nominal', 'Total Bayar'])));
+    final paidValue = order == null ? 0 : (_cell(order, ['Total Dibayar', 'Total Dibayar Kumulatif']).isNotEmpty
+        ? _money(_cell(order, ['Total Dibayar', 'Total Dibayar Kumulatif'])) : paymentSum);
+    final remainingValue = order == null ? 0 : (totalAmount - paidValue).clamp(0, totalAmount);
+    final total = order == null ? '-' : _rupiah(totalAmount);
+    final paid = order == null ? '-' : _rupiah(paidValue);
+    final balance = order == null ? '-' : _rupiah(remainingValue);
+    final invoicePdf = order == null ? '' : _documentUrl(order, [
+      'Link Invoice PDF', 'PDF Invoice', 'Link PDF Invoice', 'Invoice PDF', 'URL Invoice PDF',
+    ]);
+    final latestPayment = payments.isEmpty ? null : payments.first;
+    final receiptPdf = latestPayment == null ? '' : _documentUrl(latestPayment, [
+      'PDF Kuitansi', 'Link PDF Kuitansi', 'Link Kuitansi', 'Link Kuitansi PDF', 'Kuitansi PDF',
+    ]);
+    final prescriptionPdf = _prescriptionPdfForOrder(order);
+    final trackingUrl = _trackingUrlForOrder(order);
+    final documentLinks =
+        (trackingUrl.isEmpty ? '' : '\nLacak status pesanan Anda: ' + trackingUrl) +
+        (prescriptionPdf.isEmpty ? '' : '\nPDF Resep Pemeriksaan: ' + prescriptionPdf) +
+        (invoicePdf.isEmpty ? '' : '\nPDF Invoice: ' + invoicePdf) +
+        (receiptPdf.isEmpty ? '' : '\nPDF Kuitansi: ' + receiptPdf);
+    final orderDetails = _orderDetailText(order);
+    if (template == 'Pesanan siap diambil') {
+      message.text = 'Halo ' + customer.name + ' 👋\nKami dari OPTIK LENTERA ingin menginformasikan bahwa pesanan kacamata Anda sudah siap diambil.\nNomor invoice: ' + invoice + orderDetails + documentLinks + '\nSilakan datang pada jam operasional kami. Terima kasih 🙏';
+    } else if (template == 'Pengingat pembayaran') {
+      final paymentText = latestPayment == null ? '' : '\nPembayaran terakhir: ' +
+        _rupiah(_money(_cell(latestPayment, ['Jumlah Bayar', 'Jumlah Pembayaran', 'Nominal Pembayaran', 'Nominal Bayar', 'Nominal', 'Total Bayar']))) +
+        ' (' + _cell(latestPayment, ['Metode', 'Metode Pembayaran']) + ')';
+      message.text = 'Halo ' + customer.name + ' 👋\nKami dari OPTIK LENTERA mengingatkan bahwa masih terdapat sisa pembayaran pesanan Anda.\nNomor invoice: ' + invoice + '\nTotal tagihan: ' + total + '\nTotal sudah dibayar: ' + paid + '\nSisa tagihan: ' + balance + paymentText + orderDetails + documentLinks + '\nJika sudah melakukan pembayaran, mohon abaikan pesan ini. Terima kasih 🙏';
+    } else if (template == 'Tindak lanjut pelanggan') {
+      message.text = 'Halo ' + customer.name + ' 👋\nApa kabar? Kami dari OPTIK LENTERA ingin menanyakan apakah kacamata Anda nyaman digunakan. Jika ada yang perlu disesuaikan, silakan hubungi kami. Terima kasih 🙏' + orderDetails + documentLinks;
+    } else {
+      message.text = 'Halo ' + customer.name + ' 👋\nTerima kasih telah mempercayakan kebutuhan kacamata Anda kepada OPTIK LENTERA.\n' +
+        (order == null ? 'Nomor invoice belum ditemukan pada data resmi.' : 'Nomor invoice: ' + invoice + '\nTotal pesanan: ' + total + '\nTotal dibayar: ' + paid + '\nSisa tagihan: ' + balance) +
+        orderDetails + documentLinks + '\nJika ada pertanyaan, silakan balas pesan ini. Terima kasih 🙏';
+    }
+
+    // Official brand closing is appended once to every semi-automatic template.
+    const officialClosing = '\n\nTerima kasih telah mempercayakan kebutuhan penglihatan Anda kepada OPTIK LENTERA. Kemewahan dalam Pelayanan, Kesederhanaan dalam Biaya.';
+    if (!message.text.trim().endsWith(officialClosing.trim())) {
+      message.text = message.text.trimRight() + officialClosing;
+    }
+  }
+
+  String _phoneForWhatsApp(String raw) => extractWhatsAppPhone(raw);
+
+  String get _selectedWhatsAppPhone {
+    final row = selectedOfficialOrder;
+    final fromInvoice = row == null ? '' : _phoneForWhatsApp(_phoneFromRow(row));
+    return fromInvoice.isNotEmpty
+        ? fromInvoice
+        : _phoneForWhatsApp(selectedCustomer?.phone ?? '');
+  }
+
+  Future<void> _openWhatsApp() async {
+    final customer = selectedCustomer;
+    if (customer == null) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Pilih pelanggan terlebih dahulu.')));
+      return;
+    }
+    final phone = _selectedWhatsAppPhone;
+    if (phone.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text('Nomor WhatsApp belum terbaca dari data pelanggan. Periksa kolom No WA / WhatsApp / HP di DATA_PESANAN.'),
+      ));
+      return;
+    }
+    if (!isValidWhatsAppPhone(phone)) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text('Nomor WhatsApp yang terbaca (' + phone + ') belum valid. Periksa kembali angka pada data pelanggan.'),
+      ));
+      return;
+    }
+    // Prefer WhatsApp's native URI so Android opens the installed app
+    // instead of treating a successful browser launch as a WhatsApp handoff.
+    // If the app is unavailable, fall back to the official universal links.
+    final links = <Uri>[
+      Uri(
+        scheme: 'whatsapp',
+        host: 'send',
+        queryParameters: {'phone': phone, 'text': message.text},
+      ),
+      Uri.https('wa.me', '/' + phone, {'text': message.text}),
+      Uri.https('api.whatsapp.com', '/send', {
+        'phone': phone,
+        'text': message.text,
+      }),
+    ];
+    Object? lastError;
+    for (final uri in links) {
+      try {
+        final opened = await launchUrl(
+          uri,
+          mode: LaunchMode.externalApplication,
+        );
+        if (opened) return;
+      } catch (error) {
+        lastError = error;
+      }
+    }
+    if (mounted) {
+      final detail = lastError == null ? '' : ' (' + lastError.toString() + ')';
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text('WhatsApp gagal dibuka untuk nomor ' + phone + detail),
+        duration: const Duration(seconds: 8),
+      ));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final customerOptions = _customerOptions;
+    // A sheet can contain repeated invoice rows; DropdownButton requires unique values.
+    final uniqueInvoices = <String, Map<String, String>>{};
+    for (final row in customerOrders) {
+      final number = _invoiceNumber(row);
+      if (number.isNotEmpty) uniqueInvoices.putIfAbsent(number, () => row);
+    }
+    final invoiceOptions = uniqueInvoices.values.toList();
+    final invoiceIsValid = invoiceOptions.any((row) =>
+      _invoiceNumber(row) == selectedInvoice);
+    return ListView(
+      padding: const EdgeInsets.all(18),
+      children: [
+        const _Intro('WhatsApp Semi-Otomatis', 'Pilih pelanggan dan template. Nomor invoice dan dokumen resmi disinkronkan dari Google Sheets.', Icons.chat_outlined),
+        const SizedBox(height: 16),
+        _Panel(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          DropdownButtonFormField<Customer>(
+            value: customerOptions.contains(selectedCustomer) ? selectedCustomer : null,
+            isExpanded: true,
+            dropdownColor: const Color(0xFFFFFCF7),
+            style: const TextStyle(color: _ink, fontSize: 14, fontWeight: FontWeight.w600),
+            decoration: const InputDecoration(
+              labelText: 'Pilih pelanggan',
+              border: OutlineInputBorder(),
+              filled: true,
+              fillColor: Color(0xFFFFFCF7),
+            ),
+            items: customerOptions.map((c) => DropdownMenuItem(
+              value: c,
+              child: Text(
+                c.name + ' • ' + c.phone,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(color: _ink, fontWeight: FontWeight.w600),
+              ),
+            )).toList(),
+            onChanged: customerOptions.isEmpty ? null : _chooseCustomer,
+          ),
+          const SizedBox(height: 12),
+          DropdownButtonFormField<String>(
+            value: invoiceIsValid ? selectedInvoice : null,
+            isExpanded: true,
+            dropdownColor: const Color(0xFFFFFCF7),
+            style: const TextStyle(color: _ink, fontSize: 14, fontWeight: FontWeight.w600),
+            decoration: InputDecoration(
+              filled: true,
+              fillColor: const Color(0xFFFFFCF7),
+              labelText: 'Pilih invoice (opsional)',
+              helperText: loadingOfficialData ? 'Mengambil nomor invoice resmi…' : (syncError == null ? 'Diambil dari DATA_PESANAN' : 'Sinkronisasi gagal; tekan muat ulang'),
+              border: const OutlineInputBorder(),
+            ),
+            items: invoiceOptions.map((row) {
+              final number = _invoiceNumber(row);
+              final name = _customerNameFromRow(row);
+              return DropdownMenuItem<String>(value: number, child: Text(number + (name.isEmpty ? '' : ' • ' + name), overflow: TextOverflow.ellipsis));
+            }).toList(),
+            onChanged: (value) => setState(() { selectedInvoice = value; _buildMessage(); }),
+          ),
+          if (loadingOfficialData) const LinearProgressIndicator(),
+          if (!loadingOfficialData)
+            Padding(
+              padding: const EdgeInsets.only(top: 5),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(
+                  officialOrders.length.toString() + ' baris pesanan terbaca • ' +
+                  officialOrders.where((row) => _invoiceNumber(row).isNotEmpty).length.toString() +
+                  ' invoice • ' +
+                  officialOrders.where((row) => _phoneFromRow(row).isNotEmpty).length.toString() +
+                  ' nomor WA valid • ' + officialPayments.length.toString() +
+                  ' pembayaran • ' + customerOptions.length.toString() + ' pelanggan',
+                  style: const TextStyle(fontSize: 10, color: Colors.black54),
+                ),
+                if (_lastSyncedAt != null)
+                  Text('Terakhir disinkronkan: ' +
+                    _lastSyncedAt!.day.toString().padLeft(2, '0') + '/' +
+                    _lastSyncedAt!.month.toString().padLeft(2, '0') + ' ' +
+                    _lastSyncedAt!.hour.toString().padLeft(2, '0') + ':' +
+                    _lastSyncedAt!.minute.toString().padLeft(2, '0'),
+                    style: const TextStyle(fontSize: 9, color: Colors.black45)),
+                if (_sourceOrderHeaders.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 5),
+                    child: Text(
+                      'Kolom sumber: ' + _sourceOrderHeaders.join(' | '),
+                      style: const TextStyle(fontSize: 9, color: Colors.black45),
+                    ),
+                  ),
+                if (_latestOrderSamples.isNotEmpty)
+                  ExpansionTile(
+                    tilePadding: EdgeInsets.zero,
+                    childrenPadding: EdgeInsets.zero,
+                    title: const Text('Periksa 5 baris paling akhir dari Sheets',
+                      style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600)),
+                    children: _latestOrderSamples.map((sample) => Padding(
+                      padding: const EdgeInsets.only(bottom: 5),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(sample,
+                          style: const TextStyle(fontSize: 10, color: Colors.black54)),
+                      ),
+                    )).toList(),
+                  ),
+                if (selectedCustomer != null)
+                  Text(
+                    'Nomor yang akan dibuka: ' +
+                    (_selectedWhatsAppPhone.isEmpty ? 'belum terbaca' : _selectedWhatsAppPhone),
+                    style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: _ink),
+                  ),
+              ]),
+            ),
+          if (syncError != null) ...[
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(
+                'Peringatan sinkronisasi: ' + syncError! +
+                '\nBaris yang gagal diambil dapat masih menampilkan data dari sinkronisasi sebelumnya.',
+                style: const TextStyle(fontSize: 10, color: Colors.redAccent),
+              ),
+            ),
+            TextButton.icon(
+              onPressed: loadingOfficialData ? null : _loadOfficialData,
+              icon: const Icon(Icons.refresh),
+              label: const Text('Coba ambil ulang data resmi'),
+            ),
+          ],
+          const SizedBox(height: 12),
+          DropdownButtonFormField<String>(
+  dropdownColor: const Color(0xFFFFFCF7),
+  style: const TextStyle(color: Color(0xFF191919), fontSize: 14, fontWeight: FontWeight.w600),
+            value: template,
+            decoration: const InputDecoration(labelText: 'Template pesan', border: OutlineInputBorder()),
+            items: const ['Konfirmasi pesanan', 'Pesanan siap diambil', 'Pengingat pembayaran', 'Tindak lanjut pelanggan'].map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
+            onChanged: (value) => setState(() { template = value ?? 'Konfirmasi pesanan'; _buildMessage(); }),
+          ),
+          const SizedBox(height: 12),
+          TextField(controller: message, minLines: 6, maxLines: 14,
+            decoration: const InputDecoration(labelText: 'Pesan (bisa diedit sebelum dikirim)', alignLabelWithHint: true, border: OutlineInputBorder())),
+          const SizedBox(height: 14),
+          SizedBox(width: double.infinity, child: FilledButton.icon(
+            style: FilledButton.styleFrom(backgroundColor: const Color(0xFF168C54), padding: const EdgeInsets.symmetric(vertical: 14)),
+            onPressed: _openWhatsApp, icon: const Icon(Icons.chat), label: const Text('Buka WhatsApp & Tinjau Pesan'))),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            onPressed: loadingOfficialData ? null : _loadOfficialData,
+            icon: const Icon(Icons.sync),
+            label: const Text('Perbarui data pesanan & pembayaran terbaru'),
+          ),
+          const SizedBox(height: 8),
+          const Text('PDF resmi tidak dibuat oleh aplikasi. Tautan yang tersedia diambil dari catatan resmi Google Sheets/Drive.', style: TextStyle(fontSize: 11, color: Colors.black54)),
+          const SizedBox(height: 8),
+          const Text('Pesan tidak dikirim otomatis. WhatsApp akan dibuka agar petugas memeriksa pesan lalu menekan tombol Kirim sendiri.', style: TextStyle(fontSize: 11, color: Colors.black54)),
+        ])),
+      ],
+    );
+  }
+}
+
+class InvoiceReceiptScreen extends StatefulWidget {
+  const InvoiceReceiptScreen({super.key});
+
+  @override
+  State<InvoiceReceiptScreen> createState() => _InvoiceReceiptScreenState();
+}
+
+class _InvoiceReceiptScreenState extends State<InvoiceReceiptScreen> {
+  List<Map<String, String>> orders = [];
+  List<Map<String, String>> payments = [];
+  bool loading = true;
+  String? loadError;
+
+  String _cell(Map<String, String> row, List<String> aliases) {
+    String normalize(String value) =>
+        value.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '');
+    for (final alias in aliases) {
+      final target = normalize(alias);
+      for (final entry in row.entries) {
+        if (normalize(entry.key) == target && entry.value.trim().isNotEmpty) {
+          return entry.value.trim();
+        }
+      }
+    }
+    return '';
+  }
+
+  bool _paymentBelongsToInvoice(Map<String, String> payment, String invoice) {
+    final linkedInvoice = _cell(payment, [
+      'No Invoice', 'Nomor Invoice', 'Nomor invoice', 'No. Invoice',
+      'Invoice', 'Invoice Number', 'Nomor Tagihan',
+    ]);
+    if (linkedInvoice.isNotEmpty) return linkedInvoice == invoice;
+    return payment.values.any((value) => value.trim() == invoice);
+  }
+
+  String _documentUrl(Map<String, String> row, List<String> aliases) {
+    final candidates = <String>[
+      _cell(row, aliases),
+      ...row.entries
+          .where((entry) =>
+              RegExp(r'pdf|invoice|kuitansi|kwitansi', caseSensitive: false)
+                  .hasMatch(entry.key))
+          .map((entry) => entry.value),
+      ...row.values,
+    ];
+    final urlPattern = RegExp(r'https?://[^\s<>"]+', caseSensitive: false);
+    for (final candidate in candidates) {
+      final matches = urlPattern.allMatches(candidate.trim());
+      for (final match in matches) {
+        final raw = match.group(0)!.replaceFirst(RegExp(r'[.,;)]+$'), '');
+        final uri = Uri.tryParse(raw);
+        if (uri != null &&
+            (uri.host.toLowerCase() == 'drive.google.com' ||
+             uri.host.toLowerCase().endsWith('.google.com')) &&
+            (uri.path.contains('/file/') || uri.path.contains('/document/') ||
+             uri.queryParameters.containsKey('id'))) {
+          return uri.toString();
+        }
+      }
+      final value = candidate.trim();
+      if (RegExp(r'^[A-Za-z0-9_-]{25,}$').hasMatch(value) &&
+          RegExp(r'pdf|invoice|kuitansi|kwitansi', caseSensitive: false)
+              .hasMatch(aliases.join(' '))) {
+        return 'https://drive.google.com/file/d/$value/view';
+      }
+    }
+    return '';
+  }
+
+  int _money(String value) =>
+      int.tryParse(value.replaceAll(RegExp(r'[^0-9-]'), '')) ?? 0;
+
+  String _rupiah(String value) {
+    final amount = _money(value);
+    return 'Rp ' + amount.toString().replaceAllMapped(
+      RegExp(r'\B(?=(\d{3})+(?!\d))'),
+      (match) => '.',
+    );
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _loadOfficialDocuments();
+  }
+
+  Future<void> _loadOfficialDocuments() async {
+    if (mounted) setState(() {
+      loading = true;
+      loadError = null;
+    });
+    try {
+      final tables = await Future.wait([
+        SheetsReadService.readTable('DATA_PESANAN', forceRefresh: true),
+        SheetsReadService.readTable('DATA_PEMBAYARAN', forceRefresh: true),
+      ]);
+      if (!mounted) return;
+      setState(() {
+        orders = tables[0].where((row) =>
+          _cell(row, ['No Invoice', 'Nomor Invoice', 'Nomor invoice']).isNotEmpty
+        ).toList();
+        // Keep rows even when the form uses a different invoice column heading.
+        payments = tables[1].where((row) =>
+          row.values.any((value) => value.trim().isNotEmpty)
+        ).toList();
+        loading = false;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        loading = false;
+        loadError = error.toString();
+      });
+    }
+  }
+
+  Future<void> _openDocument(String url) async {
+    final uri = Uri.tryParse(url.trim());
+    if (uri == null || !uri.hasScheme ||
+        (uri.scheme != 'https' && uri.scheme != 'http')) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Tautan dokumen resmi belum tersedia.')),
+      );
+      return;
+    }
+    final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    if (!opened && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Dokumen tidak dapat dibuka.')),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => RefreshIndicator(
+    onRefresh: _loadOfficialDocuments,
+    child: ListView(
+      padding: const EdgeInsets.all(18),
+      children: [
+        const _Intro(
+          'Invoice & Kuitansi Resmi',
+          'Data dibaca langsung dari DATA_PESANAN dan DATA_PEMBAYARAN.',
+          Icons.description_outlined,
+        ),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                '${orders.length} invoice • ${payments.length} pembayaran',
+                style: const TextStyle(
+                  color: _darkGold,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 12,
+                ),
+              ),
+            ),
+            IconButton(
+              tooltip: 'Sinkronkan ulang',
+              onPressed: loading ? null : _loadOfficialDocuments,
+              icon: const Icon(Icons.sync),
+            ),
+          ],
+        ),
+        if (loading)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 30),
+            child: Center(child: CircularProgressIndicator()),
+          )
+        else if (loadError != null)
+          _Panel(child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Data resmi belum dapat dibaca.',
+                style: TextStyle(fontWeight: FontWeight.bold, color: _ink),
+              ),
+              const SizedBox(height: 6),
+              Text(loadError!, style: const TextStyle(fontSize: 11, color: Colors.deepOrange)),
+              TextButton.icon(
+                onPressed: _loadOfficialDocuments,
+                icon: const Icon(Icons.refresh),
+                label: const Text('Coba lagi'),
+              ),
+            ],
+          ))
+        else if (orders.isEmpty)
+          const _Empty('Belum ada invoice resmi yang dapat ditampilkan.')
+        else
+          ...orders.map((order) {
+            final invoice = _cell(order, ['No Invoice', 'Nomor Invoice', 'Nomor invoice']);
+            final relatedPayments = payments.where((payment) =>
+              _paymentBelongsToInvoice(payment, invoice)
+            ).toList();
+            final invoicePdf = _documentUrl(order, [
+              'Link Invoice PDF', 'PDF Invoice', 'Link PDF Invoice',
+              'Invoice PDF', 'URL Invoice PDF', 'URL PDF Invoice',
+            ]);
+            final name = _cell(order, ['Nama', 'Nama Pelanggan', 'Nama pelanggan']);
+            final total = _cell(order, ['Total', 'Total Harga', 'Total Tagihan', 'Total harga']);
+            final paid = _cell(order, ['Total Dibayar', 'Total dibayar', 'Total Dibayar Kumulatif']);
+            final remaining = _cell(order, ['Sisa', 'Sisa Tagihan', 'Sisa tagihan']);
+            return Card(
+              color: Colors.white,
+              margin: const EdgeInsets.only(bottom: 13),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+                side: BorderSide(color: _gold.withValues(alpha: .30)),
+              ),
+              child: ExpansionTile(
+                leading: const Icon(Icons.receipt_long_outlined, color: _darkGold),
+                title: Text(name.isEmpty ? invoice : name,
+                  style: const TextStyle(fontWeight: FontWeight.bold, color: _ink)),
+                subtitle: Text(invoice),
+                childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+                children: [
+                  _docLine('Tanggal', _cell(order, ['Tanggal', 'Tanggal Pesanan', 'Tanggal Order', 'Timestamp', 'Cap waktu'])),
+                  _docLine('Total', _rupiah(total), strong: true),
+                  _docLine('Dibayar', _rupiah(paid)),
+                  _docLine('Sisa tagihan', _rupiah(remaining), strong: true),
+                  _docLine('Status', _cell(order, ['Status', 'Status Pembayaran'])),
+                  const Divider(),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text('RIWAYAT KUITANSI RESMI',
+                      style: const TextStyle(color: _darkGold, fontWeight: FontWeight.bold, fontSize: 12)),
+                  ),
+                  if (relatedPayments.isEmpty)
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 8),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text('Belum ada pembayaran tercatat.', style: TextStyle(fontSize: 11, color: Colors.black54)),
+                      ),
+                    )
+                  else
+                    ...relatedPayments.map((payment) {
+                      final receiptPdf = _documentUrl(payment, [
+                        'PDF Kuitansi', 'Link PDF Kuitansi', 'Link Kuitansi', 'Link Kuitansi PDF',
+                        'Kuitansi PDF', 'URL Kuitansi PDF', 'URL PDF Kuitansi',
+                      ]);
+                      return Column(
+                        children: [
+                          _docLine('No. kuitansi', _cell(payment, ['No Kuitansi', 'Nomor Kuitansi', 'Nomor kuitansi'])),
+                          _docLine('Tanggal bayar', _cell(payment, ['Tanggal', 'Tanggal Bayar', 'Tanggal Pembayaran'])),
+                          _docLine('Jumlah', _rupiah(_cell(payment, ['Jumlah Bayar', 'Jumlah Pembayaran', 'Jumlah pembayaran']))),
+                          _docLine('Metode', _cell(payment, ['Metode', 'Metode Pembayaran', 'Metode pembayaran'])),
+                          if (receiptPdf.isNotEmpty)
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: TextButton.icon(
+                                onPressed: () => _openDocument(receiptPdf),
+                                icon: const Icon(Icons.picture_as_pdf_outlined),
+                                label: const Text('Buka kuitansi PDF resmi'),
+                              ),
+                            ),
+                          const Divider(),
+                        ],
+                      );
+                    }),
+                  if (invoicePdf.isNotEmpty)
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton.icon(
+                        style: FilledButton.styleFrom(backgroundColor: _darkGold),
+                        onPressed: () => _openDocument(invoicePdf),
+                        icon: const Icon(Icons.picture_as_pdf_outlined),
+                        label: const Text('Buka invoice PDF resmi'),
+                      ),
+                    )
+                  else
+                    const Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text('Tautan invoice PDF belum tersedia pada baris ini.',
+                        style: TextStyle(fontSize: 11, color: Colors.black54)),
+                    ),
+                ],
+              ),
+            );
+          }),
+      ],
+    ),
+  );
+}
+
+
+
+class OrderStatusScreen extends StatefulWidget {
+  const OrderStatusScreen({super.key});
+
+  @override
+  State<OrderStatusScreen> createState() => _OrderStatusScreenState();
+}
+
+class _OrderStatusScreenState extends State<OrderStatusScreen> {
+  static const _statuses = [
+    'Menunggu diproses',
+    'Sedang dikerjakan',
+    'Siap diambil',
+    'Sudah diserahkan',
+  ];
+  List<Map<String, String>> _orders = [];
+  final Set<String> _savingInvoices = {};
+  bool _loading = true;
+  String? _error;
+  String _query = '';
+
+  String _key(String value) => value.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '');
+
+  String _cell(Map<String, String> row, List<String> aliases) {
+    for (final alias in aliases) {
+      final wanted = _key(alias);
+      for (final entry in row.entries) {
+        if (_key(entry.key) == wanted && entry.value.trim().isNotEmpty) {
+          return entry.value.trim();
+        }
+      }
+    }
+    return '';
+  }
+
+  Future<void> _load() async {
+    if (mounted) setState(() { _loading = true; _error = null; });
+    try {
+      final rows = await SheetsReadService.readTable('DATA_PESANAN', forceRefresh: true);
+      if (!mounted) return;
+      setState(() { _orders = rows; _loading = false; });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() { _error = e.toString(); _loading = false; });
+    }
+  }
+
+  Future<void> _changeStatus(Map<String, String> row, String invoice, String status) async {
+    if (_savingInvoices.contains(invoice)) return;
+    setState(() => _savingInvoices.add(invoice));
+    try {
+      final response = await ApiService.updateOrderStatus(invoice: invoice, status: status);
+      if (!response.isSuccessful) throw Exception(response.errorMessage ?? 'Status gagal disimpan.');
+      SheetsReadService.clearCache('DATA_PESANAN');
+      await _load();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Status $invoice berhasil diperbarui: $status')),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Gagal menyimpan status: $e')),
+      );
+    } finally {
+      if (mounted) setState(() => _savingInvoices.remove(invoice));
+    }
+  }
+
+  Color _statusColor(String status) {
+    if (status == 'Sudah diserahkan') return const Color(0xFF2E7D32);
+    if (status == 'Siap diambil') return const Color(0xFF1565C0);
+    if (status == 'Sedang dikerjakan') return const Color(0xFFB7791F);
+    return _darkGold;
+  }
+
+  @override
+  void initState() { super.initState(); _load(); }
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = _orders.where((row) {
+      final q = _query.trim().toLowerCase();
+      if (q.isEmpty) return true;
+      return row.values.any((value) => value.toLowerCase().contains(q));
+    }).toList().reversed.toList();
+    return RefreshIndicator(
+      onRefresh: _load,
+      color: _darkGold,
+      child: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          const _Intro(
+            'Status Pesanan',
+            'Pantau proses setiap pesanan dan perbarui tahap pengerjaannya. Perubahan tersimpan ke Google Sheets.',
+            Icons.track_changes_outlined,
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            onChanged: (value) => setState(() => _query = value),
+            decoration: const InputDecoration(
+              prefixIcon: Icon(Icons.search),
+              hintText: 'Cari nomor invoice atau nama pelanggan',
+            ),
+          ),
+          const SizedBox(height: 12),
+          if (_loading)
+            const Padding(
+              padding: EdgeInsets.all(32),
+              child: Center(child: CircularProgressIndicator(color: _darkGold)),
+            )
+          else if (_error != null)
+            _Panel(child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('Data status belum dapat dimuat.'),
+                const SizedBox(height: 6),
+                Text(_error!, style: const TextStyle(fontSize: 11, color: Colors.black54)),
+                TextButton.icon(onPressed: _load, icon: const Icon(Icons.refresh), label: const Text('Coba lagi')),
+              ],
+            ))
+          else if (rows.isEmpty)
+            const _Empty('Belum ada pesanan yang cocok dengan pencarian.')
+          else
+            ...rows.map((row) {
+              final invoice = _cell(row, ['No Invoice', 'Nomor Invoice', 'No. Invoice', 'Invoice', 'Nomor Tagihan']);
+              if (invoice.isEmpty) return const SizedBox.shrink();
+              final name = _cell(row, ['Nama', 'Nama Pelanggan', 'Nama pelanggan', 'Pelanggan']);
+              final phone = _cell(row, ['Nomor HP / WhatsApp', 'No HP', 'Nomor HP', 'WhatsApp']);
+              final date = _cell(row, ['Cap waktu', 'Tanggal', 'Tanggal Pesanan']);
+              final savedStatus = _cell(row, ['Status Pengerjaan']);
+              final status = _statuses.contains(savedStatus) ? savedStatus : _statuses.first;
+              final remaining = _cell(row, ['Sisa', 'Sisa Tagihan', 'Sisa Pembayaran']);
+              return Card(
+                color: Colors.white,
+                elevation: 0,
+                margin: const EdgeInsets.only(bottom: 10),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  side: BorderSide(color: _gold.withValues(alpha: .25)),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(children: [
+                        const Icon(Icons.receipt_long_outlined, color: _darkGold),
+                        const SizedBox(width: 8),
+                        Expanded(child: Text(invoice, style: const TextStyle(fontWeight: FontWeight.w800, color: _ink))),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                          decoration: BoxDecoration(
+                            color: _statusColor(status).withValues(alpha: .10),
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Text(status, style: TextStyle(color: _statusColor(status), fontSize: 10, fontWeight: FontWeight.w700)),
+                        ),
+                      ]),
+                      const SizedBox(height: 8),
+                      Text(name.isEmpty ? 'Nama pelanggan tidak tersedia' : name, style: const TextStyle(fontWeight: FontWeight.w700)),
+                      if (phone.isNotEmpty || date.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 3),
+                          child: Text([phone, date].where((v) => v.isNotEmpty).join(' • '), style: const TextStyle(fontSize: 11, color: Colors.black54)),
+                        ),
+                      if (remaining.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 3),
+                          child: Text('Sisa tagihan: $remaining', style: const TextStyle(fontSize: 11, color: Colors.black54)),
+                        ),
+                      const Divider(height: 20),
+                      DropdownButtonFormField<String>(
+  dropdownColor: const Color(0xFFFFFCF7),
+  style: const TextStyle(color: Color(0xFF191919), fontSize: 14, fontWeight: FontWeight.w600),
+                        value: status,
+                        isExpanded: true,
+                        decoration: const InputDecoration(
+                          labelText: 'Perbarui status pengerjaan',
+                          contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                        ),
+                        items: _statuses.map((value) => DropdownMenuItem(value: value, child: Text(value))).toList(),
+                        onChanged: _savingInvoices.contains(invoice) ? null : (value) {
+                          if (value != null && value != status) _changeStatus(row, invoice, value);
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }),
+          const SizedBox(height: 12),
+          const Text('Catatan: status pengerjaan disimpan pada kolom tambahan “Status Pengerjaan” di DATA_PESANAN. Kolom dan data transaksi yang sudah ada tidak diubah.',
+            style: TextStyle(fontSize: 11, color: Colors.black54)),
+        ],
+      ),
+    );
+  }
+}
+
+
+class SettingsScreen extends StatefulWidget {
+  final ThemeMode themeMode;
+  final ValueChanged<ThemeMode> onThemeModeChanged;
+  const SettingsScreen({super.key, required this.themeMode, required this.onThemeModeChanged});
+
+  @override
+  State<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends State<SettingsScreen> {
+  bool _documentNotifications = true;
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() {
+      _documentNotifications = prefs.getBool('ol_document_notifications_enabled') ?? true;
+      _loading = false;
+    });
+  }
+
+  Future<void> _setNotifications(bool value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('ol_document_notifications_enabled', value);
+    if (mounted) setState(() => _documentNotifications = value);
+  }
+
+  String _themeLabel(ThemeMode mode) {
+    switch (mode) {
+      case ThemeMode.light: return 'Terang';
+      case ThemeMode.dark: return 'Gelap';
+      case ThemeMode.system: return 'Ikuti perangkat';
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => ListView(
+    padding: const EdgeInsets.all(16),
+    children: [
+      const _Intro(
+        'Pengaturan Aplikasi',
+        'Atur tampilan dan preferensi OPTIK LENTERA. Pengaturan transaksi dan koneksi data tetap terpisah.',
+        Icons.settings_outlined,
+      ),
+      const SizedBox(height: 12),
+      _Panel(child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('Tampilan aplikasi', style: TextStyle(fontWeight: FontWeight.w800, color: _ink)),
+          const SizedBox(height: 8),
+          DropdownButtonFormField<ThemeMode>(
+  dropdownColor: const Color(0xFFFFFCF7),
+  style: const TextStyle(color: Color(0xFF191919), fontSize: 14, fontWeight: FontWeight.w600),
+            value: widget.themeMode,
+            decoration: const InputDecoration(labelText: 'Tema'),
+            items: ThemeMode.values.map((mode) => DropdownMenuItem(value: mode, child: Text(_themeLabel(mode)))).toList(),
+            onChanged: (mode) { if (mode != null) widget.onThemeModeChanged(mode); },
+          ),
+          const SizedBox(height: 8),
+          const Text('Pilihan tema disimpan dan diterapkan ke aplikasi.', style: TextStyle(fontSize: 11, color: Colors.black54)),
+        ],
+      )),
+      const SizedBox(height: 10),
+      _Panel(child: SwitchListTile.adaptive(
+        contentPadding: EdgeInsets.zero,
+        value: _documentNotifications,
+        onChanged: _loading ? null : _setNotifications,
+        activeColor: _darkGold,
+        title: const Text('Notifikasi dokumen', style: TextStyle(fontWeight: FontWeight.w700)),
+        subtitle: const Text('Aktifkan indikator dokumen invoice dan kuitansi baru.', style: TextStyle(fontSize: 11)),
+      )),
+      const SizedBox(height: 10),
+      _Panel(child: const Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Tentang OPTIK LENTERA', style: TextStyle(fontWeight: FontWeight.w800, color: _ink)),
+          SizedBox(height: 8),
+          Text('Aplikasi operasional OPTIK LENTERA', style: TextStyle(fontSize: 12)),
+          Text('Data transaksi tersimpan melalui Google Sheets dan Apps Script.', style: TextStyle(fontSize: 11, color: Colors.black54)),
+          Text('Versi fitur dapat diperbarui melalui pembaruan aplikasi.', style: TextStyle(fontSize: 11, color: Colors.black54)),
+        ],
+      )),
+    ],
+  );
+}
+
+class _DocumentNotice {
+  final String id, type, title, detail, url;
+  const _DocumentNotice({required this.id, required this.type, required this.title, required this.detail, required this.url});
+}
+
+class DocumentNotificationsScreen extends StatefulWidget {
+  final Set<String> initialReadIds;
+  final Set<String> initialDismissedIds;
+  final Map<String, String> initialStatuses;
+  final ValueChanged<Set<String>>? onRead;
+  final ValueChanged<Set<String>>? onDismissed;
+  final ValueChanged<Map<String, String>>? onStatusChanged;
+  const DocumentNotificationsScreen({
+    super.key,
+    this.initialReadIds = const <String>{},
+    this.initialDismissedIds = const <String>{},
+    this.initialStatuses = const <String, String>{},
+    this.onRead,
+    this.onDismissed,
+    this.onStatusChanged,
+  });
+  @override
+  State<DocumentNotificationsScreen> createState() => _DocumentNotificationsScreenState();
+}
+
+class _DocumentNotificationsScreenState extends State<DocumentNotificationsScreen> {
+  List<_DocumentNotice> _notices = [];
+  Map<String, String> _statuses = {};
+  Set<String> _readIds = {};
+  Set<String> _dismissedIds = {};
+  final Set<String> _selectedIds = {};
+  bool _loading = true;
+  String? _error;
+
+  String _key(String value) => value.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '');
+  String _cell(Map<String, String> row, List<String> aliases) {
+    for (final alias in aliases) {
+      final target = _key(alias);
+      for (final entry in row.entries) {
+        if (_key(entry.key) == target && entry.value.trim().isNotEmpty) return entry.value.trim();
+      }
+    }
+    return '';
+  }
+
+  String _url(Map<String, String> row, List<String> aliases) {
+    final candidates = <String>[
+      _cell(row, aliases),
+      ...row.entries.where((e) => RegExp(r'pdf|invoice|kuitansi|kwitansi', caseSensitive: false).hasMatch(e.key)).map((e) => e.value),
+    ];
+    final pattern = RegExp(r'https?://[^\s<>"\x27]+', caseSensitive: false);
+    for (final candidate in candidates) {
+      for (final match in pattern.allMatches(candidate.trim())) {
+        final raw = match.group(0)!.replaceFirst(RegExp(r'[.,;)]+$'), '');
+        final uri = Uri.tryParse(raw);
+        if (uri != null && uri.scheme == 'https' &&
+            (uri.host == 'drive.google.com' || uri.host.endsWith('.google.com')) &&
+            (uri.path.contains('/file/') || uri.path.contains('/document/') || uri.queryParameters.containsKey('id'))) {
+          return uri.toString();
+        }
+      }
+    }
+    return '';
+  }
+
+  @override
+  void initState() { super.initState(); _load(); }
+
+  Future<void> _load() async {
+    if (mounted) setState(() { _loading = true; _error = null; });
+    try {
+      final statuses = Map<String, String>.from(widget.initialStatuses);
+      final readIds = Set<String>.from(widget.initialReadIds);
+      final dismissedIds = Set<String>.from(widget.initialDismissedIds);
+      final tables = await Future.wait([
+        SheetsReadService.readTable('DATA_PESANAN', forceRefresh: true),
+        SheetsReadService.readTable('DATA_PEMBAYARAN', forceRefresh: true),
+      ]);
+      final notices = <_DocumentNotice>[];
+      for (final order in tables[0]) {
+        final invoice = _cell(order, ['No Invoice', 'Nomor Invoice', 'No. Invoice', 'Invoice', 'Nomor Tagihan']);
+        if (invoice.isEmpty) continue;
+        final url = _url(order, ['Link Invoice PDF', 'PDF Invoice', 'Link PDF Invoice', 'Invoice PDF', 'URL Invoice PDF']);
+        if (url.isEmpty) continue;
+        final name = _cell(order, ['Nama', 'Nama Pelanggan', 'Nama pelanggan']);
+        notices.add(_DocumentNotice(id: 'invoice:' + invoice, type: 'Invoice',
+          title: name.isEmpty ? invoice : name, detail: invoice, url: url));
+      }
+      for (final payment in tables[1]) {
+        final receipt = _cell(payment, ['No Kuitansi', 'Nomor Kuitansi', 'Nomor kuitansi']);
+        final invoice = _cell(payment, ['No Invoice', 'Nomor Invoice', 'No. Invoice', 'Invoice']);
+        final url = _url(payment, ['PDF Kuitansi', 'Link PDF Kuitansi', 'Link Kuitansi', 'Link Kuitansi PDF', 'Kuitansi PDF', 'URL Kuitansi PDF']);
+        if (url.isEmpty) continue;
+        final id = receipt.isNotEmpty ? receipt : invoice + '_' + _cell(payment, ['Tanggal', 'Tanggal Bayar', 'Tanggal Pembayaran']) + '_' + _cell(payment, ['Jumlah Bayar', 'Jumlah Pembayaran']);
+        if (id.replaceAll('_', '').isEmpty) continue;
+        notices.add(_DocumentNotice(id: 'receipt:' + id, type: 'Kuitansi',
+          title: receipt.isEmpty ? (invoice.isEmpty ? 'Kuitansi pembayaran' : invoice) : receipt,
+          detail: invoice.isEmpty ? 'Dokumen pembayaran resmi' : 'Invoice ' + invoice, url: url));
+      }
+      if (!mounted) return;
+      setState(() {
+        _notices = notices;
+        _statuses = statuses;
+        _readIds = readIds;
+        _dismissedIds = dismissedIds;
+        _selectedIds.clear();
+        _loading = false;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() { _error = error.toString(); _loading = false; });
+    }
+  }
+
+  Future<void> _setStatus(_DocumentNotice notice, String status) async {
+    final next = Map<String, String>.from(_statuses)..[notice.id] = status;
+    if (mounted) setState(() => _statuses = next);
+    widget.onStatusChanged?.call(next);
+  }
+
+  Future<void> _markRead(_DocumentNotice notice) async {
+    if (_readIds.contains(notice.id)) return;
+    final next = Set<String>.from(_readIds)..add(notice.id);
+    if (mounted) setState(() => _readIds = next);
+    widget.onRead?.call(next);
+  }
+
+  void _dismissSelected() {
+    if (_selectedIds.isEmpty) return;
+    final next = <String>{..._dismissedIds, ..._selectedIds};
+    setState(() { _dismissedIds = next; _selectedIds.clear(); });
+    widget.onDismissed?.call(next);
+  }
+
+  void _dismissOne(_DocumentNotice notice) {
+    final next = <String>{..._dismissedIds, notice.id};
+    setState(() => _dismissedIds = next);
+    widget.onDismissed?.call(next);
+  }
+
+  void _dismissAllRead() {
+    final ids = _notices.where((n) => _readIds.contains(n.id)).map((n) => n.id).toSet();
+    if (ids.isEmpty) return;
+    final next = <String>{..._dismissedIds, ...ids};
+    setState(() { _dismissedIds = next; _selectedIds.removeAll(ids); });
+    widget.onDismissed?.call(next);
+  }
+
+  Future<void> _open(_DocumentNotice notice) async {
+    final uri = Uri.tryParse(notice.url);
+    var opened = false;
+    try {
+      opened = uri != null &&
+          await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (_) {
+      opened = false;
+    }
+    if (opened) {
+      await _markRead(notice);
+    } else {
+      await _setStatus(notice, 'review');
+    }
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(opened
+      ? 'Tautan dibuka. Periksa PDF; tandai terkirim hanya setelah WhatsApp benar-benar dikirim.'
+      : 'Tautan gagal dibuka. Dokumen perlu diperiksa.')));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final visibleNotices = _notices.where((n) => !_dismissedIds.contains(n.id)).toList();
+    final pending = visibleNotices.where((n) => _statuses[n.id] != 'sent').length;
+    final unread = visibleNotices.where((n) => !_readIds.contains(n.id)).length;
+    return RefreshIndicator(
+      onRefresh: _load,
+      child: ListView(padding: const EdgeInsets.all(18), children: [
+        const _Intro('Notifikasi Dokumen', 'Pengingat dari tautan PDF resmi pada Google Sheets. Pengiriman WhatsApp tetap manual.', Icons.notifications_active_outlined),
+        const SizedBox(height: 12),
+        Row(children: [
+          Expanded(child: Text('$unread belum dibaca · $pending dokumen perlu ditindaklanjuti', style: const TextStyle(color: _darkGold, fontWeight: FontWeight.w700))),
+          if (_selectedIds.isNotEmpty)
+            TextButton.icon(onPressed: _dismissSelected, icon: const Icon(Icons.delete_outline), label: const Text('Hapus pilihan')),
+          IconButton(onPressed: _loading ? null : _load, tooltip: 'Segarkan', icon: const Icon(Icons.sync)),
+        ]),
+        if (_loading) const Padding(padding: EdgeInsets.all(28), child: Center(child: CircularProgressIndicator()))
+        else if (_error != null) _Panel(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Text('Data notifikasi belum dapat dibaca.'),
+          Text(_error!, style: const TextStyle(fontSize: 11, color: Colors.deepOrange)),
+          TextButton.icon(onPressed: _load, icon: const Icon(Icons.refresh), label: const Text('Coba lagi')),
+        ]))
+        else if (visibleNotices.isEmpty)
+          _Empty(_notices.isEmpty
+            ? 'Belum ada tautan PDF invoice atau kuitansi resmi pada data yang terbaca.'
+            : 'Semua notifikasi sudah disembunyikan dari daftar APK.')
+        else ...[
+          if (visibleNotices.any((n) => _readIds.contains(n.id)))
+            Align(alignment: Alignment.centerRight, child: TextButton.icon(
+              onPressed: _dismissAllRead,
+              icon: const Icon(Icons.delete_sweep_outlined),
+              label: const Text('Hapus semua yang sudah dibaca'),
+            )),
+          ...visibleNotices.map((notice) {
+          final status = _statuses[notice.id] ?? 'ready';
+          final sent = status == 'sent';
+          final review = status == 'review';
+          return Card(color: Colors.white, margin: const EdgeInsets.only(bottom: 10), child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                Checkbox(
+                  value: _selectedIds.contains(notice.id),
+                  onChanged: (checked) => setState(() {
+                    if (checked == true) { _selectedIds.add(notice.id); }
+                    else { _selectedIds.remove(notice.id); }
+                  }),
+                  visualDensity: VisualDensity.compact,
+                ),
+                Icon(notice.type == 'Invoice' ? Icons.receipt_long_outlined : Icons.payments_outlined, color: _darkGold),
+                const SizedBox(width: 7),
+                Expanded(child: Text(notice.type + ' • ' + notice.title, style: const TextStyle(fontWeight: FontWeight.bold, color: _ink))),
+                if (!_readIds.contains(notice.id))
+                  Container(
+                    width: 8,
+                    height: 8,
+                    margin: const EdgeInsets.only(right: 7),
+                    decoration: const BoxDecoration(color: Color(0xFFE53935), shape: BoxShape.circle),
+                  ),
+                Text(!_readIds.contains(notice.id) ? 'Baru' : sent ? 'Terkirim' : review ? 'Perlu cek' : 'Siap ditinjau',
+                  style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: sent ? Colors.green : review ? Colors.deepOrange : _darkGold)),
+              ]),
+              const SizedBox(height: 5),
+              Text(notice.detail, style: const TextStyle(fontSize: 11, color: Colors.black54)),
+              const SizedBox(height: 9),
+              Wrap(spacing: 8, runSpacing: 4, children: [
+                OutlinedButton.icon(onPressed: () => _open(notice), icon: const Icon(Icons.picture_as_pdf_outlined), label: const Text('Periksa PDF')),
+                if (!sent) TextButton.icon(onPressed: () => _setStatus(notice, 'sent'),
+                  icon: const Icon(Icons.check_circle_outline), label: const Text('Tandai terkirim'))
+                else TextButton.icon(onPressed: () => _setStatus(notice, 'ready'),
+                  icon: const Icon(Icons.undo), label: const Text('Batalkan status')),
+                IconButton(
+                  tooltip: 'Hapus dari daftar APK',
+                  onPressed: () => _dismissOne(notice),
+                  icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
+                ),
+              ]),
+              if (!sent) const Text('Status terkirim hanya dicatat setelah petugas mengirim sendiri melalui WhatsApp.',
+                style: TextStyle(fontSize: 10, color: Colors.black45)),
+            ]),
+          ));
+          }),
+        ],
+      ]),
+    );
+  }}
+
+
+Widget _docLine(String label, String value, {bool strong = false}) => Padding(
+  padding: const EdgeInsets.symmetric(vertical: 3),
+  child: Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      SizedBox(width: 112, child: Text(label, style: TextStyle(fontSize: 11, fontWeight: strong ? FontWeight.bold : FontWeight.normal, color: _ink))),
+      const Text(': ', style: TextStyle(fontSize: 11)),
+      Expanded(child: Text(value, textAlign: TextAlign.right, style: TextStyle(fontSize: 11, fontWeight: strong ? FontWeight.bold : FontWeight.normal, color: strong ? _darkGold : _ink))),
+    ],
+  ),
+);
+
+), '');
+      final uri = Uri.tryParse(raw);
+      if (uri == null || uri.scheme != 'https') continue;
+      if (uri.host == 'script.google.com' ||
+          uri.host == 'optik-lentera.pages.dev') {
+        return uri.toString();
+      }
+    }
+    return '';
+  }
+
   void _buildMessage() {
     final customer = selectedCustomer;
     final order = selectedOfficialOrder;
@@ -2152,7 +3309,9 @@ class _WhatsAppCenterScreenState extends State<WhatsAppCenterScreen> with Widget
       'PDF Kuitansi', 'Link PDF Kuitansi', 'Link Kuitansi', 'Link Kuitansi PDF', 'Kuitansi PDF',
     ]);
     final prescriptionPdf = _prescriptionPdfForOrder(order);
+    final trackingUrl = _trackingUrlForOrder(order);
     final documentLinks =
+        (trackingUrl.isEmpty ? '' : '\nLacak status pesanan Anda: ' + trackingUrl) +
         (prescriptionPdf.isEmpty ? '' : '\nPDF Resep Pemeriksaan: ' + prescriptionPdf) +
         (invoicePdf.isEmpty ? '' : '\nPDF Invoice: ' + invoicePdf) +
         (receiptPdf.isEmpty ? '' : '\nPDF Kuitansi: ' + receiptPdf);
