@@ -348,6 +348,25 @@ document.getElementById("trackForm").addEventListener("submit",event=>{
  showTrackMessage("Menghubungkan ke data pesanan OPTIK LENTERA…");
  requestOrderTracking(invoice,phone);
 });
+
+ // Jika pelanggan datang dari tautan WhatsApp, isi data dan cek otomatis
+ // di halaman tracking website OPTIK LENTERA.
+ const trackingParams=new URLSearchParams(window.location.search);
+ const trackingInvoice=(trackingParams.get("invoice")||"").trim();
+ const trackingPhone=(trackingParams.get("phone")||"").trim();
+ if(trackingInvoice&&trackingPhone){
+  document.getElementById("trackInvoice").value=trackingInvoice;
+  document.getElementById("trackPhone").value=trackingPhone;
+  setTimeout(()=>{
+   document.getElementById("tracking").scrollIntoView({behavior:"smooth",block:"start"});
+   const button=document.getElementById("trackSubmit");
+   button.disabled=true;
+   button.textContent="MEMERIKSA…";
+   showTrackMessage("Memuat status pesanan OPTIK LENTERA…");
+   requestOrderTracking(trackingInvoice,trackingPhone);
+  },350);
+ }
+
 document.getElementById("year").textContent=new Date().getFullYear();
 const waBase="https://wa.me/"+(window.OL_WHATSAPP_NUMBER||"6285893128257");
 ["heroWhatsApp","trackWhatsApp"].forEach(id=>{const el=document.getElementById(id);if(el)el.href=waBase+(id==="trackWhatsApp"?"?text="+encodeURIComponent("Halo OPTIK LENTERA, saya ingin menanyakan status pesanan."): "")});
