@@ -296,7 +296,10 @@ function showInspiration(){const q=document.getElementById("dailyQuote");if(q)q.
 document.getElementById("nextQuote")?.addEventListener("click",()=>{quoteIndex=(quoteIndex+1)%inspirationQuotes.length;showInspiration()});
 showInspiration();
 
-document.getElementById("year").textContent=new Date().getFullYear();\nconst waBase="https://wa.me/"+(window.OL_WHATSAPP_NUMBER||"6285893128257");\n["heroWhatsApp","trackWhatsApp"].forEach(id=>{const el=document.getElementById(id);if(el)el.href=waBase+(id==="trackWhatsApp"?"?text="+encodeURIComponent("Halo OPTIK LENTERA, saya ingin menanyakan status pesanan."): "")});\nrenderProducts();loadLiveCatalog();
+document.getElementById("year").textContent=new Date().getFullYear();
+const waBase="https://wa.me/"+(window.OL_WHATSAPP_NUMBER||"6285893128257");
+["heroWhatsApp","trackWhatsApp"].forEach(id=>{const el=document.getElementById(id);if(el)el.href=waBase+(id==="trackWhatsApp"?"?text="+encodeURIComponent("Halo OPTIK LENTERA, saya ingin menanyakan status pesanan."): "")});
+renderProducts();loadLiveCatalog();
 </script>
 
 <nav class="mobileDock" aria-label="Navigasi cepat">
