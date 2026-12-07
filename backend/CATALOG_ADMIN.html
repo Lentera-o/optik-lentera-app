@@ -21,8 +21,24 @@ function call(name,...args){return new Promise((resolve,reject)=>google.script.r
 async function login(){const p=$('pin').value;$('loginStatus').textContent='Memeriksa akses...';try{if(!await call('catalogAdminLogin',p))throw new Error('PIN admin salah atau belum disetel.');pinValue=p;$('login').classList.add('hidden');$('app').classList.remove('hidden');await load()}catch(e){$('loginStatus').textContent=e.message}}
 async function load(){try{items=await call('catalogAdminList',pinValue);render()}catch(e){$('listStatus').textContent=e.message}}
 function money(n){return 'Rp '+Number(n||0).toLocaleString('id-ID')}
-function render(){$('list').innerHTML=items.length?items.map(p=>'<div class="product"><img src="'+(p.imageUrl||'')+'" alt="" onerror="this.style.visibility=\'hidden\'"><div class="info"><strong>'+esc(p.name)+'</strong><small>'+esc(p.category)+' · '+money(p.price)+' · '+esc(p.status)+'</small></div><div class="actions"><button class="btn secondary" onclick="edit(\''+p.id+'\')">Edit</button><button class="btn secondary" onclick="toggle(\''+p.id+'\')">'+(p.status==='Tampil'?'Sembunyikan':'Tampilkan')+'</button><button class="btn danger" onclick="removeProduct(\''+p.id+'\')">Hapus</button></div></div>').join(''):'<p class="muted">Belum ada produk. Tekan Tambah Produk untuk mulai mengisi katalog.</p>'}
-function esc(s){return String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function render(){
+ const list=$('list');list.replaceChildren();
+ if(!items.length){const empty=document.createElement('p');empty.className='muted';empty.textContent='Belum ada produk. Tekan Tambah Produk untuk mulai mengisi katalog.';list.appendChild(empty);return}
+ items.forEach(p=>{
+  const row=document.createElement('div');row.className='product';
+  const img=document.createElement('img');img.alt='';const image=safeImageUrl(p.imageUrl);if(image)img.src=image;else img.hidden=true;img.onerror=()=>{img.hidden=true};
+  const info=document.createElement('div');info.className='info';
+  const name=document.createElement('strong');name.textContent=String(p.name||'');
+  const meta=document.createElement('small');meta.textContent=String(p.category||'')+' · '+money(p.price)+' · '+String(p.status||'');
+  info.append(name,meta);
+  const actions=document.createElement('div');actions.className='actions';
+  const editBtn=document.createElement('button');editBtn.className='btn secondary';editBtn.textContent='Edit';editBtn.addEventListener('click',()=>edit(p.id));
+  const toggleBtn=document.createElement('button');toggleBtn.className='btn secondary';toggleBtn.textContent=p.status==='Tampil'?'Sembunyikan':'Tampilkan';toggleBtn.addEventListener('click',()=>toggle(p.id));
+  const deleteBtn=document.createElement('button');deleteBtn.className='btn danger';deleteBtn.textContent='Hapus';deleteBtn.addEventListener('click',()=>removeProduct(p.id));
+  actions.append(editBtn,toggleBtn,deleteBtn);row.append(img,info,actions);list.appendChild(row);
+ });
+}
+function safeImageUrl(value){try{const u=new URL(String(value||''),window.location.href);return u.protocol==='https:'||u.protocol==='http:'?u.href:''}}
 function newProduct(){$('id').value='';$('name').value='';$('category').value='Frame';$('price').value='';$('status').value='Tampil';$('description').value='';$('photo').value='';$('preview').classList.add('hidden');currentImageUrl='';currentImageFileId='';$('formTitle').textContent='Tambah produk';$('saveStatus').textContent=''}
 function edit(id){const p=items.find(x=>x.id===id);if(!p)return;$('id').value=p.id;$('name').value=p.name;$('category').value=p.category;$('price').value=p.price;$('status').value=p.status;$('description').value=p.description;$('photo').value='';currentImageUrl=p.imageUrl;currentImageFileId=p.imageFileId;$('formTitle').textContent='Edit produk';if(p.imageUrl){$('preview').src=p.imageUrl;$('preview').classList.remove('hidden')}else $('preview').classList.add('hidden');$('editor').scrollIntoView({behavior:'smooth'})}
 $('photo').addEventListener('change',()=>{const f=$('photo').files[0];if(!f)return;if(f.size>2*1024*1024){$('saveStatus').textContent='Foto maksimal 2 MB.';$('photo').value='';return}const r=new FileReader();r.onload=()=>{$('preview').src=r.result;$('preview').classList.remove('hidden')};r.readAsDataURL(f)});
