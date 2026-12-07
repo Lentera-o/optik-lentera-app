@@ -18,7 +18,7 @@
 
 const OL_CATALOG_SHEET_PROP = 'OL_CATALOG_SPREADSHEET_ID';
 const OL_CATALOG_FOLDER_PROP = 'OL_CATALOG_DRIVE_FOLDER_ID';
-const OL_CATALOG_HEADERS = ['ID','Nama Produk','Kategori','Deskripsi','Harga','Foto URL','Foto File ID','Status','Diperbarui'];
+const OL_CATALOG_HEADERS = ['ID','Nama Produk','Kategori','Deskripsi','Harga','Foto URL','Foto File ID','Status','Diperbarui','Galeri Foto JSON'];
 
 function doGet(e) {
   const params = (e && e.parameter) || {};
@@ -54,6 +54,7 @@ function olCatalogPublic_() {
       id:String(o.ID || ''), name:String(o['Nama Produk'] || ''),
       category:String(o.Kategori || ''), description:String(o.Deskripsi || ''),
       price:Number(o.Harga || 0), imageUrl:olCatalogImageUrl_(String(o['Foto File ID'] || ''), String(o['Foto URL'] || '')),
+      imageUrls:olCatalogParseGallery_(o['Galeri Foto JSON'], olCatalogImageUrl_(String(o['Foto File ID'] || ''), String(o['Foto URL'] || ''))),
       updatedAt:o.Diperbarui || ''
     };
   });
@@ -73,6 +74,7 @@ function catalogAdminList(pin) {
     id:String(r[0]), name:String(r[1] || ''), category:String(r[2] || ''),
     description:String(r[3] || ''), price:Number(r[4] || 0),
     imageUrl:olCatalogImageUrl_(String(r[6] || ''), String(r[5] || '')), imageFileId:String(r[6] || ''),
+    imageUrls:olCatalogParseGallery_(r[9], olCatalogImageUrl_(String(r[6] || ''), String(r[5] || ''))),
     status:String(r[7] || 'Tampil'), updatedAt:r[8] instanceof Date ? r[8].toISOString() : String(r[8] || '')
   }));
 }
@@ -92,6 +94,8 @@ function catalogAdminSave(pin, product) {
   if (!id) id = Utilities.getUuid();
   let imageUrl = String(product.imageUrl || '');
   let imageFileId = String(product.imageFileId || '');
+  let gallery = Array.isArray(product.imageUrls) ? product.imageUrls.slice(0,5).map(String) : [];
+  let galleryFileIds = Array.isArray(product.imageFileIds) ? product.imageFileIds.slice(0,5).map(String) : [];
   if (product.imageDataUrl) {
     const match = String(product.imageDataUrl).match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
     if (!match) throw new Error('Foto harus JPG, PNG, atau WEBP.');
@@ -103,9 +107,30 @@ function catalogAdminSave(pin, product) {
     file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
     imageUrl = olCatalogImageUrl_(file.getId(), '');
     imageFileId = file.getId();
+    gallery = [imageUrl];
+    galleryFileIds = [imageFileId];
   }
+  if (Array.isArray(product.imageDataUrls)) {
+    gallery = [];
+    galleryFileIds = [];
+    product.imageDataUrls.slice(0,5).forEach((dataUrl, index) => {
+      const match = String(dataUrl).match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
+      if (!match) throw new Error('Foto ke-' + (index+1) + ' harus JPG, PNG, atau WEBP.');
+      const bytes = Utilities.base64Decode(match[2]);
+      if (bytes.length > 2 * 1024 * 1024) throw new Error('Setiap foto maksimal 2 MB.');
+      const ext = match[1] === 'image/png' ? 'png' : (match[1] === 'image/webp' ? 'webp' : 'jpg');
+      const file = olCatalogFolder_().createFile(Utilities.newBlob(bytes, match[1], id + '-' + (index+1) + '.' + ext));
+      file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+      gallery.push(olCatalogImageUrl_(file.getId(), ''));
+      galleryFileIds.push(file.getId());
+    });
+    imageUrl = gallery[0] || '';
+    imageFileId = galleryFileIds[0] || '';
+  }
+  if (!gallery.length && imageUrl) gallery = [imageUrl];
+  if (!galleryFileIds.length && imageFileId) galleryFileIds = [imageFileId];
   const record = [id,name,category,description,price,imageUrl,imageFileId,
-    String(product.status || 'Tampil') === 'Sembunyi' ? 'Sembunyi' : 'Tampil',new Date()];
+    String(product.status || 'Tampil') === 'Sembunyi' ? 'Sembunyi' : 'Tampil',new Date(),JSON.stringify(gallery)];
   if (row > 0) sh.getRange(row,1,1,record.length).setValues([record]);
   else sh.appendRow(record);
   return {ok:true,id:id};
@@ -142,6 +167,15 @@ function catalogAdminDelete(pin, id) {
  * Prefer the stored file ID so older catalogue rows are repaired on read,
  * even if their saved URL used the less reliable uc?export=view format.
  */
+function olCatalogParseGallery_(raw, fallbackUrl) {
+  let list = [];
+  try { list = JSON.parse(String(raw || '[]')); } catch (e) {}
+  if (!Array.isArray(list)) list = [];
+  list = list.map(String).filter(Boolean).slice(0,5);
+  if (!list.length && fallbackUrl) list = [fallbackUrl];
+  return list;
+}
+
 function olCatalogImageUrl_(fileId, fallbackUrl) {
   let id = String(fileId || '').trim();
   if (!id && fallbackUrl) {
