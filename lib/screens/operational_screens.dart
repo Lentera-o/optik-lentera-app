@@ -455,8 +455,7 @@ class _WhatsAppCenterScreenState extends State<WhatsAppCenterScreen> {
           'invoice': order.invoiceNumber.trim(),
           'phone': _phoneForWhatsApp(order.customer.phone),
         },
-        'tracking',
-      ).toString();
+      ).replace(fragment: 'tracking').toString();
       message.text = message.text.trimRight() +
           '\n\nPantau status pesanan Anda melalui tautan berikut:\n' +
           trackingUrl;
