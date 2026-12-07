@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#11110f">
+<link rel="icon" type="image/jpeg" href="https://raw.githubusercontent.com/Lentera-o/optik-lentera-app/feature/landing-page/assets/optik_lentera_launcher.jpg">
+<meta name="description" content="OPTIK LENTERA — pilihan eyewear, layanan optik, dan informasi pesanan. Jelas lihatnya, jelas rejekinya.">
+<title>OPTIK LENTERA — Jelas Lihatnya, Jelas Rejekinya</title>
+<style>
+:root{--ink:#11110f;--ink2:#191916;--gold:#c9a85e;--gold2:#e8d39a;--cream:#f5f1e8;--paper:#fffdf8;--muted:#8b877d;--line:rgba(201,168,94,.23);--serif:Georgia,'Times New Roman',serif;--sans:Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--sans);line-height:1.55}a{color:inherit;text-decoration:none}button,input{font:inherit}.wrap{width:min(1160px,calc(100% - 40px));margin:auto}.topline{background:#0d0d0c;color:#d8c99e;font-size:12px;letter-spacing:.12em;text-align:center;padding:9px 14px}.nav{position:sticky;top:0;z-index:20;background:rgba(17,17,15,.96);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}.navin{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:22px}.brand{display:flex;align-items:center;gap:12px;color:#fff}.brandmark{width:42px;height:42px;border:1px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--gold2);font-family:var(--serif);font-size:21px}.brandname{font-family:var(--serif);font-size:18px;letter-spacing:.13em}.brandtag{display:block;color:#aaa18b;font-size:9px;letter-spacing:.18em;margin-top:1px}.navlinks{display:flex;align-items:center;gap:27px;color:#e9e4d8;font-size:13px}.navlinks a:hover{color:var(--gold2)}.navcta,.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:12px 18px;border:1px solid var(--gold);border-radius:3px;background:var(--gold);color:#171510;font-weight:700;font-size:12px;letter-spacing:.06em;cursor:pointer;transition:.2s}.navcta:hover,.btn:hover{background:var(--gold2);transform:translateY(-1px)}.btn.outline{background:transparent;color:var(--gold2)}.btn.dark{background:var(--ink);color:var(--gold2);border-color:var(--ink)}.menu{display:none;background:none;border:1px solid var(--line);color:white;padding:9px 12px;border-radius:3px}
+.hero{background:radial-gradient(ellipse at 72% 42%,rgba(201,168,94,.16),transparent 38%),linear-gradient(115deg,#11110f 0%,#1b1a16 58%,#252116 100%);color:white;overflow:hidden;position:relative}.hero:after{content:'L';position:absolute;right:8%;top:-130px;font-family:var(--serif);font-size:600px;line-height:1;color:rgba(201,168,94,.045);pointer-events:none}.heroGrid{min-height:560px;display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:50px;padding-top:50px;padding-bottom:55px;position:relative;z-index:1}.eyebrow{font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold2);font-weight:700}.hero h1{font-family:var(--serif);font-size:clamp(42px,5.5vw,70px);line-height:1.04;font-weight:400;letter-spacing:-.035em;margin:20px 0}.hero h1 em{color:var(--gold2);font-weight:400}.hero p{max-width:470px;color:#c4c0b5;font-size:15px;margin:0 0 28px}.heroActions{display:flex;gap:12px;flex-wrap:wrap}.heroNote{display:flex;align-items:center;gap:12px;margin-top:34px;color:#a7a293;font-size:11px;letter-spacing:.05em}.heroNote:before{content:'';width:38px;height:1px;background:var(--gold)}.heroVisual{position:relative;min-height:420px;display:grid;place-items:center}.heroPhoto{width:min(100%,480px);height:420px;object-fit:cover;border-radius:48% 48% 4px 4px;border:1px solid rgba(201,168,94,.35);filter:saturate(.75)}.heroStamp{position:absolute;bottom:25px;left:-5px;background:var(--gold);color:#171510;padding:17px 22px;box-shadow:0 12px 35px #0005}.heroStamp strong{display:block;font-family:var(--serif);font-size:24px;font-weight:400}.heroStamp span{font-size:9px;letter-spacing:.15em;text-transform:uppercase}
+.trust{background:#e9e2d4;border-bottom:1px solid #ded5c3}.trustin{display:grid;grid-template-columns:repeat(3,1fr);padding:22px 0;gap:20px}.trustitem{display:flex;align-items:center;justify-content:center;gap:12px;color:#514a3d;font-size:12px}.trustitem b{display:block;color:#1a1915;font-size:13px}.trusticon{color:#a18442;font-size:20px}
+.section{padding:86px 0}.sectionHead{display:flex;justify-content:space-between;align-items:end;gap:25px;margin-bottom:32px}.sectionHead h2{font-family:var(--serif);font-size:clamp(32px,4vw,46px);font-weight:400;line-height:1.1;margin:10px 0 0}.sectionHead p{max-width:410px;color:#777166;font-size:13px;margin:0}.catalog{background:var(--paper)}.filters{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px;flex-wrap:wrap}.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{border:1px solid #ded6c7;background:transparent;padding:8px 14px;border-radius:30px;font-size:11px;color:#5c574d;cursor:pointer}.chip.active,.chip:hover{background:var(--ink);border-color:var(--ink);color:var(--gold2)}.search{width:min(260px,100%);border:1px solid #ded6c7;padding:10px 13px;background:#fffdf8;border-radius:2px;font-size:12px;outline:none}.productGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}.product{background:white;border:1px solid #eee8dc;transition:.25s;position:relative}.product:hover{transform:translateY(-4px);box-shadow:0 16px 35px #33271112}.productImg{height:260px;width:100%;object-fit:cover;background:#e8e1d4;display:block}.productBody{padding:18px}.productCat{font-size:9px;letter-spacing:.18em;color:#a18442;text-transform:uppercase;font-weight:700}.product h3{font-family:var(--serif);font-size:22px;font-weight:400;margin:7px 0 5px}.product p{font-size:12px;color:#777166;min-height:38px;margin:0 0 13px}.productFoot{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #eee8dc;padding-top:13px}.price{font-weight:700;font-size:14px}.detail{color:#8b7139;font-size:11px;font-weight:700}.demoNote{font-size:10px;color:#9b9487;margin-top:17px}
+.tracking{background:#171714;color:white;position:relative;overflow:hidden}.tracking:before{content:'';position:absolute;width:500px;height:500px;border:1px solid rgba(201,168,94,.13);border-radius:50%;right:-170px;top:-230px;box-shadow:0 0 0 45px rgba(201,168,94,.025),0 0 0 90px rgba(201,168,94,.02)}.trackGrid{display:grid;grid-template-columns:1fr .9fr;gap:60px;align-items:center;position:relative}.tracking h2{font-family:var(--serif);font-size:clamp(35px,4.3vw,50px);font-weight:400;line-height:1.1;margin:12px 0 16px}.tracking p{color:#b9b4a8;font-size:13px;max-width:440px}.trackCard{background:#f8f5ee;color:#171714;padding:28px;border-top:3px solid var(--gold);box-shadow:0 20px 60px #0004}.trackCard label{font-size:11px;font-weight:700;display:block;margin-bottom:8px}.trackRow{display:flex;gap:8px}.trackRow input{min-width:0;flex:1;padding:13px;border:1px solid #d9d0bf;background:white;outline:none;font-size:13px}.trackHelp{font-size:10px;color:#847d70;margin-top:11px}.trackResult{display:none;margin-top:16px;padding:12px;background:#eee8da;font-size:12px;color:#6c5a31}
+.services{background:#f0ebdf}.serviceGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.service{padding:25px;background:#faf8f2;border:1px solid #e5ddce}.serviceIcon{font-size:24px;color:#a18442}.service h3{font-family:var(--serif);font-size:22px;font-weight:400;margin:13px 0 6px}.service p{font-size:12px;color:#777166;margin:0}
+.review{background:#e8e0d1}.reviewBox{display:flex;justify-content:space-between;align-items:center;gap:35px;background:#f9f6ef;padding:38px 42px;border-left:3px solid var(--gold)}.reviewBox h2{font-family:var(--serif);font-size:34px;font-weight:400;margin:7px 0}.reviewBox p{color:#777166;font-size:13px;max-width:540px;margin:0}
+.footer{background:#11110f;color:white;padding:48px 0 24px}.footerTop{display:flex;justify-content:space-between;gap:35px;align-items:start;padding-bottom:35px;border-bottom:1px solid #343229}.footer p{color:#aaa596;font-size:12px;max-width:360px}.footerLinks{display:flex;gap:20px;flex-wrap:wrap;color:#d7d1c2;font-size:12px}.copyright{display:flex;justify-content:space-between;gap:20px;padding-top:18px;color:#777366;font-size:10px}
+@media(max-width:800px){.navlinks{display:none;position:absolute;top:76px;left:0;right:0;background:#141411;padding:18px 22px 24px;flex-direction:column;align-items:stretch;gap:16px;border-bottom:1px solid var(--line)}.navlinks.open{display:flex}.navcta{display:none}.menu{display:block}.heroGrid{grid-template-columns:1fr;gap:25px;padding-top:58px}.heroVisual{min-height:320px}.heroPhoto{height:320px;max-width:440px}.heroStamp{left:0;bottom:12px}.trustin{grid-template-columns:1fr;gap:13px}.trustitem{justify-content:flex-start}.section{padding:65px 0}.sectionHead{display:block}.sectionHead p{margin-top:15px}.productGrid{grid-template-columns:repeat(2,1fr);gap:13px}.productImg{height:190px}.productBody{padding:13px}.product h3{font-size:19px}.trackGrid{grid-template-columns:1fr;gap:28px}.reviewBox{display:block;padding:28px}.reviewBox .btn{margin-top:20px}.footerTop{display:block}.footerLinks{margin-top:20px}}
+@media(max-width:480px){.wrap{width:min(100% - 28px,1160px)}.brandname{font-size:15px}.hero h1{font-size:43px}.heroVisual{min-height:280px}.heroPhoto{height:280px}.productGrid{grid-template-columns:1fr 1fr}.productImg{height:150px}.product p{font-size:11px;min-height:50px}.product h3{font-size:17px}.productFoot{align-items:flex-start;gap:8px;flex-direction:column}.filters{align-items:stretch}.search{width:100%}.trackRow{flex-direction:column}.trackRow .btn{width:100%}.copyright{display:block}.copyright span{display:block;margin-top:6px}}
+
+.brandlogo{width:48px;height:48px;object-fit:contain;border-radius:50%;background:#f7f1e4;padding:3px;border:1px solid var(--gold);box-shadow:0 0 0 4px rgba(201,168,94,.08)}
+.brand{gap:13px}.brandname{letter-spacing:.16em}.nav{box-shadow:0 8px 24px #0002}
+.hero{background:radial-gradient(ellipse at 78% 38%,rgba(201,168,94,.2),transparent 36%),linear-gradient(115deg,#10100e 0%,#1b1a16 58%,#282317 100%)}
+.heroGrid{min-height:590px}.hero h1{letter-spacing:-.045em}.heroPhoto{box-shadow:0 24px 70px #0006;filter:saturate(.72) contrast(1.03)}
+.heroStamp{box-shadow:0 14px 38px #0006;border:1px solid rgba(255,255,255,.18)}
+.trust{background:linear-gradient(90deg,#e9e2d4,#f3eee4,#e9e2d4)}
+.sectionHead h2{letter-spacing:-.025em}.product{border-radius:5px;overflow:hidden}.productImg{transition:transform .5s}.product:hover .productImg{transform:scale(1.035)}.productBody{background:linear-gradient(180deg,#fff,#fdfbf6)}
+.chip{transition:.2s}.search{border-radius:30px;padding:12px 16px}
+.trackCard{border-radius:4px}.trackRow input{border-radius:2px}
+.service{border-radius:4px;transition:.2s}.service:hover{transform:translateY(-3px);box-shadow:0 12px 28px #352b1710}
+.reviewBox{border-radius:4px;box-shadow:0 12px 32px #352b170b}
+.footer .brandlogo{background:#f7f1e4}
+@media(max-width:800px){.heroGrid{min-height:auto}.brandlogo{width:43px;height:43px}}
+@media(max-width:480px){.brandlogo{width:40px;height:40px}.hero h1{line-height:1.08}}
+
+
+/* Ruang edukasi pelanggan */
+.education{background:#fffdf8}
+.eduIntro{max-width:690px;color:#777166;font-size:13px;margin-top:14px}
+.eduFeature{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:28px 0}
+.eduHighlight{background:#171714;color:#f8f4e9;padding:28px;border-top:3px solid var(--gold);border-radius:4px}
+.eduHighlight .eyebrow{color:var(--gold2)}
+.eduHighlight h3{font:400 27px/1.15 Georgia,serif;margin:10px 0}
+.eduHighlight p{font-size:12px;color:#c5beaf;margin:0}
+.eduGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.eduCard{background:#f5f1e8;border:1px solid #e8dfcf;padding:21px;border-radius:4px}
+.eduNum{font:400 25px Georgia,serif;color:#a18442}
+.eduCard h3{font:400 20px Georgia,serif;margin:8px 0}
+.eduCard p{font-size:12px;color:#777166;margin:0 0 12px}
+.eduCard details{border-top:1px solid #ded5c3;padding-top:10px}
+.eduCard summary{font-size:11px;color:#8b7139;font-weight:700;cursor:pointer}
+.eduCard details p{margin:10px 0 0;color:#625d52}
+.eduDisclaimer{font-size:10px;color:#898274;margin-top:17px}
+@media(max-width:800px){.eduGrid{grid-template-columns:repeat(2,1fr)}.eduFeature{grid-template-columns:1fr}}
+@media(max-width:480px){.eduGrid{grid-template-columns:1fr}.eduCard{padding:18px}}
+
+
+/* Ruang inspirasi dan refleksi */
+.inspiration{background:linear-gradient(135deg,#e8dfcd 0%,#f5f0e5 58%,#e9dfcb 100%);position:relative;overflow:hidden}
+.inspiration:after{content:'✦';position:absolute;right:7%;top:15px;font:180px Georgia,serif;color:rgba(161,132,66,.08);pointer-events:none}
+.inspireWrap{position:relative;z-index:1}
+.inspirePanel{display:grid;grid-template-columns:1.1fr .9fr;gap:24px;align-items:stretch}
+.inspireMain{background:#171714;color:#f8f4e9;padding:34px;border-radius:4px;border-top:3px solid var(--gold);display:flex;flex-direction:column;justify-content:space-between;min-height:260px}
+.inspireMain blockquote{font:400 clamp(25px,3.4vw,39px)/1.2 Georgia,serif;margin:18px 0 24px;max-width:640px}
+.inspireMain blockquote span{color:var(--gold2)}
+.inspireMeta{font-size:10px;letter-spacing:.16em;color:#bcb39e;text-transform:uppercase}
+.inspireButton{align-self:flex-start;border:1px solid var(--gold);background:transparent;color:var(--gold2);padding:10px 15px;font-size:11px;cursor:pointer;border-radius:2px}
+.inspireButton:hover{background:var(--gold);color:#171714}
+.inspireSide{display:grid;gap:12px}
+.inspireNote{background:rgba(255,253,248,.8);padding:20px;border:1px solid #e1d7c4;border-radius:4px}
+.inspireNote b{font:400 20px Georgia,serif;display:block;margin-bottom:5px;color:#4e4229}
+.inspireNote p{font-size:12px;color:#70695d;margin:0}
+.inspireFooter{font-size:10px;color:#827969;margin-top:16px}
+@media(max-width:800px){.inspirePanel{grid-template-columns:1fr}.inspireMain{min-height:240px}}
+
+
+/* Marketplace product detail */
+.product{cursor:pointer}.productImg{object-fit:cover}
+.productDetail{position:fixed;inset:0;z-index:80;background:#111e;display:none;align-items:center;justify-content:center;padding:18px}
+.productDetail.open{display:flex}.detailPanel{width:min(920px,100%);max-height:92vh;overflow:auto;background:var(--paper);display:grid;grid-template-columns:1.05fr .95fr;position:relative;border:1px solid var(--gold)}
+.detailGallery{padding:18px;background:#eee8dc}.detailMainImg{width:100%;height:390px;object-fit:contain;background:#f8f5ee;display:block}.detailThumbs{display:flex;gap:8px;overflow:auto;margin-top:10px}.detailPrev,.detailNext{position:absolute;top:50%;transform:translateY(-50%);border:0;background:#171714cc;color:#fff;font-size:25px;width:36px;height:44px;cursor:pointer}.detailPrev{left:8px}.detailNext{right:8px}.detailThumb{width:66px;height:66px;object-fit:cover;border:1px solid #c8b98f;cursor:pointer;flex:0 0 auto}.detailInfo{padding:34px 28px}.detailInfo h2{font:400 34px Georgia,serif;margin:8px 0}.detailPrice{font-weight:800;font-size:21px;margin:15px 0}.detailDesc{font-size:13px;color:#716b60;white-space:pre-wrap}.detailClose{position:absolute;right:12px;top:12px;border:0;background:#171714;color:#fff;width:38px;height:38px;font-size:22px;cursor:pointer;z-index:2}.variantLabel{font-size:11px;font-weight:700;margin:22px 0 8px}.variantChoices{display:flex;gap:8px;flex-wrap:wrap}.variantChoice{border:1px solid #d8cfbd;background:#fff;padding:8px 12px;font-size:11px;cursor:pointer}.variantChoice.active{border-color:var(--gold);background:#171714;color:var(--gold2)}.detailActions{display:flex;gap:8px;flex-wrap:wrap;margin-top:24px}
+@media(max-width:680px){.detailPanel{grid-template-columns:1fr;max-height:94vh}.detailGallery{padding:12px}.detailMainImg{height:260px}.detailInfo{padding:20px}.detailInfo h2{font-size:28px}}
+
+/* Premium mobile experience refresh */
+@media(max-width:680px){
+  html{scroll-padding-top:82px}
+  body{padding-bottom:68px;-webkit-text-size-adjust:100%}
+  .topline{font-size:9px;letter-spacing:.12em;padding:8px 10px}
+  .nav{top:0}
+  .navin{min-height:66px;gap:10px}
+  .brand{gap:10px;min-width:0}
+  .brandlogo{width:39px;height:39px;flex:0 0 39px}
+  .brandname{font-size:14px;letter-spacing:.12em;white-space:nowrap}
+  .brandtag{font-size:8px;letter-spacing:.11em}
+  .menu{padding:9px 11px;font-size:17px}
+  .navlinks{top:66px;padding:18px 20px 22px;gap:0}
+  .navlinks a{padding:12px 2px;border-bottom:1px solid rgba(201,168,94,.13);font-size:13px}
+  .heroGrid{padding-top:43px;padding-bottom:30px;gap:18px}
+  .hero .eyebrow{font-size:9px;letter-spacing:.17em;line-height:1.6}
+  .hero h1{font-size:clamp(39px,11vw,52px);line-height:1.02;margin:15px 0}
+  .hero p{font-size:13px;line-height:1.75;margin-bottom:20px}
+  .heroActions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .heroActions .btn{min-height:46px;padding:11px 8px;font-size:10px;text-align:center}
+  .heroNote{font-size:9px;margin-top:22px;letter-spacing:.04em}
+  .heroVisual{min-height:0;padding:0 8px 18px}
+  .heroPhoto{width:100%;height:auto;aspect-ratio:1.35/1;max-width:none;object-fit:cover;border-radius:42% 42% 5px 5px}
+  .heroStamp{left:0;bottom:0;padding:11px 15px}
+  .heroStamp strong{font-size:19px}
+  .heroStamp span{font-size:8px}
+  .trustin{padding:16px 0;gap:12px}
+  .trustitem{font-size:11px;gap:10px}
+  .trustitem b{font-size:12px}
+  .section{padding:48px 0}
+  .sectionHead{margin-bottom:22px}
+  .sectionHead h2{font-size:34px;line-height:1.08}
+  .sectionHead p{font-size:12px;line-height:1.7;margin-top:11px}
+  .filters{gap:12px;margin-bottom:16px}
+  .chips{gap:7px;flex-wrap:nowrap;overflow-x:auto;padding:2px 1px 7px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{white-space:nowrap;padding:9px 13px;font-size:10px;min-height:36px}
+  .search{min-height:44px;font-size:13px}
+  .productGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+  .product{border-radius:7px;box-shadow:0 5px 16px rgba(35,27,12,.055)}
+  .productImg{height:auto;aspect-ratio:1/1;object-fit:cover}
+  .productBody{padding:12px 11px 13px}
+  .productCat{font-size:8px;letter-spacing:.13em}
+  .product h3{font-size:17px;line-height:1.18;margin:6px 0}
+  .product p{font-size:10px;line-height:1.5;min-height:45px;margin-bottom:10px}
+  .productFoot{flex-direction:row;align-items:center;gap:5px;padding-top:10px}
+  .price{font-size:11px}
+  .detail{font-size:9px}
+  .demoNote{font-size:10px;line-height:1.6}
+  .trackGrid{gap:22px}
+  .tracking h2{font-size:37px}
+  .trackCard{padding:20px}
+  .trackRow{flex-direction:column}
+  .trackRow .btn{width:100%;min-height:46px}
+  .serviceGrid{grid-template-columns:1fr;gap:11px}
+  .service{padding:20px;display:grid;grid-template-columns:34px 1fr;column-gap:12px}
+  .serviceIcon{grid-row:span 2;font-size:22px}
+  .service h3{font-size:20px;margin:0 0 4px}
+  .service p{font-size:11px;line-height:1.65}
+  .reviewBox{padding:24px 20px}
+  .reviewBox h2{font-size:30px}
+  .reviewBox p{font-size:12px;line-height:1.7}
+  .reviewBox .btn{width:100%;min-height:46px;text-align:center;font-size:10px}
+  .eduFeature{gap:11px;margin:20px 0}
+  .eduHighlight{padding:21px}
+  .eduHighlight h3{font-size:24px}
+  .eduGrid{grid-template-columns:1fr 1fr;gap:9px}
+  .eduCard{padding:15px}
+  .eduCard h3{font-size:17px;line-height:1.2}
+  .eduCard p,.eduCard details p{font-size:11px;line-height:1.6}
+  .eduCard summary{font-size:10px}
+  .inspireMain{padding:23px;min-height:230px}
+  .inspireMain blockquote{font-size:27px;line-height:1.22}
+  .inspireNote{padding:17px}
+  .inspireNote b{font-size:18px}
+  .inspireNote p{font-size:11px;line-height:1.65}
+  .footer{padding:36px 0 20px}
+  .footerTop{padding-bottom:24px}
+  .footerLinks{gap:12px 17px;font-size:11px}
+  .copyright{font-size:9px;line-height:1.7}
+  .detailPanel{width:100%;max-height:calc(100dvh - 24px);border-radius:9px;overflow:auto}
+  .detailGallery{padding:10px}
+  .detailMainImg{height:min(42vh,300px);border-radius:5px}
+  .detailInfo{padding:17px 16px 20px}
+  .detailInfo h2{font-size:27px}
+  .detailActions{display:grid;grid-template-columns:1fr;gap:9px}
+  .detailActions .btn{min-height:46px}
+  .detailClose{position:sticky;float:right;top:8px;margin-bottom:-38px;margin-right:8px;border-radius:50%}
+  .mobileDock{position:fixed;z-index:70;left:10px;right:10px;bottom:calc(9px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:7px;background:rgba(17,17,15,.96);border:1px solid rgba(201,168,94,.42);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.24);backdrop-filter:blur(14px)}
+  .mobileDock a{display:flex;align-items:center;justify-content:center;gap:6px;min-height:39px;color:#eee5d1;font-size:10px;font-weight:700;letter-spacing:.02em}
+  .mobileDock a:first-child{background:var(--gold);color:#171510;border-radius:7px}
+  .mobileDock span{font-size:14px}
+}
+@media(max-width:360px){
+  .wrap{width:calc(100% - 22px)}
+  .heroActions{grid-template-columns:1fr}
+  .productGrid{gap:8px}
+  .productBody{padding:10px}
+  .product h3{font-size:15px}
+  .product p{font-size:10px;min-height:52px}
+  .eduGrid{grid-template-columns:1fr}
+  .mobileDock a{font-size:9px}
+}
+@media(min-width:681px){.mobileDock{display:none}}
+
+</style>
+</head>
+<body>
+<div class="topline">OPTIK LENTERA · OPTICAL CARE & EYEWEAR EXPERIENCE</div>
+<header class="nav"><div class="wrap navin">
+<a class="brand" href="#home"><img class="brandlogo" src="https://raw.githubusercontent.com/Lentera-o/optik-lentera-app/feature/landing-page/assets/optik_lentera_launcher.jpg" alt="Logo OPTIK LENTERA"><span><span class="brandname">OPTIK LENTERA</span><span class="brandtag">JELAS LIHATNYA, JELAS REJEKINYA</span></span></a>
+<nav class="navlinks" id="navlinks"><a href="#koleksi">Koleksi</a><a href="#edukasi">Ruang Edukasi</a><a href="#inspirasi">Ruang Semangat</a><a href="#layanan">Layanan</a><a href="#tracking">Cek Pesanan</a><a href="#ulasan">Ulasan</a></nav>
+<a class="navcta" href="#koleksi">JELAJAHI KOLEKSI ↗</a><button class="menu" id="menuBtn" aria-label="Buka menu">☰</button>
+</div></header>
+<main id="home">
+<section class="hero"><div class="wrap heroGrid">
+<div><div class="eyebrow">Melihat lebih jernih, melangkah lebih percaya diri</div><h1>Temukan gaya.<br><em>Lihat lebih jelas.</em></h1><p>Pilihan frame dan lensa untuk menemani aktivitas Anda. Temukan kenyamanan melihat dengan pelayanan yang hangat dan terpercaya dari OPTIK LENTERA.</p><div class="heroNote">OPTICAL CARE · PERSONAL SERVICE · EVERYDAY STYLE</div></div>
+<div class="heroVisual"><img class="heroPhoto" src="https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=1200&q=85" alt="Close-up frame kacamata elegan"><div class="heroStamp"><strong>Jelas Lihatnya.</strong><span>Jelas Rejekinya.</span></div></div>
+</div></section>
+<section class="trust"><div class="wrap trustin"><div class="trustitem"><span class="trusticon">✦</span><span><b>Kurasi Produk</b>Pilihan frame dan lensa</span></div><div class="trustitem"><span class="trusticon">◎</span><span><b>Layanan Personal</b>Dibantu sesuai kebutuhan</span></div><div class="trustitem"><span class="trusticon">⌖</span><span><b>Pendampingan Pesanan</b>Informasi jelas dari tim kami</span></div></div></section>
+<section class="section catalog" id="koleksi"><div class="wrap">
+<div class="sectionHead"><div><div class="eyebrow">Temukan favorit Anda</div><h2>Koleksi pilihan</h2></div><p>Jelajahi inspirasi frame, lensa, dan aksesori. Katalog ini nantinya dikelola langsung oleh admin OPTIK LENTERA.</p></div>
+<div class="filters"><div class="chips" id="chips"><button class="chip active" data-filter="Semua">Semua</button><button class="chip" data-filter="Frame">Frame</button><button class="chip" data-filter="Lensa">Lensa</button><button class="chip" data-filter="Aksesori">Aksesori</button><button class="chip" data-filter="Layanan">Layanan</button></div><input class="search" id="productSearch" type="search" placeholder="Cari produk..."></div>
+<div class="productGrid" id="productGrid"></div><div class="demoNote">Tampilan contoh katalog. Nama, foto, deskripsi, dan harga akan diganti dengan data produk milik OPTIK LENTERA dari panel admin.</div>
+</div></section>
+
+<div class="productDetail" id="productDetail" role="dialog" aria-modal="true" aria-label="Detail produk"><div class="detailPanel"><button class="detailClose" id="detailClose" aria-label="Tutup">×</button><div class="detailGallery"><div style="position:relative"><img class="detailMainImg" id="detailMainImg" alt=""><button class="detailPrev" id="detailPrev" aria-label="Foto sebelumnya">‹</button><button class="detailNext" id="detailNext" aria-label="Foto berikutnya">›</button></div><div class="detailThumbs" id="detailThumbs"></div></div><div class="detailInfo"><div class="productCat" id="detailCategory"></div><h2 id="detailName"></h2><div class="detailPrice" id="detailPrice"></div><p class="detailDesc" id="detailDescription"></p><div class="variantLabel">PILIHAN WARNA / VARIAN</div><div class="variantChoices" id="variantChoices"><span class="muted">Tanyakan pilihan warna yang tersedia.</span></div><div class="detailActions"><button class="btn dark" id="detailWhatsApp">TANYAKAN VIA WHATSAPP ↗</button><button class="btn outline" id="detailClose2">LANJUT LIHAT PRODUK</button></div></div></div></div>
+<section class="section education" id="edukasi"><div class="wrap">
+<div class="sectionHead"><div><div class="eyebrow">Ilmu ringan, manfaat sehari-hari</div><h2>Ruang Edukasi Mata</h2></div><p class="eduIntro">Bukan cuma memilih kacamata. Di sini Anda bisa belajar merawat mata, memahami lensa, dan menjaga kacamata agar nyaman dipakai setiap hari.</p></div>
+<div class="eduFeature">
+<article class="eduHighlight"><div class="eyebrow">Kebiasaan sederhana</div><h3>Ingat aturan 20–20–20</h3><p>Saat menatap layar dalam waktu lama, setiap 20 menit alihkan pandangan ke objek sekitar 20 kaki (6 meter) selama 20 detik. Kebiasaan ini dapat membantu mengurangi rasa lelah saat melihat dekat.</p></article>
+<article class="eduHighlight"><div class="eyebrow">Pesan OPTIK LENTERA</div><h3>Jelas melihat dimulai dari kebiasaan baik.</h3><p>Gunakan pencahayaan yang nyaman, beri jeda untuk mata, dan periksa penglihatan secara berkala sesuai kebutuhan.</p></article>
+</div>
+<div class="eduGrid">
+<article class="eduCard"><div class="eduNum">01</div><h3>Kenali tanda mata lelah</h3><p>Mata terasa kering, pegal, sulit fokus, atau kepala terasa tidak nyaman setelah aktivitas visual?</p><details><summary>Baca tipsnya</summary><p>Istirahatkan pandangan, berkedip dengan sadar, sesuaikan jarak layar, dan atur pencahayaan. Jika keluhan sering muncul, menetap, atau mengganggu aktivitas, konsultasikan dengan tenaga kesehatan mata.</p></details></article>
+<article class="eduCard"><div class="eduNum">02</div><h3>Cara membersihkan lensa</h3><p>Hindari menggosok lensa saat masih berdebu atau menggunakan ujung baju.</p><details><summary>Baca tipsnya</summary><p>Bilas lensa dengan air bersih mengalir, gunakan cairan pembersih kacamata yang sesuai, lalu lap perlahan memakai kain microfiber bersih. Hindari tisu kasar dan bahan kimia rumah tangga.</p></details></article>
+<article class="eduCard"><div class="eduNum">03</div><h3>Frame yang pas di wajah</h3><p>Kacamata nyaman bukan hanya soal model, tetapi juga ukuran dan posisi.</p><details><summary>Baca tipsnya</summary><p>Frame sebaiknya tidak menekan pelipis atau hidung, tidak mudah melorot, dan posisi lensa berada dengan baik di depan mata. Minta bantuan optik untuk penyetelan.</p></details></article>
+<article class="eduCard"><div class="eduNum">04</div><h3>Memahami lapisan lensa</h3><p>Istilah coating sering terdengar saat memilih lensa. Apa gunanya?</p><details><summary>Baca tipsnya</summary><p>Lapisan lensa memiliki fungsi berbeda, misalnya membantu mengurangi pantulan atau memudahkan pembersihan. Pilih berdasarkan kebutuhan, aktivitas, dan penjelasan tenaga optik—bukan sekadar nama fitur.</p></details></article>
+<article class="eduCard"><div class="eduNum">05</div><h3>Simpan kacamata dengan benar</h3><p>Kebiasaan kecil dapat membantu menjaga frame dan lensa lebih awet.</p><details><summary>Baca tipsnya</summary><p>Simpan dalam kotak saat tidak digunakan, letakkan dengan lensa menghadap ke atas, gunakan dua tangan saat melepas, dan jangan tinggalkan kacamata di tempat bersuhu sangat panas seperti dashboard mobil.</p></details></article>
+<article class="eduCard"><div class="eduNum">06</div><h3>Kapan perlu periksa mata?</h3><p>Jangan menunggu sampai penglihatan terasa sangat terganggu.</p><details><summary>Baca tipsnya</summary><p>Jadwalkan pemeriksaan sesuai usia, kondisi, dan saran tenaga kesehatan. Perubahan penglihatan mendadak, nyeri mata berat, kilatan cahaya baru, atau bayangan seperti tirai perlu dinilai segera oleh layanan kesehatan mata.</p></details></article>
+</div>
+<p class="eduDisclaimer">Informasi ini bersifat edukasi umum dan bukan pengganti pemeriksaan atau diagnosis. Kebutuhan setiap orang bisa berbeda.</p>
+</div></section>
+
+
+<section class="section inspiration" id="inspirasi"><div class="wrap inspireWrap">
+<div class="sectionHead"><div><div class="eyebrow">Untuk hati yang terus berjuang</div><h2>Ruang Semangat</h2></div><p>Karena setiap orang punya cerita, tanggung jawab, dan perjuangan masing-masing. Semoga ada satu kalimat di sini yang menemani langkah Anda hari ini.</p></div>
+<div class="inspirePanel">
+<article class="inspireMain"><div><div class="inspireMeta" id="inspireDate">Pesan hari ini · OPTIK LENTERA</div><blockquote id="dailyQuote">“Kamu tidak harus menyelesaikan semuanya hari ini. Satu langkah kecil yang kamu jaga tetap berarti.”</blockquote></div><button class="inspireButton" id="nextQuote" type="button">BACA PESAN LAIN ↗</button></article>
+<div class="inspireSide">
+<article class="inspireNote"><b>Pelan bukan berarti tertinggal.</b><p>Setiap orang punya waktunya sendiri. Fokus pada kemajuanmu, bukan perlombaan orang lain.</p></article>
+<article class="inspireNote"><b>Istirahat juga bagian dari usaha.</b><p>Menjaga diri bukan tanda menyerah. Tubuh dan pikiran yang terawat membantu kita melangkah lebih baik.</p></article>
+<article class="inspireNote"><b>Rayakan langkah kecil.</b><p>Selesaikan satu hal, belajar satu hal, atau berbuat baik satu kali. Hal sederhana pun layak dihargai.</p></article>
+</div></div>
+<div class="inspireFooter">Inspirasi untuk refleksi dan semangat sehari-hari. Bukan pengganti bantuan profesional saat seseorang sedang mengalami tekanan psikologis berat.</div>
+</div></section>
+
+<section class="section tracking" id="tracking"><div class="wrap trackGrid">
+<div><div class="eyebrow">Layanan pelanggan</div><h2>Kabar pesanan,<br>dengan informasi jelas.</h2><p>Periksa perkembangan pesanan langsung dari data operasional OPTIK LENTERA. Gunakan nomor invoice dan nomor WhatsApp yang terdaftar saat pemesanan.</p></div>
+<div class="trackCard"><div class="eyebrow">Order tracking</div><h3 style="font-family:Georgia,serif;font-weight:400;font-size:25px;margin:8px 0 16px">Cek status pesanan</h3>
+<form id="trackForm" novalidate>
+<label for="trackInvoice">Nomor invoice</label><input id="trackInvoice" name="invoice" type="text" maxlength="80" autocomplete="off" placeholder="Contoh: INV-2026-0001" required>
+<label for="trackPhone" style="margin-top:13px">Nomor WhatsApp terdaftar</label><input id="trackPhone" name="phone" type="tel" maxlength="40" inputmode="tel" autocomplete="tel" placeholder="Contoh: 08xxxxxxxxxx" required>
+<button class="btn dark" id="trackSubmit" type="submit" style="margin-top:15px;width:100%">PERIKSA STATUS PESANAN ↗</button>
+</form>
+<div class="trackResult" id="trackResult" role="status" aria-live="polite" style="display:none"></div>
+<div class="trackHelp">Untuk menjaga privasi, status hanya ditampilkan jika nomor invoice dan WhatsApp cocok dengan data pesanan. Resep dan alamat tidak ditampilkan.</div>
+<a class="btn outline" id="trackWhatsApp" href="https://wa.me/6285893128257" target="_blank" rel="noopener" style="margin-top:14px;width:100%;color:#8b7139">BUTUH BANTUAN? HUBUNGI KAMI ↗</a></div>
+</div></section>
+<section class="section services" id="layanan"><div class="wrap"><div class="sectionHead"><div><div class="eyebrow">Lebih dari sekadar kacamata</div><h2>Perhatian untuk<br>penglihatan Anda.</h2></div><p>Kami ingin setiap pelanggan mendapatkan informasi dan bantuan yang jelas, dari memilih produk hingga pesanan diterima.</p></div><div class="serviceGrid"><article class="service"><div class="serviceIcon">◈</div><h3>Konsultasi Produk</h3><p>Kenali pilihan frame, lensa, dan coating yang sesuai dengan kebutuhan aktivitas Anda.</p></article><article class="service"><div class="serviceIcon">⌁</div><h3>Layanan Optik</h3><p>Dapatkan bantuan dan informasi seputar pemeriksaan serta kebutuhan kacamata.</p></article><article class="service"><div class="serviceIcon">✧</div><h3>Pendampingan Pesanan</h3><p>Pantau informasi pesanan dan hubungi tim kami bila membutuhkan bantuan.</p></article></div></div></section>
+<section class="section review" id="ulasan"><div class="wrap reviewBox"><div><div class="eyebrow">Cerita pengalaman Anda</div><h2>Pernah berkunjung?</h2><p>Masukan pelanggan membantu kami terus meningkatkan kualitas layanan. Bagikan pengalaman Anda melalui profil Google OPTIK LENTERA.</p></div><a class="btn dark" href="https://share.google/KBAcudILaiIoo6Qon" target="_blank" rel="noopener">TEMUKAN DI GOOGLE MAPS ↗</a></div></section>
+</main>
+<footer class="footer"><div class="wrap"><div class="footerTop"><div><a class="brand" href="#home"><img class="brandlogo" src="https://raw.githubusercontent.com/Lentera-o/optik-lentera-app/feature/landing-page/assets/optik_lentera_launcher.jpg" alt="Logo OPTIK LENTERA"><span><span class="brandname">OPTIK LENTERA</span><span class="brandtag">OPTICAL CARE & EYEWEAR EXPERIENCE</span></span></a><p>Jelas lihatnya, jelas rejekinya. Tumbuh bersama, terang bersama.</p></div><div class="footerLinks"><a href="#koleksi">Koleksi</a><a href="#edukasi">Ruang Edukasi</a><a href="#inspirasi">Ruang Semangat</a><a href="#layanan">Layanan</a><a href="#tracking">Cek Pesanan</a><a href="#ulasan">Google Maps</a></div></div><div class="copyright"><span>© <span id="year"></span> OPTIK LENTERA. Hak cipta dilindungi.</span><span>Usaha Bertumbuh, Pemiliknya Ikut Bertumbuh.</span></div></div></footer>
+<script src="./config.js"></script>
+<script>
+let products=[
+ {name:"Frame Classic",category:"Frame",description:"Siluet timeless untuk tampilan sehari-hari.",price:"Contoh produk",image:"https://images.unsplash.com/photo-1574258495973-f010dfbb5371?auto=format&fit=crop&w=700&q=80"},
+ {name:"Frame Modern",category:"Frame",description:"Desain modern dengan karakter yang tegas.",price:"Contoh produk",image:"https://images.unsplash.com/photo-1508296695146-257a814070b4?auto=format&fit=crop&w=700&q=80"},
+ {name:"Lensa Everyday",category:"Lensa",description:"Pilihan lensa untuk mendukung aktivitas harian.",price:"Contoh produk",image:"https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=700&q=80"},
+ {name:"Frame Minimal",category:"Frame",description:"Gaya ringan dan sederhana yang mudah dipadukan.",price:"Contoh produk",image:"https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=700&q=80"},
+ {name:"Perawatan Kacamata",category:"Aksesori",description:"Perlengkapan untuk menjaga kacamata tetap terawat.",price:"Contoh produk",image:"https://images.unsplash.com/photo-1577803645773-f96470509666?auto=format&fit=crop&w=700&q=80"},
+ {name:"Lensa Premium",category:"Lensa",description:"Pilihan lensa sesuai kebutuhan dan rekomendasi optik.",price:"Contoh produk",image:"https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=700&q=80"}
+];
+let activeFilter="Semua",liveCatalog=false;
+const grid=document.getElementById("productGrid");
+function formatPrice(n){return "Rp "+Number(n||0).toLocaleString("id-ID")}
+function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function safeImageUrl(value){try{const u=new URL(String(value||""),window.location.href);return (u.protocol==="https:"||u.protocol==="http:")?u.href:""}catch(e){return ""}}
+let selectedProduct=null,selectedPhoto=0,selectedProductUrls=[],selectedColor="";function renderProducts(){const q=document.getElementById("productSearch").value.trim().toLowerCase();const items=products.filter(p=>(activeFilter==="Semua"||p.category===activeFilter)&&(!q||(p.name+" "+p.description+" "+p.category).toLowerCase().includes(q)));grid.innerHTML=items.map(p=>{const image=safeImageUrl(p.image);return '<article class="product" data-product-id="'+escapeHtml(p.id||p.name)+'" tabindex="0" role="button"><img class="productImg" src="'+escapeHtml(image)+'" alt="'+escapeHtml(p.name)+'" loading="lazy" onerror="this.style.opacity=.15"><div class="productBody"><div class="productCat">'+escapeHtml(p.category)+'</div><h3>'+escapeHtml(p.name)+'</h3><p>'+escapeHtml(p.description)+'</p><div class="productFoot"><span class="price">'+escapeHtml(typeof p.price==="number"?formatPrice(p.price):p.price)+'</span><span class="detail">OPTIK LENTERA</span></div></div></article>'}).join("")||'<p>Produk belum tersedia.</p>';const note=document.querySelector(".demoNote");if(note)note.textContent=liveCatalog?"Katalog resmi OPTIK LENTERA · Diperbarui otomatis dari panel admin.":"Produk contoh sedang ditampilkan. Katalog resmi belum berhasil dimuat; periksa koneksi dan deployment layanan katalog."}
+function openProduct(id){const p=products.find(x=>String(x.id||x.name)===String(id));if(!p)return;selectedProduct=p;selectedPhoto=0;selectedColor="";const urls=(Array.isArray(p.imageUrls)&&p.imageUrls.length?p.imageUrls:[p.image||""]).map(safeImageUrl).filter(Boolean);selectedProductUrls=urls;const main=document.getElementById("detailMainImg");main.src=urls[0]||"";main.alt=p.name;document.getElementById("detailCategory").textContent=p.category||"Produk";document.getElementById("detailName").textContent=p.name||"";document.getElementById("detailPrice").textContent=typeof p.price==="number"?formatPrice(p.price):p.price;document.getElementById("detailDescription").textContent=p.description||"";const variants=document.getElementById("variantChoices");variants.replaceChildren();const colors=Array.isArray(p.colors)?p.colors:[];if(colors.length){colors.forEach(color=>{const b=document.createElement("button");b.type="button";b.className="variantChoice";b.textContent=color;b.addEventListener("click",()=>{selectedColor=color;variants.querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b))});variants.appendChild(b)})}else{const note=document.createElement("span");note.className="muted";note.textContent="Pilihan warna dapat ditanyakan kepada admin.";variants.appendChild(note)}const thumbs=document.getElementById("detailThumbs");thumbs.replaceChildren();urls.forEach((url,i)=>{const b=document.createElement("img");b.className="detailThumb";b.src=url;b.alt="Foto "+(i+1);b.addEventListener("click",()=>{selectedPhoto=i;main.src=url;});thumbs.appendChild(b)});document.getElementById("productDetail").classList.add("open");document.body.style.overflow="hidden"}
+function closeProduct(){document.getElementById("productDetail").classList.remove("open");document.body.style.overflow=""}
+grid.addEventListener("click",e=>{const card=e.target.closest(".product[data-product-id]");if(card)openProduct(card.dataset.productId)});
+grid.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches(".product")){e.preventDefault();openProduct(e.target.dataset.productId)}});
+function showDetailPhoto(index){if(!selectedProductUrls.length)return;selectedPhoto=(index+selectedProductUrls.length)%selectedProductUrls.length;document.getElementById("detailMainImg").src=selectedProductUrls[selectedPhoto];document.querySelectorAll(".detailThumb").forEach((el,i)=>el.style.outline=i===selectedPhoto?"2px solid #c9a85e":"none")}
+document.getElementById("detailPrev").addEventListener("click",()=>showDetailPhoto(selectedPhoto-1));document.getElementById("detailNext").addEventListener("click",()=>showDetailPhoto(selectedPhoto+1));
+let touchStartX=0;document.getElementById("detailMainImg").addEventListener("touchstart",e=>{touchStartX=e.changedTouches[0].screenX},{passive:true});document.getElementById("detailMainImg").addEventListener("touchend",e=>{const dx=e.changedTouches[0].screenX-touchStartX;if(Math.abs(dx)>35)showDetailPhoto(selectedPhoto+(dx<0?1:-1))},{passive:true});
+document.getElementById("detailClose").addEventListener("click",closeProduct);document.getElementById("detailClose2").addEventListener("click",closeProduct);document.getElementById("productDetail").addEventListener("click",e=>{if(e.target.id==="productDetail")closeProduct()});
+document.getElementById("detailWhatsApp").addEventListener("click",()=>{if(!selectedProduct)return;const msg="Halo OPTIK LENTERA, saya tertarik dengan produk "+selectedProduct.name+" ("+(typeof selectedProduct.price==="number"?formatPrice(selectedProduct.price):selectedProduct.price)+")."+(selectedColor?" Saya memilih warna: "+selectedColor+".":"")+" Mohon info ketersediaan dan cara pemesanannya.";window.open("https://wa.me/"+(window.OL_WHATSAPP_NUMBER||"6285893128257")+"?text="+encodeURIComponent(msg),"_blank","noopener")});
+function loadLiveCatalog(){const endpoint=window.OL_CATALOG_API_URL||"";const note=document.querySelector(".demoNote");if(!endpoint){if(note)note.textContent="Katalog resmi belum terhubung. Produk contoh ditampilkan sementara.";return}if(note)note.textContent="Menghubungkan katalog resmi OPTIK LENTERA…";const callback="olCatalogCallback";let finished=false;const script=document.createElement("script");const finish=(ok,data)=>{if(finished)return;finished=true;clearTimeout(timer);delete window[callback];script.remove();if(ok&&data&&data.ok&&Array.isArray(data.products)){products=data.products.map(p=>({name:p.name,category:p.category,description:p.description,price:Number(p.price||0),image:p.imageUrl||"",imageUrls:Array.isArray(p.imageUrls)&&p.imageUrls.length?p.imageUrls:[p.imageUrl||""] ,colors:Array.isArray(p.colors)?p.colors:[],id:p.id}));liveCatalog=true;renderProducts()}else{if(note)note.textContent="Katalog resmi belum berhasil dimuat. Produk contoh ditampilkan sementara; layanan katalog perlu diperiksa."}};window[callback]=data=>finish(true,data);script.src=endpoint+(endpoint.includes("?")?"&":"?")+"action=catalog&callback="+callback;script.onerror=()=>finish(false);const timer=setTimeout(()=>finish(false),12000);document.head.appendChild(script)}
+document.getElementById("chips").addEventListener("click",e=>{const b=e.target.closest("button[data-filter]");if(!b)return;activeFilter=b.dataset.filter;document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("active",x===b));renderProducts()});
+document.getElementById("productSearch").addEventListener("input",renderProducts);
+document.getElementById("menuBtn").addEventListener("click",()=>document.getElementById("navlinks").classList.toggle("open"));
+document.querySelectorAll("#navlinks a").forEach(a=>a.addEventListener("click",()=>document.getElementById("navlinks").classList.remove("open")));
+
+const inspirationQuotes=[
+"“Kamu tidak harus menyelesaikan semuanya hari ini. Satu langkah kecil yang kamu jaga tetap berarti.”",
+"“Jangan ukur perjalananmu dengan kecepatan orang lain. Kamu punya waktu dan jalanmu sendiri.”",
+"“Hari yang berat bukan berarti hidupmu gagal. Beri dirimu kesempatan untuk mencoba lagi.”",
+"“Kamu sudah melewati banyak hal. Jangan lupa menghargai dirimu yang terus bertahan dan belajar.”",
+"“Tidak apa-apa beristirahat. Bahkan cahaya pun terasa lebih berarti setelah gelap.”",
+"“Kemajuan tidak selalu ramai terlihat. Kadang, bangun dan mencoba lagi adalah kemenangan.”",
+"“Jangan menunggu sempurna untuk memulai. Mulailah dengan yang kamu punya, lalu bertumbuh.”",
+"“Kebaikan kecil yang kamu berikan hari ini bisa menjadi alasan seseorang kembali percaya.”",
+"“Masa depan dibangun dari keputusan kecil yang kamu rawat hari ini.”",
+"“Kamu layak diperlakukan dengan baik, termasuk oleh dirimu sendiri.”"
+];
+let quoteIndex=Math.floor(Date.now()/86400000)%inspirationQuotes.length;
+function showInspiration(){const q=document.getElementById("dailyQuote");if(q)q.textContent=inspirationQuotes[quoteIndex];const d=document.getElementById("inspireDate");if(d)d.textContent="PESAN HARI INI · OPTIK LENTERA";}
+document.getElementById("nextQuote")?.addEventListener("click",()=>{quoteIndex=(quoteIndex+1)%inspirationQuotes.length;showInspiration()});
+showInspiration();
+
+function showTrackMessage(message, isError=false){
+ const box=document.getElementById("trackResult");
+ box.style.display="block";
+ box.style.color=isError?"#8a3328":"#6c5a31";
+ box.textContent=message;
+}
+function requestOrderTracking(invoice, phone){
+ const endpoint=window.OL_TRACKING_API_URL||"";
+ if(!endpoint){showTrackMessage("Layanan pelacakan belum dikonfigurasi. Silakan hubungi OPTIK LENTERA.",true);return}
+ const callback="olTrackStatusCallback";
+ let finished=false;
+ const script=document.createElement("script");
+ const button=document.getElementById("trackSubmit");
+ const finish=(data,failed=false)=>{
+  if(finished)return;
+  finished=true;
+  clearTimeout(timer);
+  delete window[callback];
+  script.remove();
+  button.disabled=false;
+  button.textContent="PERIKSA STATUS PESANAN ↗";
+  if(failed||!data||!data.ok){showTrackMessage("Status belum dapat diperiksa. Coba kembali beberapa saat lagi.",true);return}
+  if(!data.found){showTrackMessage(data.message||"Nomor invoice atau WhatsApp tidak cocok. Periksa kembali data yang dimasukkan.",true);return}
+  const dateLine=data.date?" · Tanggal: "+data.date:"";
+  showTrackMessage("Invoice "+data.invoice+"\nStatus: "+data.status+dateLine,false);
+ };
+ window[callback]=data=>finish(data,false);
+ const url=endpoint+(endpoint.includes("?")?"&":"?")+"action=trackStatus&invoice="+encodeURIComponent(invoice)+"&phone="+encodeURIComponent(phone)+"&callback="+callback;
+ script.src=url;
+ script.onerror=()=>finish(null,true);
+ const timer=setTimeout(()=>finish(null,true),12000);
+ document.head.appendChild(script);
+}
+document.getElementById("trackForm").addEventListener("submit",event=>{
+ event.preventDefault();
+ const invoice=document.getElementById("trackInvoice").value.trim();
+ const phone=document.getElementById("trackPhone").value.trim();
+ if(!invoice||!phone){showTrackMessage("Isi nomor invoice dan nomor WhatsApp terlebih dahulu.",true);return}
+ const button=document.getElementById("trackSubmit");
+ button.disabled=true;
+ button.textContent="MEMERIKSA…";
+ showTrackMessage("Menghubungkan ke data pesanan OPTIK LENTERA…");
+ requestOrderTracking(invoice,phone);
+});
+
+
+document.getElementById("year").textContent=new Date().getFullYear();
+const waBase="https://wa.me/"+(window.OL_WHATSAPP_NUMBER||"6285893128257");
+["heroWhatsApp","trackWhatsApp"].forEach(id=>{const el=document.getElementById(id);if(el)el.href=waBase+(id==="trackWhatsApp"?"?text="+encodeURIComponent("Halo OPTIK LENTERA, saya ingin menanyakan status pesanan."): "")});
+renderProducts();loadLiveCatalog();
+</script>
+
+
+<script>
+/* Auto tracking berdiri sendiri agar tetap berjalan meski skrip katalog/UI mengalami error. */
+(function(){
+  function startOptikLenteraAutoTracking(){
+    const params=new URLSearchParams(window.location.search);
+    const invoice=(params.get("invoice")||"").trim();
+    const phone=(params.get("phone")||"").trim();
+    if(!invoice||!phone||window.__olTrackingAutoStarted)return;
+    window.__olTrackingAutoStarted=true;
+    const invoiceInput=document.getElementById("trackInvoice");
+    const phoneInput=document.getElementById("trackPhone");
+    const button=document.getElementById("trackSubmit");
+    const result=document.getElementById("trackResult");
+    const section=document.getElementById("tracking");
+    if(!invoiceInput||!phoneInput||!button||!result||!section)return;
+    invoiceInput.value=invoice;
+    phoneInput.value=phone;
+    result.style.display="block";
+    result.style.color="#6c5a31";
+    result.textContent="Memuat status pesanan OPTIK LENTERA…";
+    button.disabled=true;
+    button.textContent="MEMERIKSA…";
+    setTimeout(function(){
+      section.scrollIntoView({behavior:"smooth",block:"start"});
+      const endpoint=window.OL_TRACKING_API_URL||"";
+      if(!endpoint){
+        result.style.color="#8a3328";
+        result.textContent="Layanan pelacakan belum dikonfigurasi. Silakan hubungi OPTIK LENTERA.";
+        button.disabled=false;
+        button.textContent="PERIKSA STATUS PESANAN ↗";
+        return;
+      }
+      const callback="olTrackAutoCallback";
+      let finished=false;
+      const script=document.createElement("script");
+      function finish(data,failed){
+        if(finished)return;
+        finished=true;
+        clearTimeout(timer);
+        delete window[callback];
+        script.remove();
+        button.disabled=false;
+        button.textContent="PERIKSA STATUS PESANAN ↗";
+        if(failed||!data||!data.ok){
+          result.style.color="#8a3328";
+          result.textContent="Status belum dapat diperiksa. Coba kembali beberapa saat lagi.";
+        }else if(!data.found){
+          result.style.color="#8a3328";
+          result.textContent=data.message||"Nomor invoice atau WhatsApp tidak cocok.";
+        }else{
+          result.style.color="#6c5a31";
+          result.textContent="Invoice "+data.invoice+" — Status: "+data.status+(data.date?" · Tanggal: "+data.date:"");
+        }
+      }
+      window[callback]=function(data){finish(data,false)};
+      script.onerror=function(){finish(null,true)};
+      script.src=endpoint+(endpoint.includes("?")?"&":"?")+"action=trackStatus&invoice="+encodeURIComponent(invoice)+"&phone="+encodeURIComponent(phone)+"&callback="+callback;
+      const timer=setTimeout(function(){finish(null,true)},15000);
+      document.head.appendChild(script);
+    },250);
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",startOptikLenteraAutoTracking,{once:true});
+  else startOptikLenteraAutoTracking();
+})();
+</script>
+
+<nav class="mobileDock" aria-label="Navigasi cepat">
+  <a href="#koleksi"><span>◇</span> KATALOG</a>
+  <a href="#layanan"><span>✧</span> LAYANAN</a>
+  <a href="#tracking"><span>⌕</span> PESANAN</a>
+</nav>
+
+</body></html>
