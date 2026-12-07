@@ -18,7 +18,7 @@
 
 const OL_CATALOG_SHEET_PROP = 'OL_CATALOG_SPREADSHEET_ID';
 const OL_CATALOG_FOLDER_PROP = 'OL_CATALOG_DRIVE_FOLDER_ID';
-const OL_CATALOG_HEADERS = ['ID','Nama Produk','Kategori','Deskripsi','Harga','Foto URL','Foto File ID','Status','Diperbarui','Galeri Foto JSON','Galeri Foto File IDs JSON'];
+const OL_CATALOG_HEADERS = ['ID','Nama Produk','Kategori','Deskripsi','Harga','Foto URL','Foto File ID','Status','Diperbarui','Galeri Foto JSON','Galeri Foto File IDs JSON','Pilihan Warna'];
 
 function doGet(e) {
   const params = (e && e.parameter) || {};
@@ -55,7 +55,7 @@ function olCatalogPublic_() {
       category:String(o.Kategori || ''), description:String(o.Deskripsi || ''),
       price:Number(o.Harga || 0), imageUrl:olCatalogImageUrl_(String(o['Foto File ID'] || ''), String(o['Foto URL'] || '')),
       imageUrls:olCatalogParseGallery_(o['Galeri Foto JSON'], olCatalogImageUrl_(String(o['Foto File ID'] || ''), String(o['Foto URL'] || ''))),
-      updatedAt:o.Diperbarui || ''
+      colors:String(o['Pilihan Warna'] || '').split(',').map(x=>x.trim()).filter(Boolean), updatedAt:o.Diperbarui || ''
     };
   });
 }
@@ -96,6 +96,7 @@ function catalogAdminSave(pin, product) {
   let imageFileId = String(product.imageFileId || '');
   let gallery = Array.isArray(product.imageUrls) ? product.imageUrls.slice(0,5).map(String) : [];
   let galleryFileIds = Array.isArray(product.imageFileIds) ? product.imageFileIds.slice(0,5).map(String) : [];
+  const colors = String(product.colors || '').split(',').map(x=>x.trim()).filter(Boolean).slice(0,12).join(', ');
   if (product.imageDataUrl) {
     const match = String(product.imageDataUrl).match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
     if (!match) throw new Error('Foto harus JPG, PNG, atau WEBP.');
@@ -130,7 +131,7 @@ function catalogAdminSave(pin, product) {
   if (!gallery.length && imageUrl) gallery = [imageUrl];
   if (!galleryFileIds.length && imageFileId) galleryFileIds = [imageFileId];
   const record = [id,name,category,description,price,imageUrl,imageFileId,
-    String(product.status || 'Tampil') === 'Sembunyi' ? 'Sembunyi' : 'Tampil',new Date(),JSON.stringify(gallery),JSON.stringify(galleryFileIds)];
+    String(product.status || 'Tampil') === 'Sembunyi' ? 'Sembunyi' : 'Tampil',new Date(),JSON.stringify(gallery),JSON.stringify(galleryFileIds),colors];
   if (row > 0) sh.getRange(row,1,1,record.length).setValues([record]);
   else sh.appendRow(record);
   return {ok:true,id:id};
