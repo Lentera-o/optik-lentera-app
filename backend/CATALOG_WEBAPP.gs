@@ -75,7 +75,7 @@ function catalogAdminList(pin) {
     description:String(r[3] || ''), price:Number(r[4] || 0),
     imageUrl:olCatalogImageUrl_(String(r[6] || ''), String(r[5] || '')), imageFileId:String(r[6] || ''),
     imageUrls:olCatalogParseGallery_(r[9], olCatalogImageUrl_(String(r[6] || ''), String(r[5] || ''))), imageFileIds:(()=>{try{return JSON.parse(String(r[10]||'[]'))}catch(e){return []}})(),
-    status:String(r[7] || 'Tampil'), updatedAt:r[8] instanceof Date ? r[8].toISOString() : String(r[8] || '')
+    colors:String(r[11] || '').split(',').map(x=>x.trim()).filter(Boolean), status:String(r[7] || 'Tampil'), updatedAt:r[8] instanceof Date ? r[8].toISOString() : String(r[8] || '')
   }));
 }
 
