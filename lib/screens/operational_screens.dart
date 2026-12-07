@@ -442,6 +442,10 @@ class _WhatsAppCenterScreenState extends State<WhatsAppCenterScreen> {
     } else {
       message.text = 'Halo ' + name + ' 👋\nTerima kasih telah mempercayakan kebutuhan kacamata Anda kepada OPTIK LENTERA.\n' + (order == null ? '' : 'Nomor invoice: ' + invoice + '\nTotal pesanan: ' + total + '\nTotal dibayar: ' + paidText + '\nSisa tagihan: ' + balance + '\n') + 'Jika ada pertanyaan, silakan balas pesan ini. Terima kasih 🙏';
     }
+    if (order != null) {
+      final trackingUrl = 'https://optik-lentera.pages.dev/?invoice=' + Uri.encodeComponent(invoice) + '&phone=' + Uri.encodeComponent(customer.phone) + '#tracking';
+      message.text += '\n\nLacak status pesanan Anda:\n' + trackingUrl;
+    }
   }
 
   Future<void> _openWhatsApp() async {

@@ -1,0 +1,26 @@
+name: Package OPTIK LENTERA website
+# Rebuild archive after homepage hero refresh
+on:
+  push:
+    branches: [feature/landing-page]
+    paths:
+      - 'website/**'
+      - '.github/workflows/package-website.yml'
+  workflow_dispatch:
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feature/landing-page
+      - name: Create ZIP
+        run: |
+          cd website
+          zip -j ../OPTIK_LENTERA_WEBSITE.zip README.md config.js index.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OPTIK_LENTERA_WEBSITE
+          path: OPTIK_LENTERA_WEBSITE.zip
+          if-no-files-found: error
+          retention-days: 7

@@ -1,0 +1,85 @@
+name: Check OPTIK LENTERA website
+
+on:
+  pull_request:
+    branches:
+      - feature/landing-page
+    paths:
+      - "website/**"
+      - "backend/CATALOG_WEBAPP.gs"
+      - "backend/CATALOG_ADMIN.html"
+      - ".github/workflows/website-check.yml"
+  push:
+    branches:
+      - feature/website-elegant-refresh
+    paths:
+      - "website/**"
+      - "backend/CATALOG_WEBAPP.gs"
+      - "backend/CATALOG_ADMIN.html"
+      - ".github/workflows/website-check.yml"
+
+jobs:
+  website-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+
+          targets = {
+              "website/index.html": "/tmp/website-inline.js",
+              "backend/CATALOG_ADMIN.html": "/tmp/catalog-admin-inline.js",
+          }
+          for source, target in targets.items():
+              html = Path(source).read_text(encoding="utf-8")
+              scripts = re.findall(r"<script\\b[^>]*>([\\s\\S]*?)</script>", html, re.I)
+              inline = "\\n".join(s for s in scripts if s.strip())
+              Path(target).write_text(inline, encoding="utf-8")
+          Path("/tmp/catalog-webapp.js").write_text(
+              Path("backend/CATALOG_WEBAPP.gs").read_text(encoding="utf-8"),
+              encoding="utf-8"
+          )
+          PY
+          node --check /tmp/website-inline.js
+          node --check /tmp/catalog-admin-inline.js
+          node --check /tmp/catalog-webapp.js
+      - name: Check page IDs and internal links
+        run: |
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          from collections import Counter
+
+          class Audit(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.ids = []
+                  self.targets = []
+              def handle_starttag(self, tag, attrs):
+                  attrs = dict(attrs)
+                  if attrs.get("id"):
+                      self.ids.append(attrs["id"])
+                  href = attrs.get("href", "")
+                  if href.startswith("#") and len(href) > 1:
+                      self.targets.append(href[1:])
+
+          for filename in ("website/index.html", "backend/CATALOG_ADMIN.html"):
+              audit = Audit()
+              audit.feed(Path(filename).read_text(encoding="utf-8"))
+              duplicates = [key for key, count in Counter(audit.ids).items() if count > 1]
+              missing = sorted(set(audit.targets) - set(audit.ids))
+              if duplicates or missing:
+                  raise SystemExit(
+                      f"{filename}: duplicate IDs: {duplicates}; missing anchors: {missing}"
+                  )
+              print(
+                  f"OK: {filename}: {len(audit.ids)} unique IDs; "
+                  f"all {len(audit.targets)} internal links resolve."
+              )
+          PY
