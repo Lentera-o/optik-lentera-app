@@ -47,7 +47,7 @@
 </main>
 <footer class="footer"><div class="wrap"><div class="footerTop"><div><a class="brand" href="#home"><span class="brandmark">L</span><span><span class="brandname">OPTIK LENTERA</span><span class="brandtag">OPTICAL CARE & EYEWEAR EXPERIENCE</span></span></a><p>Jelas lihatnya, jelas rejekinya. Tumbuh bersama, terang bersama.</p></div><div class="footerLinks"><a href="#koleksi">Koleksi</a><a href="#layanan">Layanan</a><a href="#tracking">Cek Pesanan</a><a href="#ulasan">Google Maps</a></div></div><div class="copyright"><span>© <span id="year"></span> OPTIK LENTERA. Hak cipta dilindungi.</span><span>Usaha Bertumbuh, Pemiliknya Ikut Bertumbuh.</span></div></div></footer>
 <script>
-const products=[
+let products=[
  {name:"Frame Classic",category:"Frame",description:"Siluet timeless untuk tampilan sehari-hari.",price:"Contoh produk",image:"https://images.unsplash.com/photo-1574258495973-f010dfbb5371?auto=format&fit=crop&w=700&q=80"},
  {name:"Frame Modern",category:"Frame",description:"Desain modern dengan karakter yang tegas.",price:"Contoh produk",image:"https://images.unsplash.com/photo-1508296695146-257a814070b4?auto=format&fit=crop&w=700&q=80"},
  {name:"Lensa Everyday",category:"Lensa",description:"Pilihan lensa untuk mendukung aktivitas harian.",price:"Contoh produk",image:"https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=700&q=80"},
@@ -55,14 +55,16 @@ const products=[
  {name:"Perawatan Kacamata",category:"Aksesori",description:"Perlengkapan untuk menjaga kacamata tetap terawat.",price:"Contoh produk",image:"https://images.unsplash.com/photo-1577803645773-f96470509666?auto=format&fit=crop&w=700&q=80"},
  {name:"Lensa Premium",category:"Lensa",description:"Pilihan lensa sesuai kebutuhan dan rekomendasi optik.",price:"Contoh produk",image:"https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=700&q=80"}
 ];
-let activeFilter="Semua";
+let activeFilter="Semua",liveCatalog=false;
 const grid=document.getElementById("productGrid");
-function renderProducts(){const q=document.getElementById("productSearch").value.trim().toLowerCase();const items=products.filter(p=>(activeFilter==="Semua"||p.category===activeFilter)&&(!q||(p.name+" "+p.description+" "+p.category).toLowerCase().includes(q)));grid.innerHTML=items.map(p=>'<article class="product"><img class="productImg" src="'+p.image+'" alt="'+p.name+'" loading="lazy"><div class="productBody"><div class="productCat">'+p.category+'</div><h3>'+p.name+'</h3><p>'+p.description+'</p><div class="productFoot"><span class="price">'+p.price+'</span><span class="detail">DETAIL PRODUK ↗</span></div></div></article>').join("")||'<p>Produk tidak ditemukan.</p>'}
+function formatPrice(n){return "Rp "+Number(n||0).toLocaleString("id-ID")}
+function renderProducts(){const q=document.getElementById("productSearch").value.trim().toLowerCase();const items=products.filter(p=>(activeFilter==="Semua"||p.category===activeFilter)&&(!q||(p.name+" "+p.description+" "+p.category).toLowerCase().includes(q)));grid.innerHTML=items.map(p=>'<article class="product"><img class="productImg" src="'+(p.image||"")+'" alt="'+p.name+'" loading="lazy" onerror="this.style.opacity=.15"><div class="productBody"><div class="productCat">'+p.category+'</div><h3>'+p.name+'</h3><p>'+p.description+'</p><div class="productFoot"><span class="price">'+(typeof p.price==="number"?formatPrice(p.price):p.price)+'</span><span class="detail">OPTIK LENTERA</span></div></div></article>').join("")||'<p>Produk belum tersedia.</p>';const note=document.querySelector(".demoNote");if(note)note.textContent=liveCatalog?"Katalog resmi OPTIK LENTERA · Diperbarui otomatis dari panel admin.":"Tampilan contoh katalog. Hubungkan URL layanan katalog untuk menampilkan produk yang lu kelola sendiri."}
+function loadLiveCatalog(){const endpoint=window.OL_CATALOG_API_URL||"";if(!endpoint)return;const callback="olCatalogCallback";window[callback]=data=>{if(data&&data.ok&&Array.isArray(data.products)){products=data.products.map(p=>({name:p.name,category:p.category,description:p.description,price:Number(p.price||0),image:p.imageUrl||""}));liveCatalog=true;renderProducts()}delete window[callback];script.remove()};const script=document.createElement("script");script.src=endpoint+(endpoint.includes("?")?"&":"?")+"action=catalog&callback="+callback;script.onerror=()=>{delete window[callback];};document.head.appendChild(script)}
 document.getElementById("chips").addEventListener("click",e=>{const b=e.target.closest("button[data-filter]");if(!b)return;activeFilter=b.dataset.filter;document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("active",x===b));renderProducts()});
 document.getElementById("productSearch").addEventListener("input",renderProducts);
 document.getElementById("trackForm").addEventListener("submit",e=>{e.preventDefault();const n=document.getElementById("invoice").value.trim();const r=document.getElementById("trackResult");r.style.display="block";r.textContent="Nomor "+n+" diterima. Tracking langsung akan aktif setelah koneksi aman ke sistem pesanan dipasang.";});
 document.getElementById("menuBtn").addEventListener("click",()=>document.getElementById("navlinks").classList.toggle("open"));
 document.querySelectorAll("#navlinks a").forEach(a=>a.addEventListener("click",()=>document.getElementById("navlinks").classList.remove("open")));
-document.getElementById("year").textContent=new Date().getFullYear();renderProducts();
+document.getElementById("year").textContent=new Date().getFullYear();renderProducts();loadLiveCatalog();
 </script>
 </body></html>
