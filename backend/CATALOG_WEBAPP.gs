@@ -18,7 +18,7 @@
 
 const OL_CATALOG_SHEET_PROP = 'OL_CATALOG_SPREADSHEET_ID';
 const OL_CATALOG_FOLDER_PROP = 'OL_CATALOG_DRIVE_FOLDER_ID';
-const OL_CATALOG_HEADERS = ['ID','Nama Produk','Kategori','Deskripsi','Harga','Foto URL','Foto File ID','Status','Diperbarui','Galeri Foto JSON'];
+const OL_CATALOG_HEADERS = ['ID','Nama Produk','Kategori','Deskripsi','Harga','Foto URL','Foto File ID','Status','Diperbarui','Galeri Foto JSON','Galeri Foto File IDs JSON'];
 
 function doGet(e) {
   const params = (e && e.parameter) || {};
