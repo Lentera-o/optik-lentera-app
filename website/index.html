@@ -241,8 +241,16 @@
 </div></section>
 
 <section class="section tracking" id="tracking"><div class="wrap trackGrid">
-<div><div class="eyebrow">Layanan pelanggan</div><h2>Kabar pesanan,<br>dengan informasi jelas.</h2><p>Kami sedang menyiapkan pelacakan pesanan mandiri yang aman. Sampai fitur ini tersedia, status pesanan tetap dapat dikonfirmasi melalui tim OPTIK LENTERA.</p></div>
-<div class="trackCard"><div class="eyebrow">Order tracking</div><h3 style="font-family:Georgia,serif;font-weight:400;font-size:25px;margin:8px 0 12px">Pelacakan sedang disiapkan</h3><p style="font-size:12px;color:#777166;margin:0">Form pelacakan akan dibuka setelah koneksi aman dan verifikasi pelanggan selesai diuji. Data invoice tidak perlu dimasukkan ke halaman ini untuk sementara.</p><div class="trackHelp">Privasi pelanggan menjadi prioritas. Informasi pesanan tidak akan ditampilkan secara publik tanpa verifikasi.</div><a class="btn dark" id="trackWhatsApp" href="https://wa.me/6285893128257" target="_blank" rel="noopener" style="margin-top:16px;width:100%">TANYAKAN STATUS VIA WHATSAPP ↗</a></div>
+<div><div class="eyebrow">Layanan pelanggan</div><h2>Kabar pesanan,<br>dengan informasi jelas.</h2><p>Periksa perkembangan pesanan langsung dari data operasional OPTIK LENTERA. Gunakan nomor invoice dan nomor WhatsApp yang terdaftar saat pemesanan.</p></div>
+<div class="trackCard"><div class="eyebrow">Order tracking</div><h3 style="font-family:Georgia,serif;font-weight:400;font-size:25px;margin:8px 0 16px">Cek status pesanan</h3>
+<form id="trackForm" novalidate>
+<label for="trackInvoice">Nomor invoice</label><input id="trackInvoice" name="invoice" type="text" maxlength="80" autocomplete="off" placeholder="Contoh: INV-2026-0001" required>
+<label for="trackPhone" style="margin-top:13px">Nomor WhatsApp terdaftar</label><input id="trackPhone" name="phone" type="tel" maxlength="40" inputmode="tel" autocomplete="tel" placeholder="Contoh: 08xxxxxxxxxx" required>
+<button class="btn dark" id="trackSubmit" type="submit" style="margin-top:15px;width:100%">PERIKSA STATUS PESANAN ↗</button>
+</form>
+<div class="trackResult" id="trackResult" role="status" aria-live="polite" style="display:none"></div>
+<div class="trackHelp">Untuk menjaga privasi, status hanya ditampilkan jika nomor invoice dan WhatsApp cocok dengan data pesanan. Resep dan alamat tidak ditampilkan.</div>
+<a class="btn outline" id="trackWhatsApp" href="https://wa.me/6285893128257" target="_blank" rel="noopener" style="margin-top:14px;width:100%;color:#8b7139">BUTUH BANTUAN? HUBUNGI KAMI ↗</a></div>
 </div></section>
 <section class="section services" id="layanan"><div class="wrap"><div class="sectionHead"><div><div class="eyebrow">Lebih dari sekadar kacamata</div><h2>Perhatian untuk<br>penglihatan Anda.</h2></div><p>Kami ingin setiap pelanggan mendapatkan informasi dan bantuan yang jelas, dari memilih produk hingga pesanan diterima.</p></div><div class="serviceGrid"><article class="service"><div class="serviceIcon">◈</div><h3>Konsultasi Produk</h3><p>Kenali pilihan frame, lensa, dan coating yang sesuai dengan kebutuhan aktivitas Anda.</p></article><article class="service"><div class="serviceIcon">⌁</div><h3>Layanan Optik</h3><p>Dapatkan bantuan dan informasi seputar pemeriksaan serta kebutuhan kacamata.</p></article><article class="service"><div class="serviceIcon">✧</div><h3>Pendampingan Pesanan</h3><p>Pantau informasi pesanan dan hubungi tim kami bila membutuhkan bantuan.</p></article></div></div></section>
 <section class="section review" id="ulasan"><div class="wrap reviewBox"><div><div class="eyebrow">Cerita pengalaman Anda</div><h2>Pernah berkunjung?</h2><p>Masukan pelanggan membantu kami terus meningkatkan kualitas layanan. Bagikan pengalaman Anda melalui profil Google OPTIK LENTERA.</p></div><a class="btn dark" href="https://share.google/KBAcudILaiIoo6Qon" target="_blank" rel="noopener">TEMUKAN DI GOOGLE MAPS ↗</a></div></section>
@@ -296,6 +304,50 @@ function showInspiration(){const q=document.getElementById("dailyQuote");if(q)q.
 document.getElementById("nextQuote")?.addEventListener("click",()=>{quoteIndex=(quoteIndex+1)%inspirationQuotes.length;showInspiration()});
 showInspiration();
 
+function showTrackMessage(message, isError=false){
+ const box=document.getElementById("trackResult");
+ box.style.display="block";
+ box.style.color=isError?"#8a3328":"#6c5a31";
+ box.textContent=message;
+}
+function requestOrderTracking(invoice, phone){
+ const endpoint=window.OL_TRACKING_API_URL||"";
+ if(!endpoint){showTrackMessage("Layanan pelacakan belum dikonfigurasi. Silakan hubungi OPTIK LENTERA.",true);return}
+ const callback="olTrackStatusCallback";
+ let finished=false;
+ const script=document.createElement("script");
+ const button=document.getElementById("trackSubmit");
+ const finish=(data,failed=false)=>{
+  if(finished)return;
+  finished=true;
+  clearTimeout(timer);
+  delete window[callback];
+  script.remove();
+  button.disabled=false;
+  button.textContent="PERIKSA STATUS PESANAN ↗";
+  if(failed||!data||!data.ok){showTrackMessage("Status belum dapat diperiksa. Coba kembali beberapa saat lagi.",true);return}
+  if(!data.found){showTrackMessage(data.message||"Nomor invoice atau WhatsApp tidak cocok. Periksa kembali data yang dimasukkan.",true);return}
+  const dateLine=data.date?" · Tanggal: "+data.date:"";
+  showTrackMessage("Invoice "+data.invoice+"\nStatus: "+data.status+dateLine,false);
+ };
+ window[callback]=data=>finish(data,false);
+ const url=endpoint+(endpoint.includes("?")?"&":"?")+"action=trackOrder&invoice="+encodeURIComponent(invoice)+"&phone="+encodeURIComponent(phone)+"&callback="+callback;
+ script.src=url;
+ script.onerror=()=>finish(null,true);
+ const timer=setTimeout(()=>finish(null,true),12000);
+ document.head.appendChild(script);
+}
+document.getElementById("trackForm").addEventListener("submit",event=>{
+ event.preventDefault();
+ const invoice=document.getElementById("trackInvoice").value.trim();
+ const phone=document.getElementById("trackPhone").value.trim();
+ if(!invoice||!phone){showTrackMessage("Isi nomor invoice dan nomor WhatsApp terlebih dahulu.",true);return}
+ const button=document.getElementById("trackSubmit");
+ button.disabled=true;
+ button.textContent="MEMERIKSA…";
+ showTrackMessage("Menghubungkan ke data pesanan OPTIK LENTERA…");
+ requestOrderTracking(invoice,phone);
+});
 document.getElementById("year").textContent=new Date().getFullYear();
 const waBase="https://wa.me/"+(window.OL_WHATSAPP_NUMBER||"6285893128257");
 ["heroWhatsApp","trackWhatsApp"].forEach(id=>{const el=document.getElementById(id);if(el)el.href=waBase+(id==="trackWhatsApp"?"?text="+encodeURIComponent("Halo OPTIK LENTERA, saya ingin menanyakan status pesanan."): "")});
