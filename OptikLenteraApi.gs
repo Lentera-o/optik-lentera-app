@@ -156,13 +156,6 @@ function olApiCreateOrder_(data, requestId, actor) {
   const sh = ss.getSheetByName(OL.SHEET_ORDER);
   const row = olFindRow_(sh, OL_FIELDS.eventKey, eventKey);
   if (!row) throw new Error('Pesanan belum dapat diverifikasi di DATA_PESANAN.');
-  const trackingUrl = String(processedOrder.invoiceVerificationUrl || processedOrder.verificationUrl || '').trim();
-  if (trackingUrl) {
-    const trackingFields = ['Link Tracking Pesanan'];
-    olEnsureColumn_(sh, trackingFields);
-    olSetField_(sh, row, trackingFields, trackingUrl);
-    SpreadsheetApp.flush();
-  }
   const order = olReadOrder_(sh, row);
   return olApiJson_({
     ok: true,
