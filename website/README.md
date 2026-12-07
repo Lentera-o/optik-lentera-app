@@ -69,4 +69,4 @@ Layanan katalog ini sengaja berdiri di proyek Google Apps Script TERPISAH agar t
 - Endpoint tracking pesanan BELUM dibuat. Jangan menghubungkan data pesanan publik sebelum mekanisme verifikasi pelanggan dan pemetaan status operasional diaudit.
 - URL Google Maps dan WhatsApp resmi masih perlu diisi sebelum publikasi.
 
-Layanan katalog ini belum di-deploy. Jangan menganggap panel admin atau sinkronisasi produk aktif sebelum URL Apps Script dimasukkan ke `website/config.js` dan dites.
+Catatan penting tentang URL yang sudah ada: `website/config.js` saat ini tetap mempertahankan URL Apps Script dari website aktif agar integrasi lama tidak berubah. Keberadaan URL tersebut **tidak membuktikan** bahwa layanan katalog terpisah di folder `backend` sudah di-deploy atau bahwa endpoint itu mendukung panel admin baru. Jangan mengganti URL yang ada atau menganggap panel admin baru aktif sebelum endpoint diuji langsung (respons `?action=catalog`, callback JSONP, dan `?page=admin`) serta dipastikan tidak menyentuh proyek transaksi.

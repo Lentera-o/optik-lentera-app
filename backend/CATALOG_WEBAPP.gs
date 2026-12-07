@@ -18,7 +18,7 @@
 
 const OL_CATALOG_SHEET_PROP = 'OL_CATALOG_SPREADSHEET_ID';
 const OL_CATALOG_FOLDER_PROP = 'OL_CATALOG_DRIVE_FOLDER_ID';
-const OL_CATALOG_HEADERS = ['ID','Nama Produk','Kategori','Deskripsi','Harga','Foto URL','Foto File ID','Status','Diperbarui'];
+const OL_CATALOG_HEADERS = ['ID','Nama Produk','Kategori','Deskripsi','Harga','Foto URL','Foto File ID','Status','Diperbarui','Galeri Foto JSON','Galeri Foto File IDs JSON','Pilihan Warna'];
 
 function doGet(e) {
   const params = (e && e.parameter) || {};
@@ -53,8 +53,9 @@ function olCatalogPublic_() {
     return {
       id:String(o.ID || ''), name:String(o['Nama Produk'] || ''),
       category:String(o.Kategori || ''), description:String(o.Deskripsi || ''),
-      price:Number(o.Harga || 0), imageUrl:String(o['Foto URL'] || ''),
-      updatedAt:o.Diperbarui || ''
+      price:Number(o.Harga || 0), imageUrl:olCatalogImageUrl_(String(o['Foto File ID'] || ''), String(o['Foto URL'] || '')),
+      imageUrls:olCatalogParseGallery_(o['Galeri Foto JSON'], olCatalogImageUrl_(String(o['Foto File ID'] || ''), String(o['Foto URL'] || ''))),
+      colors:String(o['Pilihan Warna'] || '').split(',').map(x=>x.trim()).filter(Boolean), updatedAt:o.Diperbarui || ''
     };
   });
 }
@@ -72,8 +73,9 @@ function catalogAdminList(pin) {
   return rows.slice(1).filter(r => r[0]).map(r => ({
     id:String(r[0]), name:String(r[1] || ''), category:String(r[2] || ''),
     description:String(r[3] || ''), price:Number(r[4] || 0),
-    imageUrl:String(r[5] || ''), imageFileId:String(r[6] || ''),
-    status:String(r[7] || 'Tampil'), updatedAt:r[8] instanceof Date ? r[8].toISOString() : String(r[8] || '')
+    imageUrl:olCatalogImageUrl_(String(r[6] || ''), String(r[5] || '')), imageFileId:String(r[6] || ''),
+    imageUrls:olCatalogParseGallery_(r[9], olCatalogImageUrl_(String(r[6] || ''), String(r[5] || ''))), imageFileIds:(()=>{try{return JSON.parse(String(r[10]||'[]'))}catch(e){return []}})(),
+    colors:String(r[11] || '').split(',').map(x=>x.trim()).filter(Boolean), status:String(r[7] || 'Tampil'), updatedAt:r[8] instanceof Date ? r[8].toISOString() : String(r[8] || '')
   }));
 }
 
@@ -92,6 +94,9 @@ function catalogAdminSave(pin, product) {
   if (!id) id = Utilities.getUuid();
   let imageUrl = String(product.imageUrl || '');
   let imageFileId = String(product.imageFileId || '');
+  let gallery = Array.isArray(product.imageUrls) ? product.imageUrls.slice(0,5).map(String) : [];
+  let galleryFileIds = Array.isArray(product.imageFileIds) ? product.imageFileIds.slice(0,5).map(String) : [];
+  const colors = String(product.colors || '').split(',').map(x=>x.trim()).filter(Boolean).slice(0,12).join(', ');
   if (product.imageDataUrl) {
     const match = String(product.imageDataUrl).match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
     if (!match) throw new Error('Foto harus JPG, PNG, atau WEBP.');
@@ -101,11 +106,32 @@ function catalogAdminSave(pin, product) {
     const blob = Utilities.newBlob(bytes, match[1], id + '.' + ext);
     const file = olCatalogFolder_().createFile(blob);
     file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-    imageUrl = 'https://drive.google.com/uc?export=view&id=' + file.getId();
+    imageUrl = olCatalogImageUrl_(file.getId(), '');
     imageFileId = file.getId();
+    gallery = [imageUrl];
+    galleryFileIds = [imageFileId];
   }
+  if (Array.isArray(product.imageDataUrls)) {
+    gallery = [];
+    galleryFileIds = [];
+    product.imageDataUrls.slice(0,5).forEach((dataUrl, index) => {
+      const match = String(dataUrl).match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
+      if (!match) throw new Error('Foto ke-' + (index+1) + ' harus JPG, PNG, atau WEBP.');
+      const bytes = Utilities.base64Decode(match[2]);
+      if (bytes.length > 2 * 1024 * 1024) throw new Error('Setiap foto maksimal 2 MB.');
+      const ext = match[1] === 'image/png' ? 'png' : (match[1] === 'image/webp' ? 'webp' : 'jpg');
+      const file = olCatalogFolder_().createFile(Utilities.newBlob(bytes, match[1], id + '-' + (index+1) + '.' + ext));
+      file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+      gallery.push(olCatalogImageUrl_(file.getId(), ''));
+      galleryFileIds.push(file.getId());
+    });
+    imageUrl = gallery[0] || '';
+    imageFileId = galleryFileIds[0] || '';
+  }
+  if (!gallery.length && imageUrl) gallery = [imageUrl];
+  if (!galleryFileIds.length && imageFileId) galleryFileIds = [imageFileId];
   const record = [id,name,category,description,price,imageUrl,imageFileId,
-    String(product.status || 'Tampil') === 'Sembunyi' ? 'Sembunyi' : 'Tampil',new Date()];
+    String(product.status || 'Tampil') === 'Sembunyi' ? 'Sembunyi' : 'Tampil',new Date(),JSON.stringify(gallery),JSON.stringify(galleryFileIds),colors];
   if (row > 0) sh.getRange(row,1,1,record.length).setValues([record]);
   else sh.appendRow(record);
   return {ok:true,id:id};
@@ -128,12 +154,38 @@ function catalogAdminDelete(pin, id) {
   const sh = olCatalogSheet_();
   const values = sh.getDataRange().getValues();
   for (let i=1;i<values.length;i++) if (String(values[i][0]) === String(id)) {
-    const fileId = String(values[i][6] || '');
+    const ids = (()=>{try{return JSON.parse(String(values[i][10]||'[]'))}catch(e){return [String(values[i][6]||'')].filter(Boolean)}})();
     sh.deleteRow(i+1);
-    if (fileId) { try { DriveApp.getFileById(fileId).setTrashed(true); } catch (e) {} }
+    ids.forEach(fileId=>{try{DriveApp.getFileById(fileId).setTrashed(true)}catch(e){}});
     return {ok:true};
   }
   throw new Error('Produk tidak ditemukan.');
+}
+
+
+/**
+ * Return a browser-friendly Drive thumbnail URL.
+ * Prefer the stored file ID so older catalogue rows are repaired on read,
+ * even if their saved URL used the less reliable uc?export=view format.
+ */
+function olCatalogParseGallery_(raw, fallbackUrl) {
+  let list = [];
+  try { list = JSON.parse(String(raw || '[]')); } catch (e) {}
+  if (!Array.isArray(list)) list = [];
+  list = list.map(String).filter(Boolean).slice(0,5);
+  if (!list.length && fallbackUrl) list = [fallbackUrl];
+  return list;
+}
+
+function olCatalogImageUrl_(fileId, fallbackUrl) {
+  let id = String(fileId || '').trim();
+  if (!id && fallbackUrl) {
+    const url = String(fallbackUrl);
+    const match = url.match(/[?&]id=([A-Za-z0-9_-]+)/) || url.match(/\/file\/d\/([A-Za-z0-9_-]+)/);
+    if (match) id = match[1];
+  }
+  if (id) return 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w1200';
+  return String(fallbackUrl || '');
 }
 
 function olRequireCatalogAdmin_(pin) {
@@ -161,6 +213,7 @@ function olCatalogSheet_() {
     sh.getRange(1,1,1,OL_CATALOG_HEADERS.length).setValues([OL_CATALOG_HEADERS]);
     sh.setFrozenRows(1);
   }
+  if (sh.getLastColumn() < OL_CATALOG_HEADERS.length) sh.getRange(1,1,1,OL_CATALOG_HEADERS.length).setValues([OL_CATALOG_HEADERS]);
   return sh;
 }
 function olCatalogFolder_() {
