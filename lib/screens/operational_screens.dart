@@ -2154,7 +2154,7 @@ class _WhatsAppCenterScreenState extends State<WhatsAppCenterScreen> with Widget
     final prescriptionPdf = _prescriptionPdfForOrder(order);
     final trackingUrl = order == null || invoice == '-'
         ? ''
-        : Uri.https('optik-lentera.pages.dev', '/', {'invoice': invoice}).toString();
+        : Uri.https('optik-lentera.pages.dev', '/', {'invoice': invoice}, 'tracking').toString();
     final documentLinks =
         (trackingUrl.isEmpty ? '' : '\nLacak status pesanan Anda: ' + trackingUrl) +
         (prescriptionPdf.isEmpty ? '' : '\nPDF Resep Pemeriksaan: ' + prescriptionPdf) +
