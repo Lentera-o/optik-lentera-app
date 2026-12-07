@@ -13,13 +13,12 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: feature/landing-page
-      - name: Create website-only ZIP
-        run: |
-          cd website
-          zip -r ../optik-lentera-website.zip index.html config.js
       - uses: actions/upload-artifact@v4
         with:
           name: optik-lentera-website
-          path: optik-lentera-website.zip
+          path: |
+            website/index.html
+            website/config.js
           if-no-files-found: error
+          include-hidden-files: true
           retention-days: 7
