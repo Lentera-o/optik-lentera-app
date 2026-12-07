@@ -53,7 +53,7 @@ function olCatalogPublic_() {
     return {
       id:String(o.ID || ''), name:String(o['Nama Produk'] || ''),
       category:String(o.Kategori || ''), description:String(o.Deskripsi || ''),
-      price:Number(o.Harga || 0), imageUrl:String(o['Foto URL'] || ''),
+      price:Number(o.Harga || 0), imageUrl:olCatalogImageUrl_(String(o['Foto File ID'] || ''), String(o['Foto URL'] || '')),
       updatedAt:o.Diperbarui || ''
     };
   });
@@ -72,7 +72,7 @@ function catalogAdminList(pin) {
   return rows.slice(1).filter(r => r[0]).map(r => ({
     id:String(r[0]), name:String(r[1] || ''), category:String(r[2] || ''),
     description:String(r[3] || ''), price:Number(r[4] || 0),
-    imageUrl:String(r[5] || ''), imageFileId:String(r[6] || ''),
+    imageUrl:olCatalogImageUrl_(String(r[6] || ''), String(r[5] || '')), imageFileId:String(r[6] || ''),
     status:String(r[7] || 'Tampil'), updatedAt:r[8] instanceof Date ? r[8].toISOString() : String(r[8] || '')
   }));
 }
@@ -101,7 +101,7 @@ function catalogAdminSave(pin, product) {
     const blob = Utilities.newBlob(bytes, match[1], id + '.' + ext);
     const file = olCatalogFolder_().createFile(blob);
     file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-    imageUrl = 'https://drive.google.com/uc?export=view&id=' + file.getId();
+    imageUrl = olCatalogImageUrl_(file.getId(), '');
     imageFileId = file.getId();
   }
   const record = [id,name,category,description,price,imageUrl,imageFileId,
@@ -134,6 +134,23 @@ function catalogAdminDelete(pin, id) {
     return {ok:true};
   }
   throw new Error('Produk tidak ditemukan.');
+}
+
+
+/**
+ * Return a browser-friendly Drive thumbnail URL.
+ * Prefer the stored file ID so older catalogue rows are repaired on read,
+ * even if their saved URL used the less reliable uc?export=view format.
+ */
+function olCatalogImageUrl_(fileId, fallbackUrl) {
+  let id = String(fileId || '').trim();
+  if (!id && fallbackUrl) {
+    const url = String(fallbackUrl);
+    const match = url.match(/[?&]id=([A-Za-z0-9_-]+)/) || url.match(/\/file\/d\/([A-Za-z0-9_-]+)/);
+    if (match) id = match[1];
+  }
+  if (id) return 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w1200';
+  return String(fallbackUrl || '');
 }
 
 function olRequireCatalogAdmin_(pin) {
