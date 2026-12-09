@@ -352,27 +352,41 @@ function openProduct(id){
  const colorImages=(p.colorImages&&typeof p.colorImages==="object"&&!Array.isArray(p.colorImages))?p.colorImages:{};
  const variantImages=Array.isArray(p.variantImages)?p.variantImages:[];
  const hint=document.createElement("div");hint.className="variantHint";
+ function normalizedColor(value){return String(value||"").trim().replace(/\\s+/g," ").toLowerCase()}
+ function imageValue(value){return typeof value==="string"?value:(value&&typeof value==="object"?(value.imageUrl||value.image||value.url||value.src||""):"")}
  function imageForColor(color,index){
-  const exact=Object.keys(colorImages).find(k=>k.toLowerCase()===String(color).toLowerCase());
-  if(exact&&safeImageUrl(colorImages[exact]))return safeImageUrl(colorImages[exact]);
-  const variant=variantImages.find(v=>String(v.color||v.name||"").toLowerCase()===String(color).toLowerCase());
-  if(variant&&safeImageUrl(variant.imageUrl||variant.image||variant.url))return safeImageUrl(variant.imageUrl||variant.image||variant.url);
+  const wanted=normalizedColor(color);
+  const exact=Object.keys(colorImages).find(k=>normalizedColor(k)===wanted);
+  const mapped=exact?imageValue(colorImages[exact]):"";
+  if(safeImageUrl(mapped))return safeImageUrl(mapped);
+  const variant=variantImages.find(v=>normalizedColor(v.color||v.name||v.variant)===wanted);
+  const variantUrl=imageValue(variant);
+  if(safeImageUrl(variantUrl))return safeImageUrl(variantUrl);
   if(gallery.length===colors.length&&gallery[index])return gallery[index];
   return "";
  }
  function setMainPhoto(url){
-  if(!url)return;
-  main.src=url;selectedPhoto=Math.max(0,urls.indexOf(url));
-  document.querySelectorAll(".detailThumb").forEach(el=>el.classList.toggle("active",el.dataset.src===url));
+  const safe=safeImageUrl(url);if(!safe)return;
+  main.src=safe;
+  selectedPhoto=Math.max(0,urls.indexOf(safe));
+  document.querySelectorAll(".detailThumb").forEach(el=>el.classList.toggle("active",el.dataset.src===safe));
+  main.dataset.selectedColor=selectedColor||"";
  }
  if(colors.length){
   colors.forEach((color,index)=>{
    const b=document.createElement("button");b.type="button";b.className="variantChoice";b.textContent=color;b.style.setProperty("--swatch",colorSwatchValue(color));
+   b.setAttribute("aria-label","Pilih warna "+color);
    b.addEventListener("click",()=>{
-    selectedColor=color;variants.querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));
+    selectedColor=color;
+    variants.querySelectorAll("button").forEach(x=>{x.classList.toggle("active",x===b);x.setAttribute("aria-pressed",x===b?"true":"false")});
     const photo=imageForColor(color,index);
-    if(photo){if(!urls.includes(photo)){urls.push(photo);selectedProductUrls=urls;addThumb(photo,urls.length-1)}setMainPhoto(photo);hint.textContent="Foto menampilkan warna "+color+"."}
-    else hint.textContent="Warna "+color+" dipilih. Foto khusus warna ini belum dipasangkan; atur foto warnanya di katalog admin.";
+    if(photo){
+     if(!urls.includes(photo)){urls.push(photo);selectedProductUrls=urls;addThumb(photo,urls.length-1)}
+     setMainPhoto(photo);
+     hint.textContent="✓ Foto produk sekarang menampilkan warna "+color+".";
+    }else{
+     hint.textContent="Warna "+color+" dipilih, tetapi foto warna ini belum dipasangkan di katalog admin.";
+    }
    });
    variants.appendChild(b);
   });
