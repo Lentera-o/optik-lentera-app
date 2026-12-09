@@ -409,12 +409,12 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
           children: [
             const _OptikLogo(size: 46),
             const SizedBox(width: 10),
-            const Column(
+            Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text('OPTIK LENTERA', style: TextStyle(color: Color(0xFF9B7137), fontSize: 17, fontWeight: FontWeight.w800, letterSpacing: 1.05)),
-                Text('Sistem Manajemen Optik', style: TextStyle(color: Color(0xFF766B5D), fontSize: 10, fontWeight: FontWeight.w500)),
+                Text('OPTIK LENTERA', style: TextStyle(color: palette.primary, fontSize: 17, fontWeight: FontWeight.w800, letterSpacing: 1.05)),
+                Text('Sistem Manajemen Optik', style: TextStyle(color: palette.muted, fontSize: 10, fontWeight: FontWeight.w500)),
               ],
             ),
           ],
@@ -456,7 +456,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
       ),
       body: SafeArea(
         child: _loadingLocalData
-            ? const Center(child: CircularProgressIndicator(color: palette.primary))
+            ? Center(child: CircularProgressIndicator(color: palette.primary))
             : _localCachePurgeFailed
                 ? Center(
                     child: Padding(
@@ -464,7 +464,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.lock_outline, size: 42, color: palette.primary),
+                          Icon(Icons.lock_outline, size: 42, color: palette.primary),
                           const SizedBox(height: 12),
                           const Text(
                             'Data lama belum berhasil dibersihkan dari perangkat.',
@@ -530,29 +530,29 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
             }
           },
           destinations: [
-            const NavigationDestination(
-              icon: Icon(Icons.home_outlined),
+            NavigationDestination(
+              icon: const Icon(Icons.home_outlined),
               selectedIcon: Icon(Icons.home_rounded, color: palette.primary),
               label: 'Beranda',
             ),
-            const NavigationDestination(
-              icon: Icon(Icons.receipt_long_outlined),
+            NavigationDestination(
+              icon: const Icon(Icons.receipt_long_outlined),
               selectedIcon: Icon(Icons.receipt_long_rounded, color: palette.primary),
               label: 'Transaksi',
             ),
-            const NavigationDestination(
-              icon: Icon(Icons.people_outline_rounded),
+            NavigationDestination(
+              icon: const Icon(Icons.people_outline_rounded),
               selectedIcon: Icon(Icons.people_rounded, color: palette.primary),
               label: 'Pelanggan',
             ),
-            const NavigationDestination(
-              icon: Icon(Icons.chat_bubble_outline_rounded),
+            NavigationDestination(
+              icon: const Icon(Icons.chat_bubble_outline_rounded),
               selectedIcon: Icon(Icons.chat_bubble_rounded, color: palette.primary),
               label: 'WhatsApp',
             ),
             NavigationDestination(
               icon: Icon(selectedIndex >= 4 ? Icons.grid_view_rounded : Icons.grid_view_outlined),
-              selectedIcon: const Icon(Icons.grid_view_rounded, color: palette.primary),
+              selectedIcon: Icon(Icons.grid_view_rounded, color: palette.primary),
               label: 'Lainnya',
             ),
           ],
