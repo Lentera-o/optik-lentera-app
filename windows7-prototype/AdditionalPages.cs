@@ -52,9 +52,9 @@ namespace OptikLentera.Win7
                 {
                     var trackingUrl = BuildCustomerTrackingUrl(order);
                     if (!String.IsNullOrWhiteSpace(trackingUrl))
-                        message += "\\nLacak status pesanan Anda: " + trackingUrl;
+                        message += "\nLacak status pesanan Anda: " + trackingUrl;
                 }
-                message += "\\nJika ada pertanyaan, silakan hubungi kami. Terima kasih 🙏";
+                message += "\nJika ada pertanyaan, silakan hubungi kami. Terima kasih 🙏";
                 try
                 {
                     Process.Start(new ProcessStartInfo { FileName = "https://wa.me/" + (phone.StartsWith("0", StringComparison.Ordinal) ? "62" + phone.Substring(1) : phone) + "?text=" + Uri.EscapeDataString(message), UseShellExecute = true });
