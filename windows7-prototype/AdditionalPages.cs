@@ -173,6 +173,14 @@ namespace OptikLentera.Win7
                 "&phone=" + Uri.EscapeDataString(phone) + "#tracking";
         }
 
+        private void NavigateSettings_Click(object sender, RoutedEventArgs e)
+        {
+            PageTitle.Text = "Pengaturan";
+            PageSubtitle.Text = "Koneksi database, sinkronisasi, dan informasi aplikasi desktop.";
+            DashboardContent.Children.Clear();
+            BuildSettingsPage();
+        }
+
         private void BuildSettingsPage()
         {
             var root = new StackPanel();
