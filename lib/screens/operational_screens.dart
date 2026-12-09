@@ -13,6 +13,7 @@ import '../models/optik_models.dart';
 import '../services/api_service.dart';
 import '../services/sheets_read_service.dart';
 import '../services/whatsapp_phone_service.dart';
+import '../app_theme.dart';
 
 const MethodChannel _successSoundChannel = MethodChannel('optik_lentera/sound');
 
@@ -2938,9 +2939,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final palette = _optikPalettes.firstWhere(
+    final palette = optikPalettes.firstWhere(
       (item) => item.id == widget.themeStyle,
-      orElse: () => _optikPalettes.first,
+      orElse: () => optikPalettes.first,
     );
     final scheme = Theme.of(context).colorScheme;
     return ListView(
@@ -2965,7 +2966,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               dropdownColor: palette.card,
               style: TextStyle(color: palette.text, fontSize: 14, fontWeight: FontWeight.w700),
               decoration: const InputDecoration(labelText: 'Pilih tema'),
-              items: _optikPalettes.map((item) => DropdownMenuItem<String>(
+              items: optikPalettes.map((item) => DropdownMenuItem<String>(
                 value: item.id,
                 child: Row(children: [
                   Container(width: 22, height: 22, decoration: BoxDecoration(
