@@ -1,5 +1,5 @@
 name: Flutter Android CI
-# Include theme-picker commits in the verified Android release pipeline.
+# Include theme-picker commits in the verified Android release pipeline; rebuild after source fixes.
 
 on:
   push:
