@@ -1,4 +1,5 @@
 name: Flutter Android CI
+# Include theme-picker commits in the verified Android release pipeline.
 
 on:
   push:
