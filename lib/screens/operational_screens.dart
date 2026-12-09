@@ -2903,9 +2903,9 @@ class _OrderStatusScreenState extends State<OrderStatusScreen> {
 
 
 class SettingsScreen extends StatefulWidget {
-  final ThemeMode themeMode;
-  final ValueChanged<ThemeMode> onThemeModeChanged;
-  const SettingsScreen({super.key, required this.themeMode, required this.onThemeModeChanged});
+  final String themeStyle;
+  final ValueChanged<String> onThemeStyleChanged;
+  const SettingsScreen({super.key, required this.themeStyle, required this.onThemeStyleChanged});
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
@@ -2936,63 +2936,100 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (mounted) setState(() => _documentNotifications = value);
   }
 
-  String _themeLabel(ThemeMode mode) {
-    switch (mode) {
-      case ThemeMode.light: return 'Terang';
-      case ThemeMode.dark: return 'Gelap';
-      case ThemeMode.system: return 'Ikuti perangkat';
-    }
-  }
-
   @override
-  Widget build(BuildContext context) => ListView(
-    padding: const EdgeInsets.all(16),
-    children: [
-      const _Intro(
-        'Pengaturan Aplikasi',
-        'Atur tampilan dan preferensi OPTIK LENTERA. Pengaturan transaksi dan koneksi data tetap terpisah.',
-        Icons.settings_outlined,
-      ),
-      const SizedBox(height: 12),
-      _Panel(child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text('Tampilan aplikasi', style: TextStyle(fontWeight: FontWeight.w800, color: _ink)),
-          const SizedBox(height: 8),
-          DropdownButtonFormField<ThemeMode>(
-  dropdownColor: const Color(0xFFFFFCF7),
-  style: const TextStyle(color: Color(0xFF191919), fontSize: 14, fontWeight: FontWeight.w600),
-            value: widget.themeMode,
-            decoration: const InputDecoration(labelText: 'Tema'),
-            items: ThemeMode.values.map((mode) => DropdownMenuItem(value: mode, child: Text(_themeLabel(mode)))).toList(),
-            onChanged: (mode) { if (mode != null) widget.onThemeModeChanged(mode); },
-          ),
-          const SizedBox(height: 8),
-          const Text('Pilihan tema disimpan dan diterapkan ke aplikasi.', style: TextStyle(fontSize: 11, color: Colors.black54)),
-        ],
-      )),
-      const SizedBox(height: 10),
-      _Panel(child: SwitchListTile.adaptive(
-        contentPadding: EdgeInsets.zero,
-        value: _documentNotifications,
-        onChanged: _loading ? null : _setNotifications,
-        activeColor: _darkGold,
-        title: const Text('Notifikasi dokumen', style: TextStyle(fontWeight: FontWeight.w700)),
-        subtitle: const Text('Aktifkan indikator dokumen invoice dan kuitansi baru.', style: TextStyle(fontSize: 11)),
-      )),
-      const SizedBox(height: 10),
-      _Panel(child: const Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('Tentang OPTIK LENTERA', style: TextStyle(fontWeight: FontWeight.w800, color: _ink)),
-          SizedBox(height: 8),
-          Text('Aplikasi operasional OPTIK LENTERA', style: TextStyle(fontSize: 12)),
-          Text('Data transaksi tersimpan melalui Google Sheets dan Apps Script.', style: TextStyle(fontSize: 11, color: Colors.black54)),
-          Text('Versi fitur dapat diperbarui melalui pembaruan aplikasi.', style: TextStyle(fontSize: 11, color: Colors.black54)),
-        ],
-      )),
-    ],
-  );
+  Widget build(BuildContext context) {
+    final palette = _optikPalettes.firstWhere(
+      (item) => item.id == widget.themeStyle,
+      orElse: () => _optikPalettes.first,
+    );
+    final scheme = Theme.of(context).colorScheme;
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        const _Intro(
+          'Pengaturan Aplikasi',
+          'Pilih suasana tampilan yang nyaman. Tema tersimpan otomatis di perangkat ini.',
+          Icons.settings_outlined,
+        ),
+        const SizedBox(height: 12),
+        _Panel(child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('TEMA TAMPILAN', style: TextStyle(fontWeight: FontWeight.w800, color: _ink, letterSpacing: .6)),
+            const SizedBox(height: 5),
+            const Text('Ganti kapan saja tanpa memasang ulang aplikasi.', style: TextStyle(fontSize: 11, color: Colors.black54)),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<String>(
+              value: widget.themeStyle,
+              isExpanded: true,
+              dropdownColor: palette.card,
+              style: TextStyle(color: palette.text, fontSize: 14, fontWeight: FontWeight.w700),
+              decoration: const InputDecoration(labelText: 'Pilih tema'),
+              items: _optikPalettes.map((item) => DropdownMenuItem<String>(
+                value: item.id,
+                child: Row(children: [
+                  Container(width: 22, height: 22, decoration: BoxDecoration(
+                    color: item.background,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: item.primary, width: 2),
+                  ), child: Center(child: Container(width: 8, height: 8, decoration: BoxDecoration(color: item.primary, shape: BoxShape.circle)))),
+                  const SizedBox(width: 10),
+                  Expanded(child: Text(item.label, overflow: TextOverflow.ellipsis)),
+                  Container(width: 30, height: 13, decoration: BoxDecoration(color: item.accent, borderRadius: BorderRadius.circular(8), border: Border.all(color: item.primary.withValues(alpha: .4)))),
+                ]),
+              )).toList(),
+              onChanged: (value) {
+                if (value != null) widget.onThemeStyleChanged(value);
+              },
+            ),
+            const SizedBox(height: 13),
+            Container(
+              padding: const EdgeInsets.all(13),
+              decoration: BoxDecoration(
+                color: palette.background,
+                borderRadius: BorderRadius.circular(15),
+                border: Border.all(color: palette.primary.withValues(alpha: .3)),
+              ),
+              child: Row(children: [
+                Container(width: 38, height: 38, decoration: BoxDecoration(color: palette.accent, borderRadius: BorderRadius.circular(12)), child: Icon(Icons.palette_outlined, color: palette.primary)),
+                const SizedBox(width: 11),
+                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(palette.label, style: TextStyle(color: palette.text, fontWeight: FontWeight.w800, fontSize: 13)),
+                  Text('Pratinjau warna tema aktif', style: TextStyle(color: palette.muted, fontSize: 10)),
+                ])),
+                ...[palette.primary, palette.secondary, palette.accent].map((color) => Container(
+                  width: 17, height: 17, margin: const EdgeInsets.only(left: 5),
+                  decoration: BoxDecoration(color: color, shape: BoxShape.circle, border: Border.all(color: palette.primary.withValues(alpha: .25))),
+                )),
+              ]),
+            ),
+            const SizedBox(height: 9),
+            const Text('Tema Blush Pink dibuat lembut dan feminin, sedangkan Lentera Gold mempertahankan identitas warna utama OPTIK LENTERA.', style: TextStyle(fontSize: 10.5, color: Colors.black54, height: 1.45)),
+          ],
+        )),
+        const SizedBox(height: 10),
+        _Panel(child: SwitchListTile.adaptive(
+          contentPadding: EdgeInsets.zero,
+          value: _documentNotifications,
+          onChanged: _loading ? null : _setNotifications,
+          activeColor: scheme.primary,
+          title: const Text('Notifikasi dokumen', style: TextStyle(fontWeight: FontWeight.w700)),
+          subtitle: const Text('Aktifkan indikator dokumen invoice dan kuitansi baru.', style: TextStyle(fontSize: 11)),
+        )),
+        const SizedBox(height: 10),
+        _Panel(child: const Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Tentang OPTIK LENTERA', style: TextStyle(fontWeight: FontWeight.w800, color: _ink)),
+            SizedBox(height: 8),
+            Text('Aplikasi operasional OPTIK LENTERA', style: TextStyle(fontSize: 12)),
+            Text('Data transaksi tersimpan melalui Google Sheets dan Apps Script.', style: TextStyle(fontSize: 11, color: Colors.black54)),
+            Text('Pilihan tema hanya mengubah tampilan aplikasi, bukan data transaksi.', style: TextStyle(fontSize: 11, color: Colors.black54)),
+          ],
+        )),
+      ],
+    );
+  }
 }
 
 class _DocumentNotice {
