@@ -4,12 +4,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:optik_lentera/main.dart';
 
-void _ignoreThemeMode(ThemeMode mode) {}
+void _ignoreThemeStyle(String style) {}
 
 void main() {
   testWidgets('OPTIK LENTERA dashboard tampil', (WidgetTester tester) async {
     SharedPreferences.setMockInitialValues({});
-    await tester.pumpWidget(const MaterialApp(home: MainScreen(themeMode: ThemeMode.system, onThemeModeChanged: _ignoreThemeMode)));
+    await tester.pumpWidget(const MaterialApp(home: MainScreen(themeStyle: 'lentera_gold', onThemeStyleChanged: _ignoreThemeStyle)));
     await tester.pumpAndSettle(const Duration(milliseconds: 100));
 
     expect(find.text('OPTIK LENTERA'), findsWidgets);
