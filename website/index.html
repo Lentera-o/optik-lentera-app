@@ -188,6 +188,65 @@
 }
 @media(min-width:681px){.mobileDock{display:none}}
 
+
+/* Feminine boutique refresh — menjaga identitas hitam/emas OPTIK LENTERA */
+:root{--rose:#d7b4b4;--rose-deep:#a9787c;--ivory:#fbf7f1;--paper:#fffdfa;--cream:#f7f0e9;--gold:#c7a65d;--gold2:#ead8aa;--line:rgba(174,133,125,.24)}
+body{background:var(--ivory);color:#302a29}
+.topline{background:#292321;color:#f0dfe0}
+.nav{background:rgba(35,29,28,.97);border-bottom-color:rgba(215,180,180,.28)}
+.brandtag{color:#d8c5c1}
+.hero{background:radial-gradient(ellipse at 78% 35%,rgba(215,180,180,.24),transparent 38%),linear-gradient(115deg,#211b1b 0%,#302626 58%,#3b2d2d 100%)}
+.hero h1 em{color:#e8c8c9}
+.heroPhoto{border-color:rgba(215,180,180,.55);filter:saturate(.9) contrast(1.02)}
+.heroStamp{background:#dfc1c0;color:#352928;border:1px solid #f3dfdc}
+.trust{background:linear-gradient(90deg,#f0e4df,#fbf4ef,#f0e4df);border-color:#e6d3ce}
+.trustitem{color:#665451}.trustitem b{color:#352b29}.trusticon{color:#a9787c}
+.sectionHead .eyebrow,.productCat,.serviceIcon{color:#a9787c}
+.catalog,.education{background:#fffdfa}
+.sectionHead h2,.product h3,.service h3,.eduCard h3{color:#3c302e}
+.product{border-color:#eee1dc;border-radius:10px;background:#fff}
+.product:hover{box-shadow:0 16px 35px rgba(91,56,53,.12)}
+.productBody{background:linear-gradient(180deg,#fff,#fffaf8)}
+.productImg{background:#f1e7e2}
+.chip{border-color:#e5d4d0;color:#6c5653}
+.chip.active,.chip:hover{background:#5a4141;border-color:#5a4141;color:#fff1ed}
+.search{border-color:#e5d4d0;background:#fff}
+.tracking{background:linear-gradient(120deg,#292222,#3b2d2d);color:#fffaf6}
+.trackCard{background:#fffaf6;border-top-color:#d7b4b4}
+.trackResult{background:#f3e7e3;color:#674d4c}
+.services{background:#f5ece7}
+.service{background:#fffaf7;border-color:#eadbd6;border-radius:9px}
+.review{background:#eee0dc}
+.reviewBox{background:#fffaf7;border-left-color:#c58f91}
+.reviewBox h2{color:#493635}
+.eduCard{background:#fbf3ef;border-color:#eadbd6;border-radius:9px}
+.eduHighlight,.inspireMain{border-top-color:#d7b4b4}
+.inspireMain blockquote span{color:#e6bfc1}
+.inspireNote{background:rgba(255,250,247,.92);border-color:#eadbd6}
+.inspireNote b{color:#684e4c}
+.btn{border-color:#c7a65d;background:#d9bd82;color:#33291e}
+.btn:hover{background:#ead8aa}
+.btn.outline{border-color:#d7b4b4;color:#f3dfe0}
+.btn.dark{background:#4b3838;border-color:#4b3838;color:#fff2ed}
+.productDetail{background:rgba(36,27,27,.78)}
+.detailPanel{border-color:#d7b4b4;border-radius:12px;overflow:hidden}
+.detailGallery{background:#f3e9e4}
+.detailMainImg{background:#fffaf7}
+.variantChoice{border-color:#e2cfca;border-radius:22px}
+.variantChoice.active{border-color:#a9787c;background:#5a4141;color:#fff1ed}
+.detailClose{background:#5a4141}
+.mobileDock{background:rgba(48,37,36,.97);border-top-color:rgba(215,180,180,.35)}
+.mobileDock a{color:#f7e9e6}
+.mobileDock a span{color:#e4c4c2}
+@media(max-width:680px){
+ .heroGrid{padding-top:38px}
+ .heroPhoto{border-radius:38% 38% 9px 9px}
+ .heroStamp{background:#dfc1c0}
+ .product{box-shadow:0 5px 16px rgba(91,56,53,.07)}
+ .section{padding-top:45px;padding-bottom:45px}
+ .detailPanel{border-radius:10px}
+}
+
 </style>
 </head>
 <body>
@@ -272,7 +331,7 @@ function formatPrice(n){return "Rp "+Number(n||0).toLocaleString("id-ID")}
 function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function safeImageUrl(value){try{const u=new URL(String(value||""),window.location.href);return (u.protocol==="https:"||u.protocol==="http:")?u.href:""}catch(e){return ""}}
 let selectedProduct=null,selectedPhoto=0,selectedProductUrls=[],selectedColor="";function renderProducts(){const q=document.getElementById("productSearch").value.trim().toLowerCase();const items=products.filter(p=>(activeFilter==="Semua"||p.category===activeFilter)&&(!q||(p.name+" "+p.description+" "+p.category).toLowerCase().includes(q)));grid.innerHTML=items.map(p=>{const image=safeImageUrl(p.image);return '<article class="product" data-product-id="'+escapeHtml(p.id||p.name)+'" tabindex="0" role="button"><img class="productImg" src="'+escapeHtml(image)+'" alt="'+escapeHtml(p.name)+'" loading="lazy" onerror="this.style.opacity=.15"><div class="productBody"><div class="productCat">'+escapeHtml(p.category)+'</div><h3>'+escapeHtml(p.name)+'</h3><p>'+escapeHtml(p.description)+'</p><div class="productFoot"><span class="price">'+escapeHtml(typeof p.price==="number"?formatPrice(p.price):p.price)+'</span><span class="detail">OPTIK LENTERA</span></div></div></article>'}).join("")||'<p>Produk belum tersedia.</p>';const note=document.querySelector(".demoNote");if(note)note.textContent=liveCatalog?"Katalog resmi OPTIK LENTERA · Diperbarui otomatis dari panel admin.":"Produk contoh sedang ditampilkan. Katalog resmi belum berhasil dimuat; periksa koneksi dan deployment layanan katalog."}
-function openProduct(id){const p=products.find(x=>String(x.id||x.name)===String(id));if(!p)return;selectedProduct=p;selectedPhoto=0;selectedColor="";const urls=(Array.isArray(p.imageUrls)&&p.imageUrls.length?p.imageUrls:[p.image||""]).map(safeImageUrl).filter(Boolean);selectedProductUrls=urls;const main=document.getElementById("detailMainImg");main.src=urls[0]||"";main.alt=p.name;document.getElementById("detailCategory").textContent=p.category||"Produk";document.getElementById("detailName").textContent=p.name||"";document.getElementById("detailPrice").textContent=typeof p.price==="number"?formatPrice(p.price):p.price;document.getElementById("detailDescription").textContent=p.description||"";const variants=document.getElementById("variantChoices");variants.replaceChildren();const colors=Array.isArray(p.colors)?p.colors:[];if(colors.length){colors.forEach(color=>{const b=document.createElement("button");b.type="button";b.className="variantChoice";b.textContent=color;b.addEventListener("click",()=>{selectedColor=color;variants.querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b))});variants.appendChild(b)})}else{const note=document.createElement("span");note.className="muted";note.textContent="Pilihan warna dapat ditanyakan kepada admin.";variants.appendChild(note)}const thumbs=document.getElementById("detailThumbs");thumbs.replaceChildren();urls.forEach((url,i)=>{const b=document.createElement("img");b.className="detailThumb";b.src=url;b.alt="Foto "+(i+1);b.addEventListener("click",()=>{selectedPhoto=i;main.src=url;});thumbs.appendChild(b)});document.getElementById("productDetail").classList.add("open");document.body.style.overflow="hidden"}
+function openProduct(id){const p=products.find(x=>String(x.id||x.name)===String(id));if(!p)return;selectedProduct=p;selectedPhoto=0;selectedColor="";const urls=(Array.isArray(p.imageUrls)&&p.imageUrls.length?p.imageUrls:[p.image||""]).map(safeImageUrl).filter(Boolean);selectedProductUrls=urls;const main=document.getElementById("detailMainImg");main.src=urls[0]||"";main.alt=p.name;document.getElementById("detailCategory").textContent=p.category||"Produk";document.getElementById("detailName").textContent=p.name||"";document.getElementById("detailPrice").textContent=typeof p.price==="number"?formatPrice(p.price):p.price;document.getElementById("detailDescription").textContent=p.description||"";const variants=document.getElementById("variantChoices");variants.replaceChildren();const colors=Array.isArray(p.colors)?p.colors:[];if(colors.length){colors.forEach(color=>{const b=document.createElement("button");b.type="button";b.className="variantChoice";b.textContent=color;b.addEventListener("click",()=>{selectedColor=color;variants.querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));if(urls.length===colors.length&&urls.length>1){selectedPhoto=colors.indexOf(color);main.src=urls[selectedPhoto];document.querySelectorAll(".detailThumb").forEach((el,i)=>el.style.outline=i===selectedPhoto?"2px solid #c9a85e":"none");}});variants.appendChild(b)})}else{const note=document.createElement("span");note.className="muted";note.textContent="Pilihan warna dapat ditanyakan kepada admin.";variants.appendChild(note)}const thumbs=document.getElementById("detailThumbs");thumbs.replaceChildren();urls.forEach((url,i)=>{const b=document.createElement("img");b.className="detailThumb";b.src=url;b.alt="Foto "+(i+1);b.addEventListener("click",()=>{selectedPhoto=i;main.src=url;});thumbs.appendChild(b)});document.getElementById("productDetail").classList.add("open");document.body.style.overflow="hidden"}
 function closeProduct(){document.getElementById("productDetail").classList.remove("open");document.body.style.overflow=""}
 grid.addEventListener("click",e=>{const card=e.target.closest(".product[data-product-id]");if(card)openProduct(card.dataset.productId)});
 grid.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches(".product")){e.preventDefault();openProduct(e.target.dataset.productId)}});
