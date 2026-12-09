@@ -4,7 +4,7 @@ on:
   workflow_run:
     workflows: ["Flutter Android CI"]
     types: [completed]
-    branches: [ui-final-preserve-base]
+    branches: [ui-final-preserve-base, feature/android-five-themes-build723]
   workflow_dispatch:
     inputs:
       run_id:
@@ -22,7 +22,7 @@ permissions:
 
 jobs:
   publish:
-    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'ui-final-preserve-base')
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && (github.event.workflow_run.head_branch == 'ui-final-preserve-base' || github.event.workflow_run.head_branch == 'feature/android-five-themes-build723'))
     runs-on: ubuntu-latest
     steps:
       - name: Select source build
