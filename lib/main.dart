@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'services/api_service.dart';
@@ -398,11 +397,12 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
+    final palette = optikPaletteFor(widget.themeStyle);
     return Scaffold(
       appBar: AppBar(
         // Pearl-champagne header gives the original logo a natural place
         // instead of presenting it as a separate app-icon tile.
-        backgroundColor: const Color(0xFFFFF8EF),
+        backgroundColor: palette.surface,
         elevation: 0,
         titleSpacing: 18,
         title: Row(
@@ -450,13 +450,13 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
                   ),
               ],
             ),
-            color: const Color(0xFF9B7137),
+            color: palette.primary,
           ),
         ],
       ),
       body: SafeArea(
         child: _loadingLocalData
-            ? const Center(child: CircularProgressIndicator(color: darkGold))
+            ? const Center(child: CircularProgressIndicator(color: palette.primary))
             : _localCachePurgeFailed
                 ? Center(
                     child: Padding(
@@ -464,7 +464,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.lock_outline, size: 42, color: darkGold),
+                          const Icon(Icons.lock_outline, size: 42, color: palette.primary),
                           const SizedBox(height: 12),
                           const Text(
                             'Data lama belum berhasil dibersihkan dari perangkat.',
@@ -512,7 +512,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
       ),
       bottomNavigationBar: DecoratedBox(
         decoration: BoxDecoration(
-          color: const Color(0xFFFFFCF8),
+          color: palette.navBackground,
           border: Border(top: BorderSide(color: gold.withValues(alpha: .16))),
           boxShadow: [
             BoxShadow(color: ink.withValues(alpha: .045), blurRadius: 16, offset: const Offset(0, -5)),
@@ -520,7 +520,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
         ),
         child: NavigationBar(
           backgroundColor: Colors.transparent,
-          indicatorColor: pink.withValues(alpha: .45),
+          indicatorColor: palette.accent,
           selectedIndex: selectedIndex >= 4 ? 4 : selectedIndex,
           onDestinationSelected: (index) {
             if (index == 4) {
@@ -532,27 +532,27 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
           destinations: [
             const NavigationDestination(
               icon: Icon(Icons.home_outlined),
-              selectedIcon: Icon(Icons.home_rounded, color: darkGold),
+              selectedIcon: Icon(Icons.home_rounded, color: palette.primary),
               label: 'Beranda',
             ),
             const NavigationDestination(
               icon: Icon(Icons.receipt_long_outlined),
-              selectedIcon: Icon(Icons.receipt_long_rounded, color: darkGold),
+              selectedIcon: Icon(Icons.receipt_long_rounded, color: palette.primary),
               label: 'Transaksi',
             ),
             const NavigationDestination(
               icon: Icon(Icons.people_outline_rounded),
-              selectedIcon: Icon(Icons.people_rounded, color: darkGold),
+              selectedIcon: Icon(Icons.people_rounded, color: palette.primary),
               label: 'Pelanggan',
             ),
             const NavigationDestination(
               icon: Icon(Icons.chat_bubble_outline_rounded),
-              selectedIcon: Icon(Icons.chat_bubble_rounded, color: darkGold),
+              selectedIcon: Icon(Icons.chat_bubble_rounded, color: palette.primary),
               label: 'WhatsApp',
             ),
             NavigationDestination(
               icon: Icon(selectedIndex >= 4 ? Icons.grid_view_rounded : Icons.grid_view_outlined),
-              selectedIcon: const Icon(Icons.grid_view_rounded, color: darkGold),
+              selectedIcon: const Icon(Icons.grid_view_rounded, color: palette.primary),
               label: 'Lainnya',
             ),
           ],
