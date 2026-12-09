@@ -48,7 +48,13 @@ namespace OptikLentera.Win7
                     message += ".\nTotal tagihan: Rp " + order.Total.ToString("N0") + "\nSudah dibayar: Rp " + paid.ToString("N0") + "\nSisa pembayaran: Rp " + remaining.ToString("N0") + "\n";
                 }
                 else message += "Terima kasih telah mempercayakan kebutuhan penglihatan Anda kepada kami.\n";
-                message += "Jika ada pertanyaan, silakan hubungi kami. Terima kasih 🙏";
+                if (order != null)
+                {
+                    var trackingUrl = BuildCustomerTrackingUrl(order);
+                    if (!String.IsNullOrWhiteSpace(trackingUrl))
+                        message += "\\nLacak status pesanan Anda: " + trackingUrl;
+                }
+                message += "\\nJika ada pertanyaan, silakan hubungi kami. Terima kasih 🙏";
                 try
                 {
                     Process.Start(new ProcessStartInfo { FileName = "https://wa.me/" + (phone.StartsWith("0", StringComparison.Ordinal) ? "62" + phone.Substring(1) : phone) + "?text=" + Uri.EscapeDataString(message), UseShellExecute = true });
@@ -61,24 +67,15 @@ namespace OptikLentera.Win7
         }
 
         private DataGrid statusOrderGrid;
-        private ComboBox statusChoice;
         private TextBlock statusMessage;
         private Order selectedStatusOrder;
 
         private void NavigateStatus_Click(object sender, RoutedEventArgs e)
         {
             PageTitle.Text = "Status Pesanan";
-            PageSubtitle.Text = "Pantau dan perbarui proses pengerjaan pesanan bersama Android.";
+            PageSubtitle.Text = "Buka pelacakan pesanan pelanggan melalui website OPTIK LENTERA.";
             DashboardContent.Children.Clear();
             BuildStatusPage();
-        }
-
-        private void NavigateSettings_Click(object sender, RoutedEventArgs e)
-        {
-            PageTitle.Text = "Pengaturan";
-            PageSubtitle.Text = "Koneksi database, sinkronisasi, dan informasi aplikasi desktop.";
-            DashboardContent.Children.Clear();
-            BuildSettingsPage();
         }
 
         private void BuildStatusPage()
@@ -87,32 +84,43 @@ namespace OptikLentera.Win7
             var root = new StackPanel();
             var panel = MakePanel();
             var stack = new StackPanel();
-            stack.Children.Add(new TextBlock { Text = "PEMANTAUAN PENGERJAAN", FontSize = 16, FontWeight = FontWeights.Bold, Foreground = Brush("#292823"), Margin = new Thickness(0,0,0,5) });
-            stack.Children.Add(new TextBlock { Text = "Pilih pesanan, tentukan tahap pengerjaan, lalu simpan. Perubahan dikirim ke database operasional yang sama dengan Android.", FontSize = 11, Foreground = Brush("#777168"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0,0,0,12) });
+            stack.Children.Add(new TextBlock { Text = "PELACAKAN PESANAN PELANGGAN", FontSize = 16, FontWeight = FontWeights.Bold, Foreground = Brush("#292823"), Margin = new Thickness(0,0,0,5) });
+            stack.Children.Add(new TextBlock { Text = "Pilih pesanan lalu buka halaman tracking website. Status yang tampil mengikuti data pesanan pelanggan; halaman ini tidak mengubah status internal.", FontSize = 11, Foreground = Brush("#777168"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0,0,0,12) });
 
-            var controls = new Grid();
-            controls.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(2, GridUnitType.Star) });
-            controls.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            controls.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            var selection = new StackPanel { Margin = new Thickness(0,0,10,0) };
-            selection.Children.Add(new TextBlock { Text = "Tahap pengerjaan", FontSize = 11, Foreground = Brush("#777168"), Margin = new Thickness(0,0,0,5) });
-            statusChoice = new ComboBox { Height = 35, FontSize = 12, Padding = new Thickness(8,5,8,5) };
-            statusChoice.Items.Add("Menunggu diproses");
-            statusChoice.Items.Add("Sedang dikerjakan");
-            statusChoice.Items.Add("Siap diambil");
-            statusChoice.Items.Add("Sudah diserahkan");
-            statusChoice.SelectedIndex = 0;
-            selection.Children.Add(statusChoice);
-            controls.Children.Add(selection);
-            var action = MakeActionButton("Simpan status");
-            action.VerticalAlignment = VerticalAlignment.Bottom;
-            action.Margin = new Thickness(10,0,0,0);
-            action.Click += SaveOrderStatus_Click;
-            Grid.SetColumn(action, 2);
-            controls.Children.Add(action);
-            statusMessage = new TextBlock { Text = SharedApi.StatusText, FontSize = 11, Foreground = Brush("#777168"), Margin = new Thickness(0,10,0,0), TextWrapping = TextWrapping.Wrap };
-            stack.Children.Add(controls);
-            stack.Children.Add(statusMessage);
+            statusMessage = new TextBlock { Text = orders.Count + " pesanan tersedia. Pilih satu pesanan untuk melihat tracking.", FontSize = 11, Foreground = Brush("#777168"), Margin = new Thickness(0,0,0,10), TextWrapping = TextWrapping.Wrap };
+            var open = MakeActionButton("Buka Tracking Website");
+            open.Margin = new Thickness(0,0,0,4);
+            open.Click += (sender, args) =>
+            {
+                if (selectedStatusOrder == null)
+                {
+                    statusMessage.Text = "Pilih pesanan terlebih dahulu.";
+                    return;
+                }
+                var url = BuildCustomerTrackingUrl(selectedStatusOrder);
+                if (String.IsNullOrWhiteSpace(url))
+                {
+                    statusMessage.Text = "Link tracking belum dapat dibuat. Pastikan nomor invoice dan nomor WhatsApp tersedia.";
+                    return;
+                }
+                try
+                {
+                    Process.Start(new ProcessStartInfo { FileName = url, UseShellExecute = true });
+                    statusMessage.Text = "Halaman tracking dibuka untuk invoice " + selectedStatusOrder.InvoiceNumber + ".";
+                }
+                catch (Exception ex)
+                {
+                    statusMessage.Text = "Website tracking tidak dapat dibuka: " + ex.Message;
+                }
+            };
+
+            var grid = new Grid();
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            grid.Children.Add(statusMessage);
+            Grid.SetColumn(open, 1);
+            grid.Children.Add(open);
+            stack.Children.Add(grid);
             panel.Child = stack;
             root.Children.Add(panel);
 
@@ -124,56 +132,45 @@ namespace OptikLentera.Win7
             statusOrderGrid.Columns.Add(new DataGridTextColumn { Header = "Invoice", Binding = new System.Windows.Data.Binding("InvoiceNumber"), Width = 165 });
             statusOrderGrid.Columns.Add(new DataGridTextColumn { Header = "Tanggal", Binding = new System.Windows.Data.Binding("Date"), Width = 105 });
             statusOrderGrid.Columns.Add(new DataGridTextColumn { Header = "Pelanggan", Binding = new System.Windows.Data.Binding("CustomerName"), Width = new DataGridLength(1, DataGridLengthUnitType.Star) });
-            statusOrderGrid.Columns.Add(new DataGridTextColumn { Header = "Status", Binding = new System.Windows.Data.Binding("Status"), Width = 175 });
-            statusOrderGrid.Columns.Add(new DataGridTextColumn { Header = "Sisa tagihan", Binding = new System.Windows.Data.Binding("Remaining"), Width = 125 });
-            statusOrderGrid.SelectionChanged += StatusOrder_SelectionChanged;
+            statusOrderGrid.Columns.Add(new DataGridTextColumn { Header = "Status Website", Binding = new System.Windows.Data.Binding("Status"), Width = 175 });
+            statusOrderGrid.SelectionChanged += (sender, args) =>
+            {
+                selectedStatusOrder = statusOrderGrid.SelectedItem as Order;
+                if (selectedStatusOrder == null)
+                    statusMessage.Text = "Pilih pesanan untuk membuka tracking website.";
+                else
+                    statusMessage.Text = "Terpilih: " + selectedStatusOrder.InvoiceNumber + " • " + selectedStatusOrder.CustomerName + " • " + (String.IsNullOrWhiteSpace(selectedStatusOrder.Status) ? "Status mengikuti website" : selectedStatusOrder.Status);
+            };
             listStack.Children.Add(statusOrderGrid);
             list.Child = listStack;
             root.Children.Add(list);
             DashboardContent.Children.Add(root);
-
             if (orders.Count > 0) statusOrderGrid.SelectedIndex = 0;
-            else statusMessage.Text = "Belum ada pesanan yang dapat ditampilkan.";
+            else statusMessage.Text = "Belum ada pesanan yang dapat dilacak.";
         }
 
-        private void StatusOrder_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        private static string NormalizeTrackingPhone(string raw)
         {
-            selectedStatusOrder = statusOrderGrid == null ? null : statusOrderGrid.SelectedItem as Order;
-            if (selectedStatusOrder == null || statusChoice == null) return;
-            var current = String.IsNullOrWhiteSpace(selectedStatusOrder.Status) ? "Menunggu diproses" : selectedStatusOrder.Status;
-            statusChoice.SelectedItem = current;
-            if (statusChoice.SelectedIndex < 0) statusChoice.SelectedIndex = 0;
+            var digits = new String((raw ?? "").Where(Char.IsDigit).ToArray());
+            if (digits.StartsWith("00", StringComparison.Ordinal)) digits = digits.Substring(2);
+            if (digits.StartsWith("62", StringComparison.Ordinal))
+                digits = "62" + digits.Substring(2).TrimStart('0');
+            else if (digits.StartsWith("0", StringComparison.Ordinal))
+                digits = "62" + digits.Substring(1);
+            else if (digits.StartsWith("8", StringComparison.Ordinal))
+                digits = "62" + digits;
+            if (digits.Length < 8 || digits.Length > 15) return "";
+            if (digits.StartsWith("62", StringComparison.Ordinal) && (digits.Length < 10 || digits.Length > 15)) return "";
+            return digits;
         }
 
-        private void SaveOrderStatus_Click(object sender, RoutedEventArgs e)
+        private static string BuildCustomerTrackingUrl(Order order)
         {
-            if (selectedStatusOrder == null || String.IsNullOrWhiteSpace(selectedStatusOrder.InvoiceNumber))
-            {
-                statusMessage.Text = "Pilih pesanan yang sudah memiliki nomor invoice.";
-                return;
-            }
-            if (!SharedApi.IsConfigured)
-            {
-                statusMessage.Text = "Koneksi API belum dikonfigurasi. Status tidak diubah.";
-                return;
-            }
-            try
-            {
-                var next = Convert.ToString(statusChoice.SelectedItem ?? "");
-                SharedApi.Send("updateOrderStatus", new Dictionary<string, object>
-                {
-                    { "invoice", selectedStatusOrder.InvoiceNumber },
-                    { "status", next }
-                }, Guid.NewGuid().ToString("N"));
-                selectedStatusOrder.Status = next;
-                SaveOrders();
-                statusOrderGrid.Items.Refresh();
-                statusMessage.Text = "Status " + selectedStatusOrder.InvoiceNumber + " berhasil diperbarui: " + next + ".";
-            }
-            catch (Exception ex)
-            {
-                statusMessage.Text = "Status belum tersimpan di server: " + ex.Message;
-            }
+            if (order == null || String.IsNullOrWhiteSpace(order.InvoiceNumber)) return "";
+            var phone = NormalizeTrackingPhone(order.CustomerPhone);
+            if (String.IsNullOrWhiteSpace(phone)) return "";
+            return "https://optik-lentera.pages.dev/?invoice=" + Uri.EscapeDataString(order.InvoiceNumber.Trim()) +
+                "&phone=" + Uri.EscapeDataString(phone) + "#tracking";
         }
 
         private void BuildSettingsPage()
