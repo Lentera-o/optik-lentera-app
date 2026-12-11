@@ -1,0 +1,27 @@
+name: Package OPTIK LENTERA Cloudflare Pages ZIP
+on:
+  push:
+    branches:
+      - assistant/optik-lentera-pages-package
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Build drag-and-drop ZIP
+        run: |
+          mkdir -p dist
+          cp -R website/. dist/
+          cd dist
+          zip -r ../OPTIK_LENTERA_CLOUDFLARE_UPLOAD.zip .
+      - name: Upload ZIP artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: OPTIK_LENTERA_CLOUDFLARE_UPLOAD
+          path: OPTIK_LENTERA_CLOUDFLARE_UPLOAD.zip
+          if-no-files-found: error
+          retention-days: 7
