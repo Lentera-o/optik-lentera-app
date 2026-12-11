@@ -487,6 +487,7 @@ function requestOrderTracking(invoice, phone){
   if(!data.found){showTrackMessage(data.message||"Nomor invoice atau WhatsApp tidak cocok. Periksa kembali data yang dimasukkan.",true);return}
   const dateLine=data.date?" · Tanggal: "+data.date:"";
   showTrackMessage("Invoice "+data.invoice+"\nStatus: "+data.status+dateLine,false);
+  window.showTrackDownloads(data);
  };
  window[callback]=data=>finish(data,false);
  const url=endpoint+(endpoint.includes("?")?"&":"?")+"action=trackStatus&invoice="+encodeURIComponent(invoice)+"&phone="+encodeURIComponent(phone)+"&callback="+callback;
@@ -566,7 +567,8 @@ renderProducts();loadLiveCatalog();
           result.textContent=data.message||"Nomor invoice atau WhatsApp tidak cocok.";
         }else{
           result.style.color="#6c5a31";
-          result.textContent="Invoice "+data.invoice+" — Status: "+data.status+(data.date?" · Tanggal: "+data.date:"");\n          window.showTrackDownloads(data);
+          result.textContent="Invoice "+data.invoice+" — Status: "+data.status+(data.date?" · Tanggal: "+data.date:"");
+          window.showTrackDownloads(data);
         }
       }
       window[callback]=function(data){finish(data,false)};
