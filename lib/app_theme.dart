@@ -30,15 +30,49 @@ OptikThemePalette optikPaletteFor(String id) => optikPalettes.firstWhere(
 ThemeData buildOptikTheme(OptikThemePalette p) => ThemeData(
   useMaterial3: true,
   scaffoldBackgroundColor: p.background,
+  dropdownMenuTheme: DropdownMenuThemeData(
+    textStyle: const TextStyle(color: Color(0xFFF5F1E8), fontSize: 14, fontWeight: FontWeight.w600),
+    menuStyle: MenuStyle(
+      backgroundColor: WidgetStatePropertyAll(Color(0xFF252932)),
+      surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
+    ),
+  ),
+  popupMenuTheme: const PopupMenuThemeData(
+    color: Color(0xFF252932),
+    textStyle: TextStyle(color: Color(0xFFF5F1E8), fontSize: 14),
+  ),
+  dialogTheme: const DialogThemeData(
+    backgroundColor: Color(0xFF252932),
+    surfaceTintColor: Colors.transparent,
+    titleTextStyle: TextStyle(color: Color(0xFFF5F1E8), fontSize: 20, fontWeight: FontWeight.w700),
+    contentTextStyle: TextStyle(color: Color(0xFFE0DCD3), fontSize: 14),
+  ),
+  datePickerTheme: const DatePickerThemeData(
+    backgroundColor: Color(0xFF252932),
+    headerForegroundColor: Color(0xFFF5F1E8),
+    weekdayStyle: TextStyle(color: Color(0xFFE0DCD3)),
+    dayForegroundColor: WidgetStatePropertyAll(Color(0xFFF5F1E8)),
+    yearForegroundColor: WidgetStatePropertyAll(Color(0xFFF5F1E8)),
+  ),
+  timePickerTheme: const TimePickerThemeData(
+    backgroundColor: Color(0xFF252932),
+    hourMinuteTextColor: Color(0xFFF5F1E8),
+    dialTextColor: Color(0xFFF5F1E8),
+  ),
   colorScheme: ColorScheme.fromSeed(
     seedColor: p.primary,
     brightness: Brightness.light,
     primary: p.primary,
     secondary: p.secondary,
     surface: p.surface,
+    onSurface: p.text,
+    onSurfaceVariant: p.muted,
   ),
   textTheme: GoogleFonts.plusJakartaSansTextTheme().apply(bodyColor: p.text, displayColor: p.text),
   iconTheme: IconThemeData(color: p.primary),
+  dropdownButtonTheme: const DropdownButtonThemeData(
+    textStyle: TextStyle(color: Color(0xFFF5F1E8), fontSize: 14, fontWeight: FontWeight.w600),
+  ),
   dividerColor: p.primary.withValues(alpha: .22),
   textSelectionTheme: TextSelectionThemeData(
     cursorColor: p.secondary,
