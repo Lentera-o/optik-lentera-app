@@ -1718,7 +1718,7 @@ class _WhatsAppCenterScreenState extends State<WhatsAppCenterScreen> with Widget
       ...row.values,
     ];
     for (final value in values) {
-      final match = RegExp(r'https?://[^\\s<>"]+', caseSensitive: false).firstMatch(value.trim());
+      final match = RegExp(r'https?://[^\s<>"]+', caseSensitive: false).firstMatch(value.trim());
       if (match == null) continue;
       final raw = match.group(0)!.replaceFirst(RegExp(r'[.,;)]+$'), '');
       final uri = Uri.tryParse(raw);
