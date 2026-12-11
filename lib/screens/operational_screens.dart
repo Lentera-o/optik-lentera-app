@@ -1694,7 +1694,7 @@ class _WhatsAppCenterScreenState extends State<WhatsAppCenterScreen> with Widget
       ...row.values,
     ];
     for (final value in values) {
-      final match = RegExp(r'https?://[^\s<>"]+', caseSensitive: false).firstMatch(value.trim());
+      final match = RegExp(r'https?://[^\\s<>"]+', caseSensitive: false).firstMatch(value.trim());
       if (match != null) {
         final raw = match.group(0)!.replaceFirst(RegExp(r'[.,;)]+$'), '');
         final uri = Uri.tryParse(raw);
@@ -1709,6 +1709,28 @@ class _WhatsAppCenterScreenState extends State<WhatsAppCenterScreen> with Widget
     return '';
   }
 
+  // WhatsApp invoice and receipt links must use the official Cloudflare PDF
+  // download URL already stored in Google Sheets. Never fall back to Drive IDs.
+  String _cloudflareDocumentUrl(Map<String, String> row, List<String> aliases) {
+    final values = <String>[
+      _cell(row, aliases),
+      ...row.entries.where((e) => RegExp(r'pdf|invoice|kuitansi|kwitansi', caseSensitive: false).hasMatch(e.key)).map((e) => e.value),
+      ...row.values,
+    ];
+    for (final value in values) {
+      final match = RegExp(r'https?://[^\\s<>"]+', caseSensitive: false).firstMatch(value.trim());
+      if (match == null) continue;
+      final raw = match.group(0)!.replaceFirst(RegExp(r'[.,;)]+$'), '');
+      final uri = Uri.tryParse(raw);
+      if (uri != null &&
+          uri.scheme == 'https' &&
+          uri.host.toLowerCase() == 'optik-lentera.pages.dev' &&
+          uri.path == '/unduh') {
+        return uri.toString();
+      }
+    }
+    return '';
+  }
   @override
   void initState() {
     super.initState();
@@ -2145,12 +2167,12 @@ class _WhatsAppCenterScreenState extends State<WhatsAppCenterScreen> with Widget
     final total = order == null ? '-' : _rupiah(totalAmount);
     final paid = order == null ? '-' : _rupiah(paidValue);
     final balance = order == null ? '-' : _rupiah(remainingValue);
-    final invoicePdf = order == null ? '' : _documentUrl(order, [
+    final invoicePdf = order == null ? '' : _cloudflareDocumentUrl(order, [
       'Link Invoice PDF', 'PDF Invoice', 'Link PDF Invoice', 'Invoice PDF', 'URL Invoice PDF',
     ]);
     final latestPayment = payments.isEmpty ? null : payments.first;
-    final receiptPdf = latestPayment == null ? '' : _documentUrl(latestPayment, [
-      'PDF Kuitansi', 'Link PDF Kuitansi', 'Link Kuitansi', 'Link Kuitansi PDF', 'Kuitansi PDF',
+    final receiptPdf = latestPayment == null ? '' : _cloudflareDocumentUrl(latestPayment, [
+      'PDF Kuitansi', 'Link PDF Kuitansi', 'URL PDF Kuitansi', 'URL Kuitansi PDF', 'Link Kuitansi', 'Link Kuitansi PDF', 'Kuitansi PDF',
     ]);
     final prescriptionPdf = _prescriptionPdfForOrder(order);
     final trackingPhone = order == null ? '' : _phoneForWhatsApp(_phoneFromRow(order));
