@@ -70,9 +70,6 @@ ThemeData buildOptikTheme(OptikThemePalette p) => ThemeData(
   ),
   textTheme: GoogleFonts.plusJakartaSansTextTheme().apply(bodyColor: p.text, displayColor: p.text),
   iconTheme: IconThemeData(color: p.primary),
-  dropdownButtonTheme: const DropdownButtonThemeData(
-    textStyle: TextStyle(color: Color(0xFFF5F1E8), fontSize: 14, fontWeight: FontWeight.w600),
-  ),
   dividerColor: p.primary.withValues(alpha: .22),
   textSelectionTheme: TextSelectionThemeData(
     cursorColor: p.secondary,
