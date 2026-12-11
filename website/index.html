@@ -249,6 +249,24 @@ body{background:var(--ivory);color:#302a29}
  .detailPanel{border-radius:10px}
 }
 
+
+/* OPTIK LENTERA — feminine cream, blush & gold refresh */
+:root{--ink:#493b3c;--ink2:#60494b;--gold:#b58a58;--gold2:#d8b783;--cream:#fff7f4;--paper:#fffdfb;--muted:#927d7b;--line:rgba(181,138,88,.28)}
+body{background:#fff8f5;color:#493b3c}
+.topline{background:#7d555b;color:#fff1e9}
+.nav{background:rgba(255,248,246,.97);border-bottom:1px solid #ead9d5;box-shadow:0 5px 22px rgba(90,55,59,.06)}
+.brand{color:#493b3c}.brandtag{color:#9b7779}.navlinks{color:#634f50}.navlinks a:hover{color:#a66d75}.menu{color:#634f50;border-color:#e6cfca}
+.navcta,.btn{background:#b58a58;border-color:#b58a58;color:#fffaf5;border-radius:24px}.navcta:hover,.btn:hover{background:#9f7074;border-color:#9f7074;color:white}.btn.outline{background:transparent;color:#936a6d;border-color:#c99b9c}.btn.dark{background:#9f7074;color:white;border-color:#9f7074}
+.hero{background:radial-gradient(ellipse at 78% 35%,rgba(215,174,165,.48),transparent 42%),linear-gradient(118deg,#f5e5e1 0%,#f8eeea 57%,#ead4d0 100%);color:#493b3c}.hero:after{color:rgba(181,138,88,.07)}.hero .eyebrow{color:#986c70}.hero h1 em{color:#a66e76}.hero p{color:#735f60}.heroNote{color:#8c7474}.heroPhoto{border-color:rgba(181,138,88,.5);filter:saturate(.9)}.heroStamp{background:#b58a58;color:white;border-radius:4px 18px 4px 18px}
+.trust{background:#f0dfdc;border-color:#e6cfca}.trustitem{color:#6e5557}.trustitem b{color:#493b3c}.trusticon{color:#a8797c}
+.section{background:#fff9f7}.catalog{background:#fffdfb}.filters .chip{border-color:#e6d5d1;color:#735e60;background:#fff9f7}.chip.active,.chip:hover{background:#9f7074;border-color:#9f7074;color:white}.search{border-color:#e6d5d1;background:#fffdfb;border-radius:18px}.product{border-color:#f0e2de;border-radius:12px;overflow:hidden;box-shadow:0 7px 24px rgba(91,57,60,.05)}.productImg{background:#f0e4df}.productCat{color:#a8797c}.product h3{color:#493b3c}.product p{color:#806e6e}.detail{color:#9b6d70}
+.tracking{background:linear-gradient(125deg,#f0ddda,#f8ece8 58%,#ead3d0);color:#493b3c}.tracking:before{border-color:rgba(181,138,88,.2);box-shadow:0 0 0 45px rgba(181,138,88,.035),0 0 0 90px rgba(181,138,88,.025)}.tracking h2{color:#493b3c}.tracking p{color:#786365}.tracking .eyebrow{color:#9f7074}.trackCard{background:#fffdfb;color:#493b3c;border-top:3px solid #b58a58;border-radius:12px;box-shadow:0 18px 50px rgba(95,61,63,.12)}.trackCard input{border:1px solid #e6d5d1;border-radius:8px;background:#fffaf8;color:#493b3c}.trackResult{background:#fff7f3;border:1px solid #ead8d2;border-radius:10px;color:#5d484a;padding:14px;white-space:pre-line}.trackHelp{color:#806e6e}
+.services{background:#fff8f5}.service{background:#fffdfb;border:1px solid #efdfdb;border-radius:12px;box-shadow:0 8px 26px rgba(91,57,60,.045)}.serviceIcon{color:#a8797c}.service h3{color:#493b3c}.service p{color:#806e6e}
+.review{background:#f0dfdc}.reviewBox{background:#fff9f7;border:1px solid #e8d5d1;border-radius:16px}.reviewBox p{color:#806e6e}
+footer,.footer{background:#705157!important;color:#fff2ed!important}footer a,.footer a{color:#f3d8ce!important}
+.trackDownloadList{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.trackDownload{display:inline-flex;align-items:center;justify-content:center;padding:10px 15px;border-radius:24px;background:#9f7074;color:white!important;font-size:11px;font-weight:700;letter-spacing:.03em;text-decoration:none!important}.trackDownload:hover{background:#80575d}.trackDownload.receipt{background:#b58a58}
+@media(max-width:720px){.hero{background:linear-gradient(150deg,#f5e5e1,#f8eeea 65%,#ead4d0)}.heroGrid{gap:25px}.heroPhoto{height:330px}.trackGrid{gap:28px}.trackCard{padding:20px}.navcta{display:none}}
+
 </style>
 </head>
 <body>
@@ -433,6 +451,23 @@ function showTrackMessage(message, isError=false){
  box.style.color=isError?"#8a3328":"#6c5a31";
  box.textContent=message;
 }
+
+window.showTrackDownloads=function(data){
+ const box=document.getElementById("trackResult");
+ if(!box||!data)return;
+ const items=[];
+ if(data.invoicePdf)items.push({label:"UNDUH INVOICE PDF ↗",url:data.invoicePdf,kind:"invoice"});
+ if(data.receiptPdf)items.push({label:"UNDUH KUITANSI PDF ↗",url:data.receiptPdf,kind:"receipt"});
+ if(!items.length)return;
+ const wrap=document.createElement("div");wrap.className="trackDownloadList";
+ items.forEach(item=>{
+  try{const u=new URL(item.url);if(u.protocol!=="https:"||u.hostname!=="optik-lentera.pages.dev"||u.pathname!=="/unduh")return;
+   const a=document.createElement("a");a.className="trackDownload"+(item.kind==="receipt"?" receipt":"");a.href=u.toString();a.textContent=item.label;a.rel="noopener";wrap.appendChild(a);
+  }catch(e){}
+ });
+ if(wrap.children.length)box.appendChild(wrap);
+};
+
 function requestOrderTracking(invoice, phone){
  const endpoint=window.OL_TRACKING_API_URL||"";
  if(!endpoint){showTrackMessage("Layanan pelacakan belum dikonfigurasi. Silakan hubungi OPTIK LENTERA.",true);return}
@@ -531,7 +566,7 @@ renderProducts();loadLiveCatalog();
           result.textContent=data.message||"Nomor invoice atau WhatsApp tidak cocok.";
         }else{
           result.style.color="#6c5a31";
-          result.textContent="Invoice "+data.invoice+" — Status: "+data.status+(data.date?" · Tanggal: "+data.date:"");
+          result.textContent="Invoice "+data.invoice+" — Status: "+data.status+(data.date?" · Tanggal: "+data.date:"");\n          window.showTrackDownloads(data);
         }
       }
       window[callback]=function(data){finish(data,false)};
