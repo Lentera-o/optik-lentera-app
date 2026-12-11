@@ -2143,7 +2143,7 @@ class _WhatsAppCenterScreenState extends State<WhatsAppCenterScreen> with Widget
       'Tanggal Pemeriksaan', 'Tanggal', 'Timestamp', 'Cap waktu',
     ]))));
     for (final row in candidates) {
-      final url = _documentUrl(row, [
+      final url = _cloudflareDocumentUrl(row, [
         'PDF Resep Pemeriksaan', 'Link PDF Resep', 'URL PDF Resep',
         'PDF Resep', 'Link PDF Pemeriksaan', 'URL PDF Pemeriksaan',
       ]);
