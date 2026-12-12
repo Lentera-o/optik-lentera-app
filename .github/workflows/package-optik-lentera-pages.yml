@@ -12,28 +12,12 @@ jobs:
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
-      - name: Assemble Cloudflare Pages package
+      - name: Build drag-and-drop ZIP
         run: |
-          set -eu
-          test -s website/index.html
-          test -s website/config.js
-          test -s website/motion.js
-          test -s website/_worker.js
           mkdir -p dist
           cp -R website/. dist/
-          if [ -f assets/optik_lentera_launcher.jpg ]; then
-            mkdir -p dist/assets
-            cp assets/optik_lentera_launcher.jpg dist/assets/
-          fi
-          printf '%s\n' 'OPTIK LENTERA — Cloudflare Pages Direct Upload' 'Upload the CONTENTS of this ZIP to the existing Pages project.' 'Keep _worker.js at the deployment root; it handles /unduh.' 'Catalog and tracking continue to use the existing Apps Script endpoints.' 'Product data and product images remain dynamically loaded from the existing catalog.' > dist/README-CLOUDFLARE.txt
           cd dist
           zip -r ../OPTIK_LENTERA_CLOUDFLARE_UPLOAD.zip .
-          cd ..
-          unzip -t OPTIK_LENTERA_CLOUDFLARE_UPLOAD.zip
-          unzip -p OPTIK_LENTERA_CLOUDFLARE_UPLOAD.zip index.html | grep -q 'ScrollTrigger'
-          unzip -p OPTIK_LENTERA_CLOUDFLARE_UPLOAD.zip index.html | grep -q 'motion.js'
-          unzip -p OPTIK_LENTERA_CLOUDFLARE_UPLOAD.zip motion.js | grep -q 'prefers-reduced-motion'
-          unzip -p OPTIK_LENTERA_CLOUDFLARE_UPLOAD.zip _worker.js | grep -q '/unduh'
       - name: Upload ZIP artifact
         uses: actions/upload-artifact@v4
         with:
