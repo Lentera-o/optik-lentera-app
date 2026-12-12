@@ -197,9 +197,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
       final ids = <String>{};
       for (final row in tables[0]) {
         final invoice = _noticeCell(row, ['No Invoice', 'Nomor Invoice', 'No. Invoice', 'Invoice', 'Nomor Tagihan']);
-        if (invoice.isNotEmpty && _hasOfficialPdf(row, [
-          'Link Invoice PDF', 'PDF Invoice', 'Link PDF Invoice', 'Invoice PDF', 'URL Invoice PDF',
-        ])) {
+        if (invoice.isNotEmpty) {
           ids.add('invoice:' + invoice);
         }
       }
@@ -208,10 +206,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
         final invoice = _noticeCell(row, ['No Invoice', 'Nomor Invoice', 'No. Invoice', 'Invoice']);
         final date = _noticeCell(row, ['Tanggal', 'Tanggal Bayar', 'Tanggal Pembayaran']);
         final amount = _noticeCell(row, ['Jumlah Bayar', 'Jumlah Pembayaran']);
-        if (_hasOfficialPdf(row, [
-          'PDF Kuitansi', 'Link PDF Kuitansi', 'Link Kuitansi', 'Link Kuitansi PDF',
-          'Kuitansi PDF', 'URL Kuitansi PDF',
-        ])) {
+        {
           final id = receipt.isNotEmpty ? receipt : invoice + '_' + date + '_' + amount;
           if (id.replaceAll('_', '').isNotEmpty) ids.add('receipt:' + id);
         }
