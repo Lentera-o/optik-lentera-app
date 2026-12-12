@@ -3146,7 +3146,6 @@ class _DocumentNotificationsScreenState extends State<DocumentNotificationsScree
         final receipt = _cell(payment, ['No Kuitansi', 'Nomor Kuitansi', 'Nomor kuitansi']);
         final invoice = _cell(payment, ['No Invoice', 'Nomor Invoice', 'No. Invoice', 'Invoice']);
         final url = _url(payment, ['PDF Kuitansi', 'Link PDF Kuitansi', 'Link Kuitansi', 'Link Kuitansi PDF', 'Kuitansi PDF', 'URL Kuitansi PDF']);
-        if (url.isEmpty) continue;
         final id = receipt.isNotEmpty ? receipt : invoice + '_' + _cell(payment, ['Tanggal', 'Tanggal Bayar', 'Tanggal Pembayaran']) + '_' + _cell(payment, ['Jumlah Bayar', 'Jumlah Pembayaran']);
         if (id.replaceAll('_', '').isEmpty) continue;
         notices.add(_DocumentNotice(id: 'receipt:' + id, type: 'Kuitansi',
