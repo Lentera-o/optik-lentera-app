@@ -271,27 +271,13 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
   /// Official records are read from Apps Script/Sheets; these lists remain
   /// in-memory only for the active session and are never written to disk.
   Future<void> _purgeLocalTransactionCache() async {
-    if (mounted) {
-      setState(() {
-        _loadingLocalData = true;
-        _localCachePurgeFailed = false;
-      });
-    }
-    var purgeFailed = false;
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.remove('ol_customers');
-      await prefs.remove('ol_orders');
-      await prefs.remove('ol_payments');
-    } catch (_) {
-      // Fail closed: do not open operational screens while legacy transaction
-      // cache removal has not completed successfully.
-      purgeFailed = true;
-    }
+    // Keep all on-device preferences and cached records intact.
+    // The transaction source of truth remains Google Sheets; this screen
+    // no longer needs to delete local records during startup.
     if (!mounted) return;
     setState(() {
       _loadingLocalData = false;
-      _localCachePurgeFailed = purgeFailed;
+      _localCachePurgeFailed = false;
     });
   }
 
