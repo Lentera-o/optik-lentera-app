@@ -4,22 +4,46 @@ on:
     branches:
       - assistant/website-live-source-polish-2026-12-12
     paths:
-      - 'website/index.html'
-      - 'website/config.js'
+      - 'website/**'
+      - 'assets/optik_lentera_launcher.jpg'
       - '.github/workflows/package-website-preview.yml'
+  workflow_dispatch:
 jobs:
   package:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Package website
+      - name: Validate and assemble Cloudflare Pages package
+        shell: bash
         run: |
-          mkdir -p package
-          cp website/index.html website/config.js package/
-          cd package
-          zip -r ../OPTIK-LENTERA-WEBSITE-PREVIEW.zip .
+          set -euo pipefail
+          test -s website/index.html
+          test -s website/config.js
+          mkdir -p dist/assets
+          cp website/index.html website/config.js dist/
+          if [ -s assets/optik_lentera_launcher.jpg ]; then
+            cp assets/optik_lentera_launcher.jpg dist/assets/
+          fi
+          cat > dist/README-CLOUDFLARE.txt <<'EOF'
+          OPTIK LENTERA — Cloudflare Pages Direct Upload
+
+          Upload the CONTENTS of this folder (index.html, config.js, and assets/ if present)
+          using Cloudflare Pages > your project > Create deployment > Upload assets.
+          Keep index.html and config.js together at the deployment root.
+
+          Catalog products, prices, product photos, WhatsApp, Maps, and order tracking
+          continue to use the existing public configuration and Apps Script endpoints.
+          Do not remove or rename config.js.
+          EOF
+          # The HTML's only local dependency is ./config.js; product content is loaded
+          # from the existing catalog endpoint and its image URLs.
+          grep -q 'src="./config.js"' dist/index.html
+          test -s dist/config.js
+          (cd dist && zip -qr ../OPTIK-LENTERA-WEBSITE-CLOUDFLARE.zip .)
+          unzip -l OPTIK-LENTERA-WEBSITE-CLOUDFLARE.zip
       - uses: actions/upload-artifact@v4
         with:
-          name: OPTIK-LENTERA-WEBSITE-PREVIEW
-          path: OPTIK-LENTERA-WEBSITE-PREVIEW.zip
-          retention-days: 7
+          name: OPTIK-LENTERA-WEBSITE-CLOUDFLARE
+          path: OPTIK-LENTERA-WEBSITE-CLOUDFLARE.zip
+          if-no-files-found: error
+          retention-days: 14
