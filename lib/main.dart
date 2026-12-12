@@ -496,7 +496,7 @@ class DashboardContent extends StatelessWidget {
                     const Text('Selamat datang,',
                       style: TextStyle(color: ink, fontSize: 22, fontWeight: FontWeight.w700)),
                     const Text('apa yang ingin dikerjakan hari ini?',
-                      style: TextStyle(color: Colors.black54, fontSize: 12)),
+                      style: TextStyle(color: Color(0xFF65565A), fontSize: 12, fontWeight: FontWeight.w500)),
                   ],
                 ),
               ),
@@ -525,7 +525,7 @@ class DashboardContent extends StatelessWidget {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                                        Text('Jernih Melihat,\nNyaman Melangkah.',
+                                        Text('Jelas Lihatnya,\nJelas Rejekinya.',
                       style: GoogleFonts.dmSerifDisplay(fontSize: 27, height: 1.16, color: Colors.white, letterSpacing: .1)),
                     const SizedBox(height: 18),
                     FilledButton.icon(
@@ -586,7 +586,7 @@ class DashboardContent extends StatelessWidget {
           const SizedBox(height: 22),
           const Text('Semua layanan', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: ink)),
           const SizedBox(height: 4),
-          const Text('Pilih modul untuk melanjutkan pekerjaan.', style: TextStyle(fontSize: 11, color: Colors.black54)),
+          const Text('Pilih modul untuk melanjutkan pekerjaan.', style: TextStyle(fontSize: 11, color: Color(0xFF65565A))),
           const SizedBox(height: 12),
           GridView.builder(
             shrinkWrap: true,
@@ -638,7 +638,7 @@ class _DashboardMetric extends StatelessWidget {
         FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft,
           child: Text(value, style: TextStyle(color: ink, fontSize: compact ? 17 : 25, fontWeight: FontWeight.w800))),
         const SizedBox(height: 3),
-        Text(title, style: const TextStyle(color: Colors.black54, fontSize: 10)),
+        Text(title, style: const TextStyle(color: Color(0xFF65565A), fontSize: 10, fontWeight: FontWeight.w600)),
       ],
     ),
   );
@@ -668,7 +668,7 @@ class _QuickAction extends StatelessWidget {
               const SizedBox(height: 7),
               Text(title, style: const TextStyle(color: ink, fontSize: 10, fontWeight: FontWeight.w800)),
               const SizedBox(height: 3),
-              Text(subtitle, textAlign: TextAlign.center, style: const TextStyle(color: Colors.black45, fontSize: 8)),
+              Text(subtitle, textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFF75666A), fontSize: 8, fontWeight: FontWeight.w500)),
             ],
           ),
         ),
