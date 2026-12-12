@@ -1,0 +1,25 @@
+name: Package OPTIK LENTERA Website Preview
+on:
+  push:
+    branches:
+      - assistant/website-live-source-polish-2026-12-12
+    paths:
+      - 'website/index.html'
+      - 'website/config.js'
+      - '.github/workflows/package-website-preview.yml'
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Package website
+        run: |
+          mkdir -p package
+          cp website/index.html website/config.js package/
+          cd package
+          zip -r ../OPTIK-LENTERA-WEBSITE-PREVIEW.zip .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OPTIK-LENTERA-WEBSITE-PREVIEW
+          path: OPTIK-LENTERA-WEBSITE-PREVIEW.zip
+          retention-days: 7
