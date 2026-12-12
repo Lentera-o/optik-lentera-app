@@ -249,10 +249,32 @@ body{background:var(--ivory);color:#302a29}
  .detailPanel{border-radius:10px}
 }
 
+
+/* OPTIK LENTERA visual refinement: moving top message + three-photo hero */
+.topline{overflow:hidden;white-space:nowrap;text-align:left;padding:9px 0}
+.toplineTrack{display:flex;width:max-content;align-items:center;gap:54px;white-space:nowrap;will-change:transform;animation:olToplineMove 32s linear infinite}
+.toplineTrack span{display:block;flex:0 0 auto}
+@keyframes olToplineMove{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.topline:hover .toplineTrack{animation-play-state:paused}
+.heroVisual{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:12px;min-height:0;padding:12px 0 18px}
+.heroPhoto{display:block;width:100%;max-width:none;height:330px;object-fit:cover;border-radius:38% 38% 8px 8px}
+.heroMiniGallery{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%}
+.heroMiniGallery img{display:block;width:100%;height:112px;object-fit:cover;border:1px solid rgba(201,168,94,.4);border-radius:5px;filter:saturate(.82)}
+.heroStamp{z-index:2;bottom:145px;left:-12px}
+@media(max-width:800px){
+ .heroVisual{width:100%;max-width:520px;margin:0 auto;gap:10px;padding:0 8px 18px}
+ .heroPhoto{height:auto;aspect-ratio:1.5/1;border-radius:36% 36% 7px 7px}
+ .heroMiniGallery{gap:10px}
+ .heroMiniGallery img{height:clamp(88px,25vw,125px)}
+ .heroStamp{left:0;bottom:calc(clamp(88px,25vw,125px) + 24px);padding:10px 14px}
+ .heroStamp strong{font-size:18px}
+}
+@media(prefers-reduced-motion:reduce){.toplineTrack{animation:none;transform:none}}
+
 </style>
 </head>
 <body>
-<div class="topline">OPTIK LENTERA · OPTICAL CARE & EYEWEAR EXPERIENCE</div>
+<div class="topline" aria-label="Pesan OPTIK LENTERA"><div class="toplineTrack"><span>OPTIK LENTERA · OPTICAL CARE & EYEWEAR EXPERIENCE</span><span aria-hidden="true">JELAS LIHATNYA, JELAS REJEKINYA</span><span aria-hidden="true">PILIHAN FRAME & LENSA UNTUK GAYA ANDA</span><span aria-hidden="true">OPTIK LENTERA · OPTICAL CARE & EYEWEAR EXPERIENCE</span></div></div>
 <header class="nav"><div class="wrap navin">
 <a class="brand" href="#home"><img class="brandlogo" src="https://raw.githubusercontent.com/Lentera-o/optik-lentera-app/feature/landing-page/assets/optik_lentera_launcher.jpg" alt="Logo OPTIK LENTERA"><span><span class="brandname">OPTIK LENTERA</span><span class="brandtag">JELAS LIHATNYA, JELAS REJEKINYA</span></span></a>
 <nav class="navlinks" id="navlinks"><a href="#koleksi">Koleksi</a><a href="#edukasi">Ruang Edukasi</a><a href="#inspirasi">Ruang Semangat</a><a href="#layanan">Layanan</a><a href="#tracking">Cek Pesanan</a><a href="#ulasan">Ulasan</a></nav>
@@ -261,7 +283,7 @@ body{background:var(--ivory);color:#302a29}
 <main id="home">
 <section class="hero"><div class="wrap heroGrid">
 <div><div class="eyebrow">Melihat lebih jernih, melangkah lebih percaya diri</div><h1>Temukan gaya.<br><em>Lihat lebih jelas.</em></h1><p>Pilihan frame dan lensa untuk menemani aktivitas Anda. Temukan kenyamanan melihat dengan pelayanan yang hangat dan terpercaya dari OPTIK LENTERA.</p><div class="heroNote">OPTICAL CARE · PERSONAL SERVICE · EVERYDAY STYLE</div></div>
-<div class="heroVisual"><img class="heroPhoto" src="https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=1200&q=85" alt="Close-up frame kacamata elegan"><div class="heroStamp"><strong>Jelas Lihatnya.</strong><span>Jelas Rejekinya.</span></div></div>
+<div class="heroVisual"><img class="heroPhoto" src="https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=1200&q=85" alt="Koleksi kacamata elegan OPTIK LENTERA"><div class="heroMiniGallery"><img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=700&q=85" alt="Inspirasi gaya model wanita"><img src="https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?auto=format&fit=crop&w=700&q=85" alt="Inspirasi penampilan elegan"></div><div class="heroStamp"><strong>Jelas Lihatnya.</strong><span>Jelas Rejekinya.</span></div></div>
 </div></section>
 <section class="trust"><div class="wrap trustin"><div class="trustitem"><span class="trusticon">✦</span><span><b>Kurasi Produk</b>Pilihan frame dan lensa</span></div><div class="trustitem"><span class="trusticon">◎</span><span><b>Layanan Personal</b>Dibantu sesuai kebutuhan</span></div><div class="trustitem"><span class="trusticon">⌖</span><span><b>Pendampingan Pesanan</b>Informasi jelas dari tim kami</span></div></div></section>
 <section class="section catalog" id="koleksi"><div class="wrap">
