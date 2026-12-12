@@ -211,6 +211,17 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
           if (id.replaceAll('_', '').isNotEmpty) ids.add('receipt:' + id);
         }
       }
+      // Include locally recorded order-status change events in the bell badge.
+      final rawStatusEvents = prefs.getString('ol_order_status_events') ?? '[]';
+      final decodedStatusEvents = jsonDecode(rawStatusEvents);
+      if (decodedStatusEvents is List) {
+        for (final event in decodedStatusEvents) {
+          if (event is Map) {
+            final id = (event['id'] ?? '').toString();
+            if (id.isNotEmpty) ids.add(id);
+          }
+        }
+      }
       if (!mounted) return;
       setState(() => _unreadDocumentCount = ids.where((id) =>
           !_readDocumentNoticeIds.contains(id) && !_dismissedDocumentNoticeIds.contains(id)).length);
