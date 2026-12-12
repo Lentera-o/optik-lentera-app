@@ -2,7 +2,7 @@ name: Package OPTIK LENTERA Cloudflare Pages ZIP
 on:
   push:
     branches:
-      - assistant/optik-lentera-pages-package
+      - assistant/website-gsap-feminine-motion-2026-12-12
   workflow_dispatch:
 permissions:
   contents: read
