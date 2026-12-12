@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - assistant/website-gsap-feminine-motion-2026-12-12
+      - assistant/website-lenis-gsap-verified-2026-12-12
   workflow_dispatch:
 permissions:
   contents: read
