@@ -5,6 +5,10 @@
   const style = document.createElement("style");
   style.textContent = `
     .hero { isolation:isolate; }
+    .ol-marquee{overflow:hidden;background:#76535b;color:#fff8f6;border-bottom:1px solid rgba(255,255,255,.2);white-space:nowrap;padding:10px 0;font:600 10px/1.4 "DM Sans",sans-serif;letter-spacing:.19em}
+    .ol-marquee-track{display:flex;align-items:center;gap:28px;width:max-content;will-change:transform}
+    .ol-marquee-track span{flex:none}.ol-marquee-track i{font-style:normal;color:#f0c9cf;font-size:13px}
+    @media(prefers-reduced-motion:reduce){.ol-marquee-track{transform:none!important;justify-content:center;flex-wrap:wrap;width:auto;white-space:normal;padding:0 12px}.ol-marquee{white-space:normal}}
     .heroCopy { position:relative; z-index:2; }
     .heroPhotoFrame { width:min(100%,480px); height:420px; overflow:hidden; border-radius:48% 48% 5px 5px; border:1px solid rgba(183,126,134,.42); box-shadow:0 28px 70px rgba(83,48,57,.16); }
     .heroPhoto { width:100%; height:100%; object-fit:cover; display:block; will-change:transform; }
@@ -23,6 +27,11 @@
     const gsap = window.gsap;
     if (window.ScrollTrigger) gsap.registerPlugin(window.ScrollTrigger);
     const trigger = window.ScrollTrigger;
+    const marquee=document.querySelector(".ol-marquee-track");
+    if(marquee && !reduce){
+      const distance=Math.max(1,marquee.scrollWidth/2);
+      gsap.to(marquee,{x:-distance,duration:Math.max(18,distance/42),ease:"none",repeat:-1});
+    }
     const intro = gsap.timeline({defaults:{ease:"power3.out"}});
     intro.from(".hero .eyebrow",{y:18,opacity:0,duration:.7})
       .from(".hero h1",{y:34,opacity:0,duration:1},"-=.42")
