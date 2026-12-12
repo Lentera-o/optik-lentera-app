@@ -254,7 +254,7 @@ class _MainScreenState extends State<MainScreen> {
               const SizedBox(height: 20),
               const Text('Menu lainnya', style: TextStyle(color: ink, fontSize: 18, fontWeight: FontWeight.w800)),
               const SizedBox(height: 4),
-              const Text('Pilih layanan yang ingin dibuka.', style: TextStyle(color: Colors.black54, fontSize: 12)),
+              const Text('Pilih layanan yang ingin dibuka.', style: TextStyle(color: const Color(0xFF65565A), fontSize: 12)),
               const SizedBox(height: 16),
               _MoreMenuTile(
                 icon: Icons.payments_outlined,
@@ -295,7 +295,7 @@ class _MainScreenState extends State<MainScreen> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text('OPTIK LENTERA', style: TextStyle(color: darkGold, fontSize: 17, fontWeight: FontWeight.bold, letterSpacing: 1.1)),
-                Text('Sistem Manajemen Optik', style: TextStyle(color: Colors.black54, fontSize: 10)),
+                Text('Sistem Manajemen Optik', style: TextStyle(color: const Color(0xFF65565A), fontSize: 10)),
               ],
             ),
           ],
@@ -429,7 +429,7 @@ class _MoreMenuTile extends StatelessWidget {
                 children: [
                   Text(title, style: const TextStyle(color: ink, fontSize: 13, fontWeight: FontWeight.w800)),
                   const SizedBox(height: 3),
-                  Text(subtitle, style: const TextStyle(color: Colors.black54, fontSize: 11)),
+                  Text(subtitle, style: const TextStyle(color: const Color(0xFF65565A), fontSize: 11)),
                 ],
               ),
             ),
@@ -843,7 +843,7 @@ class _SummaryCard extends StatelessWidget {
               color: ink,
             ),
           ),
-          Text(title, style: const TextStyle(fontSize: 12, color: Colors.black54)),
+          Text(title, style: const TextStyle(fontSize: 12, color: const Color(0xFF65565A))),
         ],
       ),
     );
