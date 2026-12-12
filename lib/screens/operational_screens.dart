@@ -3349,11 +3349,12 @@ class _DocumentNotificationsScreenState extends State<DocumentNotificationsScree
               onTap: () => _openPreview(notice),
             ),
           );
+          }),
         ],
       ]),
     );
-  }}
-
+  }
+}
 
 class _DocumentNoticePreviewScreen extends StatelessWidget {
   final _DocumentNotice notice;
