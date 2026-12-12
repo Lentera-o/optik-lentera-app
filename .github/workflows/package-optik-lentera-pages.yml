@@ -3,6 +3,10 @@ on:
   push:
     branches:
       - assistant/website-gsap-feminine-motion-2026-12-12
+    paths:
+      - 'website/**'
+      - 'assets/optik_lentera_launcher.jpg'
+      - '.github/workflows/package-optik-lentera-pages.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -12,16 +16,40 @@ jobs:
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
-      - name: Build drag-and-drop ZIP
+      - name: Build and verify Cloudflare Pages upload
         run: |
+          set -euo pipefail
+          for file in index.html config.js motion.js _worker.js; do
+            test -s "website/$file"
+          done
           mkdir -p dist
-          cp -R website/. dist/
+          cp website/index.html website/config.js website/motion.js website/_worker.js dist/
+          if [ -f assets/optik_lentera_launcher.jpg ]; then
+            mkdir -p dist/assets
+            cp assets/optik_lentera_launcher.jpg dist/assets/
+          fi
+          cat > dist/README-CLOUDFLARE.txt <<'EOF'
+OPTIK LENTERA — Cloudflare Pages Direct Upload
+Upload the contents of this ZIP as a new deployment to the existing Pages project.
+Keep _worker.js at the deployment root; it handles the /unduh PDF route.
+Do not place the ZIP inside an extra directory.
+Catalog and tracking use the existing Apps Script endpoints in config.js.
+Product data and product images are loaded dynamically from the catalog endpoint.
+GSAP and ScrollTrigger are loaded by index.html; motion.js is the presentation layer.
+EOF
           cd dist
           zip -r ../OPTIK_LENTERA_CLOUDFLARE_UPLOAD.zip .
+          cd ..
+          echo '--- ZIP contents ---'
+          unzip -l OPTIK_LENTERA_CLOUDFLARE_UPLOAD.zip
+          unzip -p OPTIK_LENTERA_CLOUDFLARE_UPLOAD.zip index.html | grep -q 'ScrollTrigger'
+          unzip -p OPTIK_LENTERA_CLOUDFLARE_UPLOAD.zip index.html | grep -q './motion.js'
+          unzip -p OPTIK_LENTERA_CLOUDFLARE_UPLOAD.zip motion.js | grep -q 'prefers-reduced-motion'
+          unzip -p OPTIK_LENTERA_CLOUDFLARE_UPLOAD.zip _worker.js | grep -q '/unduh'
       - name: Upload ZIP artifact
         uses: actions/upload-artifact@v4
         with:
           name: OPTIK_LENTERA_CLOUDFLARE_UPLOAD
           path: OPTIK_LENTERA_CLOUDFLARE_UPLOAD.zip
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 14
