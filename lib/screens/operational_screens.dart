@@ -3245,6 +3245,23 @@ class _DocumentNotificationsScreenState extends State<DocumentNotificationsScree
       : 'Tautan gagal dibuka. Dokumen perlu diperiksa.')));
   }
 
+  Future<void> _openPreview(_DocumentNotice notice) async {
+    await _markRead(notice);
+    if (!mounted) return;
+    await Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => _DocumentNoticePreviewScreen(
+        notice: notice,
+        status: _statuses[notice.id] ?? 'ready',
+        onOpenPdf: () => _open(notice),
+        onStatusChanged: (status) => _setStatus(notice, status),
+        onDismiss: () {
+          _dismissOne(notice);
+          Navigator.of(context).pop();
+        },
+      ),
+    ));
+  }
+
   @override
   Widget build(BuildContext context) {
     final visibleNotices = _notices.where((n) => !_dismissedIds.contains(n.id)).toList();
@@ -3288,88 +3305,181 @@ class _DocumentNotificationsScreenState extends State<DocumentNotificationsScree
           final status = _statuses[notice.id] ?? 'ready';
           final sent = status == 'sent';
           final review = status == 'review';
-          return Card(color: Colors.white, margin: const EdgeInsets.only(bottom: 10), child: Padding(
-            padding: const EdgeInsets.all(14),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [
-                Checkbox(
-                  value: _selectedIds.contains(notice.id),
-                  onChanged: (checked) => setState(() {
-                    if (checked == true) { _selectedIds.add(notice.id); }
-                    else { _selectedIds.remove(notice.id); }
-                  }),
-                  visualDensity: VisualDensity.compact,
-                ),
-                Icon(notice.type == 'Invoice' ? Icons.receipt_long_outlined : Icons.payments_outlined, color: _darkGold),
-                const SizedBox(width: 7),
-                Expanded(child: Text(notice.type + ' • ' + notice.title, style: const TextStyle(fontWeight: FontWeight.bold, color: _ink))),
-                if (!_readIds.contains(notice.id))
-                  Container(
-                    width: 8,
-                    height: 8,
-                    margin: const EdgeInsets.only(right: 7),
-                    decoration: const BoxDecoration(color: Color(0xFFE53935), shape: BoxShape.circle),
+          return Card(
+            color: Colors.white,
+            margin: const EdgeInsets.only(bottom: 9),
+            child: ListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+              leading: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Checkbox(
+                    value: _selectedIds.contains(notice.id),
+                    onChanged: (checked) => setState(() {
+                      if (checked == true) { _selectedIds.add(notice.id); }
+                      else { _selectedIds.remove(notice.id); }
+                    }),
+                    visualDensity: VisualDensity.compact,
                   ),
-                Text(!_readIds.contains(notice.id) ? 'Baru' : sent ? 'Terkirim' : review ? 'Perlu cek' : 'Siap ditinjau',
-                  style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: sent ? Colors.green : review ? Colors.deepOrange : _darkGold)),
-              ]),
-              const SizedBox(height: 5),
-              Text(notice.detail, style: const TextStyle(fontSize: 11, color: Colors.black54)),
-              const SizedBox(height: 9),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(11),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFFFFCF8),
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: _gold.withValues(alpha: .22)),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text('PRATINJAU TRANSAKSI', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: _darkGold)),
-                    const SizedBox(height: 5),
-                    if (notice.type == 'Invoice') ...[
-                      _docLine('Pelanggan', _cell(notice.row, ['Nama', 'Nama Pelanggan', 'Pelanggan', 'Nama Customer'])),
-                      _docLine('WhatsApp', _cell(notice.row, ['No WhatsApp', 'Nomor WhatsApp', 'No WA', 'WhatsApp', 'No HP', 'Nomor HP'])),
-                      _docLine('Tanggal', _cell(notice.row, ['Tanggal', 'Tanggal Pesanan', 'Tanggal Order', 'Timestamp'])),
-                      _docLine('Total tagihan', _cell(notice.row, ['Total', 'Total Harga', 'Total Tagihan', 'Grand Total']), strong: true),
-                      _docLine('Sudah dibayar', _cell(notice.row, ['Total Dibayar', 'Total Dibayar Kumulatif', 'Jumlah Dibayar'])),
-                      _docLine('Sisa tagihan', _cell(notice.row, ['Sisa Tagihan', 'Sisa', 'Sisa Pembayaran'])),
-                      _docLine('Catatan', _cell(notice.row, ['Catatan', 'Catatan Pesanan', 'Keterangan', 'Catatan Invoice'])),
-                    ] else ...[
-                      _docLine('No. invoice', _cell(notice.row, ['No Invoice', 'Nomor Invoice', 'No. Invoice', 'Invoice'])),
-                      _docLine('No. kuitansi', _cell(notice.row, ['No Kuitansi', 'Nomor Kuitansi', 'No. Kuitansi'])),
-                      _docLine('Tanggal bayar', _cell(notice.row, ['Tanggal Bayar', 'Tanggal Pembayaran', 'Tanggal', 'Timestamp'])),
-                      _docLine('Nominal bayar', _cell(notice.row, ['Jumlah Bayar', 'Jumlah Pembayaran', 'Nominal Pembayaran', 'Nominal']), strong: true),
-                      _docLine('Metode', _cell(notice.row, ['Metode', 'Metode Pembayaran', 'Cara Bayar'])),
-                      _docLine('Catatan', _cell(notice.row, ['Catatan', 'Keterangan', 'Catatan Pembayaran'])),
-                    ],
-                  ],
-                ),
+                  Icon(notice.type == 'Invoice' ? Icons.receipt_long_outlined : Icons.payments_outlined, color: _darkGold),
+                ],
               ),
-              const SizedBox(height: 9),
-              Wrap(spacing: 8, runSpacing: 4, children: [
-                OutlinedButton.icon(onPressed: notice.url.isEmpty ? null : () => _open(notice), icon: const Icon(Icons.picture_as_pdf_outlined), label: Text(notice.url.isEmpty ? 'PDF belum tersedia' : 'Periksa PDF')),
-                if (!sent) TextButton.icon(onPressed: () => _setStatus(notice, 'sent'),
-                  icon: const Icon(Icons.check_circle_outline), label: const Text('Tandai terkirim'))
-                else TextButton.icon(onPressed: () => _setStatus(notice, 'ready'),
-                  icon: const Icon(Icons.undo), label: const Text('Batalkan status')),
-                IconButton(
-                  tooltip: 'Hapus dari daftar APK',
-                  onPressed: () => _dismissOne(notice),
-                  icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
-                ),
-              ]),
-              if (!sent) const Text('Status terkirim hanya dicatat setelah petugas mengirim sendiri melalui WhatsApp.',
-                style: TextStyle(fontSize: 10, color: Colors.black45)),
-            ]),
-          ));
-          }),
+              title: Text(
+                notice.type + ' • ' + notice.title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontWeight: FontWeight.w800, color: _ink, fontSize: 13),
+              ),
+              subtitle: Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Row(children: [
+                  Expanded(child: Text(notice.detail, maxLines: 1, overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 11, color: Colors.black54))),
+                  const SizedBox(width: 6),
+                  Text(!_readIds.contains(notice.id) ? 'Baru' : sent ? 'Terkirim' : review ? 'Perlu cek' : 'Siap ditinjau',
+                    style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold,
+                      color: sent ? Colors.green : review ? Colors.deepOrange : _darkGold)),
+                ]),
+              ),
+              trailing: IconButton(
+                tooltip: 'Hapus dari daftar APK',
+                onPressed: () => _dismissOne(notice),
+                icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
+              ),
+              onTap: () => _openPreview(notice),
+            ),
+          );
         ],
       ]),
     );
   }}
+
+
+class _DocumentNoticePreviewScreen extends StatelessWidget {
+  final _DocumentNotice notice;
+  final String status;
+  final VoidCallback onOpenPdf;
+  final ValueChanged<String> onStatusChanged;
+  final VoidCallback onDismiss;
+
+  const _DocumentNoticePreviewScreen({
+    required this.notice,
+    required this.status,
+    required this.onOpenPdf,
+    required this.onStatusChanged,
+    required this.onDismiss,
+  });
+
+  String _key(String value) => value.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '');
+  String _cell(List<String> aliases) {
+    for (final alias in aliases) {
+      final target = _key(alias);
+      for (final entry in notice.row.entries) {
+        if (_key(entry.key) == target && entry.value.trim().isNotEmpty) return entry.value.trim();
+      }
+    }
+    return '-';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final sent = status == 'sent';
+    final review = status == 'review';
+    final lines = notice.type == 'Invoice'
+      ? <Widget>[
+          _docLine('Pelanggan', _cell(['Nama', 'Nama Pelanggan', 'Pelanggan', 'Nama Customer'])),
+          _docLine('WhatsApp', _cell(['No WhatsApp', 'Nomor WhatsApp', 'No WA', 'WhatsApp', 'No HP', 'Nomor HP'])),
+          _docLine('Tanggal', _cell(['Tanggal', 'Tanggal Pesanan', 'Tanggal Order', 'Timestamp'])),
+          _docLine('Total tagihan', _cell(['Total', 'Total Harga', 'Total Tagihan', 'Grand Total']), strong: true),
+          _docLine('Sudah dibayar', _cell(['Total Dibayar', 'Total Dibayar Kumulatif', 'Jumlah Dibayar'])),
+          _docLine('Sisa tagihan', _cell(['Sisa Tagihan', 'Sisa', 'Sisa Pembayaran'])),
+          _docLine('Catatan', _cell(['Catatan', 'Catatan Pesanan', 'Keterangan', 'Catatan Invoice'])),
+        ]
+      : <Widget>[
+          _docLine('No. invoice', _cell(['No Invoice', 'Nomor Invoice', 'No. Invoice', 'Invoice'])),
+          _docLine('No. kuitansi', _cell(['No Kuitansi', 'Nomor Kuitansi', 'No. Kuitansi'])),
+          _docLine('Tanggal bayar', _cell(['Tanggal Bayar', 'Tanggal Pembayaran', 'Tanggal', 'Timestamp'])),
+          _docLine('Nominal bayar', _cell(['Jumlah Bayar', 'Jumlah Pembayaran', 'Nominal Pembayaran', 'Nominal']), strong: true),
+          _docLine('Metode', _cell(['Metode', 'Metode Pembayaran', 'Cara Bayar'])),
+          _docLine('Catatan', _cell(['Catatan', 'Keterangan', 'Catatan Pembayaran'])),
+        ];
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Pratinjau Notifikasi'),
+        backgroundColor: const Color(0xFFFFFCF7),
+        foregroundColor: _ink,
+        elevation: 0,
+      ),
+      backgroundColor: const Color(0xFFFFFCF7),
+      body: ListView(
+        padding: const EdgeInsets.all(18),
+        children: [
+          Container(
+            padding: const EdgeInsets.all(17),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: _gold.withValues(alpha: .28)),
+            ),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                Container(
+                  width: 42, height: 42,
+                  decoration: BoxDecoration(color: const Color(0xFFF8EEF0), borderRadius: BorderRadius.circular(13)),
+                  child: Icon(notice.type == 'Invoice' ? Icons.receipt_long_outlined : Icons.payments_outlined, color: _darkGold),
+                ),
+                const SizedBox(width: 12),
+                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(notice.type.toUpperCase(), style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: _darkGold, letterSpacing: 1)),
+                  Text(notice.title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: _ink)),
+                  Text(notice.detail, style: const TextStyle(fontSize: 11, color: Colors.black54)),
+                ])),
+              ]),
+              const Divider(height: 26),
+              const Text('RINCIAN TRANSAKSI', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: _darkGold, letterSpacing: .6)),
+              const SizedBox(height: 8),
+              ...lines,
+              const SizedBox(height: 16),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(11),
+                decoration: BoxDecoration(color: const Color(0xFFFFFCF8), borderRadius: BorderRadius.circular(10)),
+                child: Row(children: [
+                  const Icon(Icons.info_outline, size: 17, color: _darkGold),
+                  const SizedBox(width: 8),
+                  Expanded(child: Text(sent ? 'Transaksi ditandai terkirim.' : review ? 'Dokumen perlu diperiksa.' : 'Periksa detail transaksi sebelum menindaklanjuti.',
+                    style: const TextStyle(fontSize: 11, color: _ink))),
+                ]),
+              ),
+            ]),
+          ),
+          const SizedBox(height: 14),
+          FilledButton.icon(
+            onPressed: notice.url.isEmpty ? null : onOpenPdf,
+            icon: const Icon(Icons.picture_as_pdf_outlined),
+            label: Text(notice.url.isEmpty ? 'PDF belum tersedia' : 'Periksa PDF'),
+            style: FilledButton.styleFrom(backgroundColor: _darkGold, padding: const EdgeInsets.symmetric(vertical: 13)),
+          ),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            onPressed: () => onStatusChanged(sent ? 'ready' : 'sent'),
+            icon: Icon(sent ? Icons.undo : Icons.check_circle_outline),
+            label: Text(sent ? 'Batalkan status terkirim' : 'Tandai terkirim'),
+          ),
+          TextButton.icon(
+            onPressed: onDismiss,
+            icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
+            label: const Text('Hapus notifikasi ini', style: TextStyle(color: Colors.redAccent)),
+          ),
+          const SizedBox(height: 8),
+          const Text('Penghapusan hanya menyembunyikan notifikasi di aplikasi. Data transaksi Google Sheets tetap aman.',
+            textAlign: TextAlign.center, style: TextStyle(fontSize: 10, color: Colors.black54)),
+        ],
+      ),
+    );
+  }
+}
 
 
 Widget _docLine(String label, String value, {bool strong = false}) => Padding(
