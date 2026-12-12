@@ -3138,7 +3138,6 @@ class _DocumentNotificationsScreenState extends State<DocumentNotificationsScree
         final invoice = _cell(order, ['No Invoice', 'Nomor Invoice', 'No. Invoice', 'Invoice', 'Nomor Tagihan']);
         if (invoice.isEmpty) continue;
         final url = _url(order, ['Link Invoice PDF', 'PDF Invoice', 'Link PDF Invoice', 'Invoice PDF', 'URL Invoice PDF']);
-        if (url.isEmpty) continue;
         final name = _cell(order, ['Nama', 'Nama Pelanggan', 'Nama pelanggan']);
         notices.add(_DocumentNotice(id: 'invoice:' + invoice, type: 'Invoice',
           title: name.isEmpty ? invoice : name, detail: invoice, url: url));
@@ -3204,6 +3203,13 @@ class _DocumentNotificationsScreenState extends State<DocumentNotificationsScree
   }
 
   Future<void> _open(_DocumentNotice notice) async {
+    if (notice.url.trim().isEmpty) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('PDF belum tersedia pada baris transaksi Google Sheets. Notifikasi tetap tersimpan.')),
+      );
+      return;
+    }
     final uri = Uri.tryParse(notice.url);
     var opened = false;
     try {
@@ -3231,7 +3237,7 @@ class _DocumentNotificationsScreenState extends State<DocumentNotificationsScree
     return RefreshIndicator(
       onRefresh: _load,
       child: ListView(padding: const EdgeInsets.all(18), children: [
-        const _Intro('Notifikasi Dokumen', 'Pengingat dari tautan PDF resmi pada Google Sheets. Pengiriman WhatsApp tetap manual.', Icons.notifications_active_outlined),
+        const _Intro('Notifikasi Dokumen', 'Transaksi invoice dan pembayaran terbaru dari Google Sheets. PDF dapat menyusul; pengiriman WhatsApp tetap manual.', Icons.notifications_active_outlined),
         const SizedBox(height: 12),
         Row(children: [
           Expanded(child: Text('$unread belum dibaca · $pending dokumen perlu ditindaklanjuti', style: const TextStyle(color: _darkGold, fontWeight: FontWeight.w700))),
@@ -3247,7 +3253,7 @@ class _DocumentNotificationsScreenState extends State<DocumentNotificationsScree
         ]))
         else if (visibleNotices.isEmpty)
           _Empty(_notices.isEmpty
-            ? 'Belum ada tautan PDF invoice atau kuitansi resmi pada data yang terbaca.'
+            ? 'Belum ada transaksi invoice atau pembayaran yang terbaca dari Google Sheets.'
             : 'Semua notifikasi sudah disembunyikan dari daftar APK.')
         else ...[
           if (visibleNotices.any((n) => _readIds.contains(n.id)))
@@ -3289,7 +3295,7 @@ class _DocumentNotificationsScreenState extends State<DocumentNotificationsScree
               Text(notice.detail, style: const TextStyle(fontSize: 11, color: Colors.black54)),
               const SizedBox(height: 9),
               Wrap(spacing: 8, runSpacing: 4, children: [
-                OutlinedButton.icon(onPressed: () => _open(notice), icon: const Icon(Icons.picture_as_pdf_outlined), label: const Text('Periksa PDF')),
+                OutlinedButton.icon(onPressed: notice.url.isEmpty ? null : () => _open(notice), icon: const Icon(Icons.picture_as_pdf_outlined), label: Text(notice.url.isEmpty ? 'PDF belum tersedia' : 'Periksa PDF')),
                 if (!sent) TextButton.icon(onPressed: () => _setStatus(notice, 'sent'),
                   icon: const Icon(Icons.check_circle_outline), label: const Text('Tandai terkirim'))
                 else TextButton.icon(onPressed: () => _setStatus(notice, 'ready'),
