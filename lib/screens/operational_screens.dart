@@ -3057,7 +3057,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
 class _DocumentNotice {
   final String id, type, title, detail, url;
-  const _DocumentNotice({required this.id, required this.type, required this.title, required this.detail, required this.url});
+  final Map<String, String> row;
+  const _DocumentNotice({required this.id, required this.type, required this.title, required this.detail, required this.url, required this.row});
 }
 
 class DocumentNotificationsScreen extends StatefulWidget {
@@ -3140,7 +3141,7 @@ class _DocumentNotificationsScreenState extends State<DocumentNotificationsScree
         final url = _url(order, ['Link Invoice PDF', 'PDF Invoice', 'Link PDF Invoice', 'Invoice PDF', 'URL Invoice PDF']);
         final name = _cell(order, ['Nama', 'Nama Pelanggan', 'Nama pelanggan']);
         notices.add(_DocumentNotice(id: 'invoice:' + invoice, type: 'Invoice',
-          title: name.isEmpty ? invoice : name, detail: invoice, url: url));
+          title: name.isEmpty ? invoice : name, detail: invoice, url: url, row: Map<String, String>.from(order)));
       }
       for (final payment in tables[1]) {
         final receipt = _cell(payment, ['No Kuitansi', 'Nomor Kuitansi', 'Nomor kuitansi']);
@@ -3150,7 +3151,7 @@ class _DocumentNotificationsScreenState extends State<DocumentNotificationsScree
         if (id.replaceAll('_', '').isEmpty) continue;
         notices.add(_DocumentNotice(id: 'receipt:' + id, type: 'Kuitansi',
           title: receipt.isEmpty ? (invoice.isEmpty ? 'Kuitansi pembayaran' : invoice) : receipt,
-          detail: invoice.isEmpty ? 'Dokumen pembayaran resmi' : 'Invoice ' + invoice, url: url));
+          detail: invoice.isEmpty ? 'Dokumen pembayaran resmi' : 'Invoice ' + invoice, url: url, row: Map<String, String>.from(payment)));
       }
       if (!mounted) return;
       setState(() {
@@ -3292,6 +3293,39 @@ class _DocumentNotificationsScreenState extends State<DocumentNotificationsScree
               ]),
               const SizedBox(height: 5),
               Text(notice.detail, style: const TextStyle(fontSize: 11, color: Colors.black54)),
+              const SizedBox(height: 9),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(11),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFFFCF8),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: _gold.withValues(alpha: .22)),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('PRATINJAU TRANSAKSI', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: _darkGold)),
+                    const SizedBox(height: 5),
+                    if (notice.type == 'Invoice') ...[
+                      _docLine('Pelanggan', _cell(notice.row, ['Nama', 'Nama Pelanggan', 'Pelanggan', 'Nama Customer'])),
+                      _docLine('WhatsApp', _cell(notice.row, ['No WhatsApp', 'Nomor WhatsApp', 'No WA', 'WhatsApp', 'No HP', 'Nomor HP'])),
+                      _docLine('Tanggal', _cell(notice.row, ['Tanggal', 'Tanggal Pesanan', 'Tanggal Order', 'Timestamp'])),
+                      _docLine('Total tagihan', _cell(notice.row, ['Total', 'Total Harga', 'Total Tagihan', 'Grand Total']), strong: true),
+                      _docLine('Sudah dibayar', _cell(notice.row, ['Total Dibayar', 'Total Dibayar Kumulatif', 'Jumlah Dibayar'])),
+                      _docLine('Sisa tagihan', _cell(notice.row, ['Sisa Tagihan', 'Sisa', 'Sisa Pembayaran'])),
+                      _docLine('Catatan', _cell(notice.row, ['Catatan', 'Catatan Pesanan', 'Keterangan', 'Catatan Invoice'])),
+                    ] else ...[
+                      _docLine('No. invoice', _cell(notice.row, ['No Invoice', 'Nomor Invoice', 'No. Invoice', 'Invoice'])),
+                      _docLine('No. kuitansi', _cell(notice.row, ['No Kuitansi', 'Nomor Kuitansi', 'No. Kuitansi'])),
+                      _docLine('Tanggal bayar', _cell(notice.row, ['Tanggal Bayar', 'Tanggal Pembayaran', 'Tanggal', 'Timestamp'])),
+                      _docLine('Nominal bayar', _cell(notice.row, ['Jumlah Bayar', 'Jumlah Pembayaran', 'Nominal Pembayaran', 'Nominal']), strong: true),
+                      _docLine('Metode', _cell(notice.row, ['Metode', 'Metode Pembayaran', 'Cara Bayar'])),
+                      _docLine('Catatan', _cell(notice.row, ['Catatan', 'Keterangan', 'Catatan Pembayaran'])),
+                    ],
+                  ],
+                ),
+              ),
               const SizedBox(height: 9),
               Wrap(spacing: 8, runSpacing: 4, children: [
                 OutlinedButton.icon(onPressed: notice.url.isEmpty ? null : () => _open(notice), icon: const Icon(Icons.picture_as_pdf_outlined), label: Text(notice.url.isEmpty ? 'PDF belum tersedia' : 'Periksa PDF')),
