@@ -3153,6 +3153,73 @@ class _DocumentNotificationsScreenState extends State<DocumentNotificationsScree
           title: receipt.isEmpty ? (invoice.isEmpty ? 'Kuitansi pembayaran' : invoice) : receipt,
           detail: invoice.isEmpty ? 'Dokumen pembayaran resmi' : 'Invoice ' + invoice, url: url, row: Map<String, String>.from(payment)));
       }
+      // Track changes in the dedicated Status Pengerjaan column without
+      // writing anything back to Google Sheets. The first read establishes a
+      // baseline; later reads create one local notification per real change.
+      final prefs = await SharedPreferences.getInstance();
+      final rawSnapshot = prefs.getString('ol_order_status_snapshot');
+      final rawEvents = prefs.getString('ol_order_status_events') ?? '[]';
+      final previousSnapshot = <String, String>{};
+      if (rawSnapshot != null && rawSnapshot.isNotEmpty) {
+        final decoded = jsonDecode(rawSnapshot);
+        if (decoded is Map) {
+          decoded.forEach((key, value) {
+            previousSnapshot[key.toString()] = value.toString();
+          });
+        }
+      }
+      final currentSnapshot = <String, String>{};
+      final statusEvents = <Map<String, dynamic>>[];
+      final decodedEvents = jsonDecode(rawEvents);
+      if (decodedEvents is List) {
+        for (final item in decodedEvents) {
+          if (item is Map) statusEvents.add(Map<String, dynamic>.from(item));
+        }
+      }
+      final hasBaseline = rawSnapshot != null && rawSnapshot.isNotEmpty;
+      for (final order in tables[0]) {
+        final invoice = _cell(order, ['No Invoice', 'Nomor Invoice', 'No. Invoice', 'Invoice', 'Nomor Tagihan']);
+        if (invoice.isEmpty) continue;
+        final status = _cell(order, ['Status Pengerjaan']);
+        if (status.isEmpty) continue;
+        currentSnapshot[invoice] = status;
+        final oldStatus = previousSnapshot[invoice];
+        if (hasBaseline && oldStatus != null && oldStatus != status) {
+          final changedAt = DateTime.now().toIso8601String();
+          final eventId = 'status:$invoice:$changedAt';
+          statusEvents.add(<String, dynamic>{
+            'id': eventId,
+            'invoice': invoice,
+            'name': _cell(order, ['Nama', 'Nama Pelanggan', 'Nama pelanggan', 'Pelanggan']),
+            'oldStatus': oldStatus,
+            'newStatus': status,
+            'changedAt': changedAt,
+            'row': Map<String, String>.from(order),
+          });
+        }
+      }
+      await prefs.setString('ol_order_status_snapshot', jsonEncode(currentSnapshot));
+      if (statusEvents.length > 100) {
+        statusEvents.removeRange(0, statusEvents.length - 100);
+      }
+      await prefs.setString('ol_order_status_events', jsonEncode(statusEvents));
+      for (final event in statusEvents) {
+        final rowValue = event['row'];
+        final eventRow = rowValue is Map
+            ? Map<String, String>.from(rowValue.map((key, value) => MapEntry(key.toString(), value.toString())))
+            : <String, String>{};
+        final eventId = (event['id'] ?? '').toString();
+        if (eventId.isEmpty) continue;
+        notices.add(_DocumentNotice(
+          id: eventId,
+          type: 'Status',
+          title: (event['name'] ?? event['invoice'] ?? 'Pesanan').toString(),
+          detail: 'Status berubah: ${event['oldStatus']} → ${event['newStatus']}',
+          url: '',
+          row: eventRow,
+        ));
+      }
+
       if (!mounted) return;
       setState(() {
         _notices = notices;
@@ -3270,7 +3337,7 @@ class _DocumentNotificationsScreenState extends State<DocumentNotificationsScree
     return RefreshIndicator(
       onRefresh: _load,
       child: ListView(padding: const EdgeInsets.all(18), children: [
-        const _Intro('Notifikasi Dokumen', 'Transaksi invoice dan pembayaran terbaru dari Google Sheets. PDF dapat menyusul; pengiriman WhatsApp tetap manual.', Icons.notifications_active_outlined),
+        const _Intro('Pusat Notifikasi', 'Perubahan status pesanan, invoice, dan pembayaran dari Google Sheets.', Icons.notifications_active_outlined),
         const SizedBox(height: 12),
         Row(children: [
           Expanded(child: Text('$unread belum dibaca · $pending dokumen perlu ditindaklanjuti', style: const TextStyle(color: _darkGold, fontWeight: FontWeight.w700))),
@@ -3321,7 +3388,7 @@ class _DocumentNotificationsScreenState extends State<DocumentNotificationsScree
                     }),
                     visualDensity: VisualDensity.compact,
                   ),
-                  Icon(notice.type == 'Invoice' ? Icons.receipt_long_outlined : Icons.payments_outlined, color: _darkGold),
+                  Icon(notice.type == 'Invoice' ? Icons.receipt_long_outlined : notice.type == 'Status' ? Icons.local_shipping_outlined : Icons.payments_outlined, color: _darkGold),
                 ],
               ),
               title: Text(
@@ -3386,7 +3453,14 @@ class _DocumentNoticePreviewScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final sent = status == 'sent';
     final review = status == 'review';
-    final lines = notice.type == 'Invoice'
+    final lines = notice.type == 'Status'
+      ? <Widget>[
+          _docLine('No. invoice', _cell(['No Invoice', 'Nomor Invoice', 'No. Invoice', 'Invoice'])),
+          _docLine('Pelanggan', _cell(['Nama', 'Nama Pelanggan', 'Pelanggan', 'Nama Customer'])),
+          _docLine('Status terbaru', notice.detail, strong: true),
+          _docLine('Diperbarui', _cell(['Timestamp', 'Tanggal', 'Tanggal Pesanan'])),
+        ]
+      : notice.type == 'Invoice'
       ? <Widget>[
           _docLine('Pelanggan', _cell(['Nama', 'Nama Pelanggan', 'Pelanggan', 'Nama Customer'])),
           _docLine('WhatsApp', _cell(['No WhatsApp', 'Nomor WhatsApp', 'No WA', 'WhatsApp', 'No HP', 'Nomor HP'])),
@@ -3428,7 +3502,7 @@ class _DocumentNoticePreviewScreen extends StatelessWidget {
                 Container(
                   width: 42, height: 42,
                   decoration: BoxDecoration(color: const Color(0xFFF8EEF0), borderRadius: BorderRadius.circular(13)),
-                  child: Icon(notice.type == 'Invoice' ? Icons.receipt_long_outlined : Icons.payments_outlined, color: _darkGold),
+                  child: Icon(notice.type == 'Invoice' ? Icons.receipt_long_outlined : notice.type == 'Status' ? Icons.local_shipping_outlined : Icons.payments_outlined, color: _darkGold),
                 ),
                 const SizedBox(width: 12),
                 Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
