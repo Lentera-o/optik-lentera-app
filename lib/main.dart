@@ -284,9 +284,11 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
     }
   }
 
-  void _openDocumentNotifications() {
+  Future<void> _openDocumentNotifications() async {
+    // Complete one status poll before the notification list reads its history.
+    await _refreshDocumentNotificationCount();
+    if (!mounted) return;
     setState(() => selectedIndex = 7);
-    _refreshDocumentNotificationCount();
   }
 
   void _handleDocumentReads(Set<String> ids) async {
