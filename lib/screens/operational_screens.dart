@@ -3057,7 +3057,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
 class _DocumentNotice {
   final String id, type, title, detail, url;
-  const _DocumentNotice({required this.id, required this.type, required this.title, required this.detail, required this.url});
+  final Map<String, String> row;
+  const _DocumentNotice({required this.id, required this.type, required this.title, required this.detail, required this.url, required this.row});
 }
 
 class DocumentNotificationsScreen extends StatefulWidget {
@@ -3138,21 +3139,19 @@ class _DocumentNotificationsScreenState extends State<DocumentNotificationsScree
         final invoice = _cell(order, ['No Invoice', 'Nomor Invoice', 'No. Invoice', 'Invoice', 'Nomor Tagihan']);
         if (invoice.isEmpty) continue;
         final url = _url(order, ['Link Invoice PDF', 'PDF Invoice', 'Link PDF Invoice', 'Invoice PDF', 'URL Invoice PDF']);
-        if (url.isEmpty) continue;
         final name = _cell(order, ['Nama', 'Nama Pelanggan', 'Nama pelanggan']);
         notices.add(_DocumentNotice(id: 'invoice:' + invoice, type: 'Invoice',
-          title: name.isEmpty ? invoice : name, detail: invoice, url: url));
+          title: name.isEmpty ? invoice : name, detail: invoice, url: url, row: Map<String, String>.from(order)));
       }
       for (final payment in tables[1]) {
         final receipt = _cell(payment, ['No Kuitansi', 'Nomor Kuitansi', 'Nomor kuitansi']);
         final invoice = _cell(payment, ['No Invoice', 'Nomor Invoice', 'No. Invoice', 'Invoice']);
         final url = _url(payment, ['PDF Kuitansi', 'Link PDF Kuitansi', 'Link Kuitansi', 'Link Kuitansi PDF', 'Kuitansi PDF', 'URL Kuitansi PDF']);
-        if (url.isEmpty) continue;
         final id = receipt.isNotEmpty ? receipt : invoice + '_' + _cell(payment, ['Tanggal', 'Tanggal Bayar', 'Tanggal Pembayaran']) + '_' + _cell(payment, ['Jumlah Bayar', 'Jumlah Pembayaran']);
         if (id.replaceAll('_', '').isEmpty) continue;
         notices.add(_DocumentNotice(id: 'receipt:' + id, type: 'Kuitansi',
           title: receipt.isEmpty ? (invoice.isEmpty ? 'Kuitansi pembayaran' : invoice) : receipt,
-          detail: invoice.isEmpty ? 'Dokumen pembayaran resmi' : 'Invoice ' + invoice, url: url));
+          detail: invoice.isEmpty ? 'Dokumen pembayaran resmi' : 'Invoice ' + invoice, url: url, row: Map<String, String>.from(payment)));
       }
       if (!mounted) return;
       setState(() {
@@ -3204,6 +3203,13 @@ class _DocumentNotificationsScreenState extends State<DocumentNotificationsScree
   }
 
   Future<void> _open(_DocumentNotice notice) async {
+    if (notice.url.trim().isEmpty) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('PDF belum tersedia pada baris transaksi Google Sheets. Notifikasi tetap tersimpan.')),
+      );
+      return;
+    }
     final uri = Uri.tryParse(notice.url);
     var opened = false;
     try {
@@ -3231,7 +3237,7 @@ class _DocumentNotificationsScreenState extends State<DocumentNotificationsScree
     return RefreshIndicator(
       onRefresh: _load,
       child: ListView(padding: const EdgeInsets.all(18), children: [
-        const _Intro('Notifikasi Dokumen', 'Pengingat dari tautan PDF resmi pada Google Sheets. Pengiriman WhatsApp tetap manual.', Icons.notifications_active_outlined),
+        const _Intro('Notifikasi Dokumen', 'Transaksi invoice dan pembayaran terbaru dari Google Sheets. PDF dapat menyusul; pengiriman WhatsApp tetap manual.', Icons.notifications_active_outlined),
         const SizedBox(height: 12),
         Row(children: [
           Expanded(child: Text('$unread belum dibaca · $pending dokumen perlu ditindaklanjuti', style: const TextStyle(color: _darkGold, fontWeight: FontWeight.w700))),
@@ -3247,7 +3253,7 @@ class _DocumentNotificationsScreenState extends State<DocumentNotificationsScree
         ]))
         else if (visibleNotices.isEmpty)
           _Empty(_notices.isEmpty
-            ? 'Belum ada tautan PDF invoice atau kuitansi resmi pada data yang terbaca.'
+            ? 'Belum ada transaksi invoice atau pembayaran yang terbaca dari Google Sheets.'
             : 'Semua notifikasi sudah disembunyikan dari daftar APK.')
         else ...[
           if (visibleNotices.any((n) => _readIds.contains(n.id)))
@@ -3288,8 +3294,41 @@ class _DocumentNotificationsScreenState extends State<DocumentNotificationsScree
               const SizedBox(height: 5),
               Text(notice.detail, style: const TextStyle(fontSize: 11, color: Colors.black54)),
               const SizedBox(height: 9),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(11),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFFFCF8),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: _gold.withValues(alpha: .22)),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('PRATINJAU TRANSAKSI', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: _darkGold)),
+                    const SizedBox(height: 5),
+                    if (notice.type == 'Invoice') ...[
+                      _docLine('Pelanggan', _cell(notice.row, ['Nama', 'Nama Pelanggan', 'Pelanggan', 'Nama Customer'])),
+                      _docLine('WhatsApp', _cell(notice.row, ['No WhatsApp', 'Nomor WhatsApp', 'No WA', 'WhatsApp', 'No HP', 'Nomor HP'])),
+                      _docLine('Tanggal', _cell(notice.row, ['Tanggal', 'Tanggal Pesanan', 'Tanggal Order', 'Timestamp'])),
+                      _docLine('Total tagihan', _cell(notice.row, ['Total', 'Total Harga', 'Total Tagihan', 'Grand Total']), strong: true),
+                      _docLine('Sudah dibayar', _cell(notice.row, ['Total Dibayar', 'Total Dibayar Kumulatif', 'Jumlah Dibayar'])),
+                      _docLine('Sisa tagihan', _cell(notice.row, ['Sisa Tagihan', 'Sisa', 'Sisa Pembayaran'])),
+                      _docLine('Catatan', _cell(notice.row, ['Catatan', 'Catatan Pesanan', 'Keterangan', 'Catatan Invoice'])),
+                    ] else ...[
+                      _docLine('No. invoice', _cell(notice.row, ['No Invoice', 'Nomor Invoice', 'No. Invoice', 'Invoice'])),
+                      _docLine('No. kuitansi', _cell(notice.row, ['No Kuitansi', 'Nomor Kuitansi', 'No. Kuitansi'])),
+                      _docLine('Tanggal bayar', _cell(notice.row, ['Tanggal Bayar', 'Tanggal Pembayaran', 'Tanggal', 'Timestamp'])),
+                      _docLine('Nominal bayar', _cell(notice.row, ['Jumlah Bayar', 'Jumlah Pembayaran', 'Nominal Pembayaran', 'Nominal']), strong: true),
+                      _docLine('Metode', _cell(notice.row, ['Metode', 'Metode Pembayaran', 'Cara Bayar'])),
+                      _docLine('Catatan', _cell(notice.row, ['Catatan', 'Keterangan', 'Catatan Pembayaran'])),
+                    ],
+                  ],
+                ),
+              ),
+              const SizedBox(height: 9),
               Wrap(spacing: 8, runSpacing: 4, children: [
-                OutlinedButton.icon(onPressed: () => _open(notice), icon: const Icon(Icons.picture_as_pdf_outlined), label: const Text('Periksa PDF')),
+                OutlinedButton.icon(onPressed: notice.url.isEmpty ? null : () => _open(notice), icon: const Icon(Icons.picture_as_pdf_outlined), label: Text(notice.url.isEmpty ? 'PDF belum tersedia' : 'Periksa PDF')),
                 if (!sent) TextButton.icon(onPressed: () => _setStatus(notice, 'sent'),
                   icon: const Icon(Icons.check_circle_outline), label: const Text('Tandai terkirim'))
                 else TextButton.icon(onPressed: () => _setStatus(notice, 'ready'),

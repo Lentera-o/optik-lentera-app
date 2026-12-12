@@ -197,9 +197,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
       final ids = <String>{};
       for (final row in tables[0]) {
         final invoice = _noticeCell(row, ['No Invoice', 'Nomor Invoice', 'No. Invoice', 'Invoice', 'Nomor Tagihan']);
-        if (invoice.isNotEmpty && _hasOfficialPdf(row, [
-          'Link Invoice PDF', 'PDF Invoice', 'Link PDF Invoice', 'Invoice PDF', 'URL Invoice PDF',
-        ])) {
+        if (invoice.isNotEmpty) {
           ids.add('invoice:' + invoice);
         }
       }
@@ -208,10 +206,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
         final invoice = _noticeCell(row, ['No Invoice', 'Nomor Invoice', 'No. Invoice', 'Invoice']);
         final date = _noticeCell(row, ['Tanggal', 'Tanggal Bayar', 'Tanggal Pembayaran']);
         final amount = _noticeCell(row, ['Jumlah Bayar', 'Jumlah Pembayaran']);
-        if (_hasOfficialPdf(row, [
-          'PDF Kuitansi', 'Link PDF Kuitansi', 'Link Kuitansi', 'Link Kuitansi PDF',
-          'Kuitansi PDF', 'URL Kuitansi PDF',
-        ])) {
+        {
           final id = receipt.isNotEmpty ? receipt : invoice + '_' + date + '_' + amount;
           if (id.replaceAll('_', '').isNotEmpty) ids.add('receipt:' + id);
         }
@@ -276,27 +271,13 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
   /// Official records are read from Apps Script/Sheets; these lists remain
   /// in-memory only for the active session and are never written to disk.
   Future<void> _purgeLocalTransactionCache() async {
-    if (mounted) {
-      setState(() {
-        _loadingLocalData = true;
-        _localCachePurgeFailed = false;
-      });
-    }
-    var purgeFailed = false;
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.remove('ol_customers');
-      await prefs.remove('ol_orders');
-      await prefs.remove('ol_payments');
-    } catch (_) {
-      // Fail closed: do not open operational screens while legacy transaction
-      // cache removal has not completed successfully.
-      purgeFailed = true;
-    }
+    // Keep all on-device preferences and cached records intact.
+    // The transaction source of truth remains Google Sheets; this screen
+    // no longer needs to delete local records during startup.
     if (!mounted) return;
     setState(() {
       _loadingLocalData = false;
-      _localCachePurgeFailed = purgeFailed;
+      _localCachePurgeFailed = false;
     });
   }
 
