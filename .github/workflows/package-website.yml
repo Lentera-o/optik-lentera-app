@@ -1,10 +1,12 @@
 name: Package Optik Lentera Website
 on:
   push:
-    branches: [main]
+    branches:
+      - main
+      - assistant/website-gsap-feminine-motion-2026-12-12
     paths:
-      - 'website/index.html'
-      - 'website/config.js'
+      - 'website/**'
+      - 'assets/optik_lentera_launcher.jpg'
       - '.github/workflows/package-website.yml'
   workflow_dispatch:
 jobs:
@@ -12,14 +14,42 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Package website files
+      - name: Assemble Cloudflare Pages upload
         run: |
+          set -euo pipefail
+          test -s website/index.html
+          test -s website/config.js
+          test -s website/motion.js
+          test -s website/_worker.js
           mkdir -p package
-          cp website/index.html website/config.js package/
+          cp website/index.html website/config.js website/motion.js website/_worker.js package/
+          if [ -f assets/optik_lentera_launcher.jpg ]; then
+            mkdir -p package/assets
+            cp assets/optik_lentera_launcher.jpg package/assets/
+          fi
+          cat > package/README-CLOUDFLARE.txt <<'EOF'
+OPTIK LENTERA — Cloudflare Pages Direct Upload
+
+Upload the CONTENTS of this folder as a new deployment to the existing Pages project.
+Keep _worker.js at the deployment root: it handles the /unduh PDF route.
+Do not upload the ZIP inside another folder.
+The website uses the existing Apps Script catalog and tracking endpoints in config.js.
+GSAP and ScrollTrigger are loaded from the Cloudflare CDN in index.html; motion.js
+provides the presentation-only animation layer. Product records and images are fetched
+from the existing catalog endpoint and are not duplicated in this package.
+EOF
           cd package
-          zip -r ../OPTIK-LENTERA-WEBSITE.zip .
+          zip -r ../OPTIK-LENTERA-GSAP-FEMININE-CLOUDFLARE.zip .
+          cd ..
+          echo '--- package manifest ---'
+          unzip -l OPTIK-LENTERA-GSAP-FEMININE-CLOUDFLARE.zip
+          echo '--- required runtime checks ---'
+          unzip -p OPTIK-LENTERA-GSAP-FEMININE-CLOUDFLARE.zip index.html | grep -q 'motion.js'
+          unzip -p OPTIK-LENTERA-GSAP-FEMININE-CLOUDFLARE.zip index.html | grep -q 'ScrollTrigger'
+          unzip -p OPTIK-LENTERA-GSAP-FEMININE-CLOUDFLARE.zip motion.js | grep -q 'prefers-reduced-motion'
+          unzip -p OPTIK-LENTERA-GSAP-FEMININE-CLOUDFLARE.zip _worker.js | grep -q '/unduh'
       - uses: actions/upload-artifact@v4
         with:
-          name: OPTIK-LENTERA-WEBSITE
-          path: OPTIK-LENTERA-WEBSITE.zip
-          retention-days: 7
+          name: OPTIK-LENTERA-GSAP-FEMININE-CLOUDFLARE
+          path: OPTIK-LENTERA-GSAP-FEMININE-CLOUDFLARE.zip
+          retention-days: 14
