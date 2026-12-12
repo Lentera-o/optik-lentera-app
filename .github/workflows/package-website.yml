@@ -5,6 +5,7 @@ on:
     paths:
       - 'website/index.html'
       - 'website/config.js'
+      - 'website/motion.js'
       - '.github/workflows/package-website.yml'
   workflow_dispatch:
 jobs:
@@ -15,7 +16,7 @@ jobs:
       - name: Package website files
         run: |
           mkdir -p package
-          cp website/index.html website/config.js package/
+          cp website/index.html website/config.js website/motion.js package/
           cd package
           zip -r ../OPTIK-LENTERA-WEBSITE.zip .
       - uses: actions/upload-artifact@v4
