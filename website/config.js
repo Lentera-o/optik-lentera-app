@@ -10,11 +10,24 @@ window.OL_TRACKING_API_URL = "https://script.google.com/macros/s/AKfycbxmsqzBvZy
 (function () {
   const css = `
     :root {
+      --ol-readable-ink:#49383d; --ol-readable-muted:#6f5c60;
       --ink:#33272b; --ink2:#49383d; --gold:#b77e86; --gold2:#e8c1c7;
       --cream:#fbf5f3; --paper:#fffdfc; --muted:#8c7b7d;
       --line:rgba(183,126,134,.28);
     }
-    body { background:var(--cream); color:var(--ink); }
+    body { background:var(--cream); color:var(--ink); font-family:"DM Sans",ui-sans-serif,system-ui,sans-serif; }
+    h1,h2,h3,.brandname,.product h3,.service h3,.reviewBox h2,.eduCard h3,.inspireMain blockquote { font-family:"Cormorant Garamond",Georgia,serif!important; }
+    p,.detailDesc,.trackHelp,.copyright,.product p,.service p,.sectionHead p,.eduCard p,.inspireNote p { color:#65565a; }
+    input,select,textarea { color:#382d31!important; background:#fff!important; border-color:#c9aeb1!important; }
+    input::placeholder,textarea::placeholder { color:#78696c!important; opacity:1; }
+    label { color:#49383d!important; }
+    .trackCard label { color:#49383d!important; }
+    .trackResult { color:#49383d!important; border:1px solid #d9bfc2; }
+    .chip { color:#59464b; }
+    .productCat,.detail,.eduCard summary { color:#87545e; }
+    .mobileDock a { color:#59464b; }
+    .mobileDock a span { color:#87545e; }
+    .footer p,.footerLinks,.copyright { color:#e1d2d2; }
     .topline { background:#6f4d54; color:#f8e9e9; }
     .nav { background:rgba(255,250,248,.96); border-bottom:1px solid #ead8d8; box-shadow:0 8px 24px rgba(78,49,56,.08); }
     .brand { color:#49383d; }
