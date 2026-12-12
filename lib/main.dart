@@ -183,7 +183,11 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
     return false;
   }
 
+  bool _refreshingDocumentNotificationCount = false;
+
   Future<void> _refreshDocumentNotificationCount() async {
+    if (_refreshingDocumentNotificationCount) return;
+    _refreshingDocumentNotificationCount = true;
     try {
       final prefs = await SharedPreferences.getInstance();
       if (!(prefs.getBool('ol_document_notifications_enabled') ?? true)) {
@@ -194,6 +198,54 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
         SheetsReadService.readTable('DATA_PESANAN', forceRefresh: true),
         SheetsReadService.readTable('DATA_PEMBAYARAN', forceRefresh: true),
       ]);
+
+      // Polling on the dashboard also detects status changes, even when the
+      // notification screen is not currently open.
+      final rawSnapshot = prefs.getString('ol_order_status_snapshot');
+      final previousSnapshot = <String, String>{};
+      if (rawSnapshot != null && rawSnapshot.isNotEmpty) {
+        final decodedSnapshot = jsonDecode(rawSnapshot);
+        if (decodedSnapshot is Map) {
+          decodedSnapshot.forEach((key, value) {
+            previousSnapshot[key.toString()] = value.toString();
+          });
+        }
+      }
+      final currentSnapshot = <String, String>{};
+      final statusEvents = <Map<String, dynamic>>[];
+      final rawEvents = prefs.getString('ol_order_status_events') ?? '[]';
+      final decodedEvents = jsonDecode(rawEvents);
+      if (decodedEvents is List) {
+        for (final event in decodedEvents) {
+          if (event is Map) statusEvents.add(Map<String, dynamic>.from(event));
+        }
+      }
+      final hasBaseline = rawSnapshot != null && rawSnapshot.isNotEmpty;
+      for (final row in tables[0]) {
+        final invoice = _noticeCell(row, ['No Invoice', 'Nomor Invoice', 'No. Invoice', 'Invoice', 'Nomor Tagihan']);
+        final status = _noticeCell(row, ['Status Pengerjaan']);
+        if (invoice.isEmpty || status.isEmpty) continue;
+        currentSnapshot[invoice] = status;
+        final oldStatus = previousSnapshot[invoice];
+        if (hasBaseline && oldStatus != null && oldStatus != status) {
+          final changedAt = DateTime.now().toIso8601String();
+          statusEvents.add(<String, dynamic>{
+            'id': 'status:$invoice:$changedAt',
+            'invoice': invoice,
+            'name': _noticeCell(row, ['Nama', 'Nama Pelanggan', 'Nama pelanggan', 'Pelanggan']),
+            'oldStatus': oldStatus,
+            'newStatus': status,
+            'changedAt': changedAt,
+            'row': Map<String, String>.from(row),
+          });
+        }
+      }
+      await prefs.setString('ol_order_status_snapshot', jsonEncode(currentSnapshot));
+      if (statusEvents.length > 100) {
+        statusEvents.removeRange(0, statusEvents.length - 100);
+      }
+      await prefs.setString('ol_order_status_events', jsonEncode(statusEvents));
+
       final ids = <String>{};
       for (final row in tables[0]) {
         final invoice = _noticeCell(row, ['No Invoice', 'Nomor Invoice', 'No. Invoice', 'Invoice', 'Nomor Tagihan']);
@@ -211,17 +263,32 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
           if (id.replaceAll('_', '').isNotEmpty) ids.add('receipt:' + id);
         }
       }
+      // Include locally recorded order-status change events in the bell badge.
+      final rawStatusEvents = prefs.getString('ol_order_status_events') ?? '[]';
+      final decodedStatusEvents = jsonDecode(rawStatusEvents);
+      if (decodedStatusEvents is List) {
+        for (final event in decodedStatusEvents) {
+          if (event is Map) {
+            final id = (event['id'] ?? '').toString();
+            if (id.isNotEmpty) ids.add(id);
+          }
+        }
+      }
       if (!mounted) return;
       setState(() => _unreadDocumentCount = ids.where((id) =>
           !_readDocumentNoticeIds.contains(id) && !_dismissedDocumentNoticeIds.contains(id)).length);
     } catch (_) {
       // Badge tidak mengganggu dashboard bila Sheets sedang tidak tersedia.
+    } finally {
+      _refreshingDocumentNotificationCount = false;
     }
   }
 
-  void _openDocumentNotifications() {
+  Future<void> _openDocumentNotifications() async {
+    // Complete one status poll before the notification list reads its history.
+    await _refreshDocumentNotificationCount();
+    if (!mounted) return;
     setState(() => selectedIndex = 7);
-    _refreshDocumentNotificationCount();
   }
 
   void _handleDocumentReads(Set<String> ids) async {
