@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#11110f">
 <link rel="icon" type="image/jpeg" href="https://raw.githubusercontent.com/Lentera-o/optik-lentera-app/feature/landing-page/assets/optik_lentera_launcher.jpg">
-<meta name="description" content="OPTIK LENTERA — pilihan eyewear, layanan optik, dan informasi pesanan. Jelas lihatnya, jelas rejekinya.">
-<title>OPTIK LENTERA — Jelas Lihatnya, Jelas Rejekinya</title>
+<meta name="description" content="OPTIK LENTERA — Lihat dunia dengan cara yang lebih indah. Eyewear, optical care, dan layanan personal untuk melihat lebih percaya diri.">
+<title>OPTIK LENTERA — See Clearly. Live Beautifully.</title>
 <style>
 :root{--ink:#11110f;--ink2:#191916;--gold:#c9a85e;--gold2:#e8d39a;--cream:#f5f1e8;--paper:#fffdf8;--muted:#8b877d;--line:rgba(201,168,94,.23);--serif:Georgia,'Times New Roman',serif;--sans:Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--sans);line-height:1.55}a{color:inherit;text-decoration:none}button,input{font:inherit}.wrap{width:min(1160px,calc(100% - 40px));margin:auto}.topline{background:#0d0d0c;color:#d8c99e;font-size:12px;letter-spacing:.12em;text-align:center;padding:9px 14px}.nav{position:sticky;top:0;z-index:20;background:rgba(17,17,15,.96);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}.navin{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:22px}.brand{display:flex;align-items:center;gap:12px;color:#fff}.brandmark{width:42px;height:42px;border:1px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--gold2);font-family:var(--serif);font-size:21px}.brandname{font-family:var(--serif);font-size:18px;letter-spacing:.13em}.brandtag{display:block;color:#aaa18b;font-size:9px;letter-spacing:.18em;margin-top:1px}.navlinks{display:flex;align-items:center;gap:27px;color:#e9e4d8;font-size:13px}.navlinks a:hover{color:var(--gold2)}.navcta,.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:12px 18px;border:1px solid var(--gold);border-radius:3px;background:var(--gold);color:#171510;font-weight:700;font-size:12px;letter-spacing:.06em;cursor:pointer;transition:.2s}.navcta:hover,.btn:hover{background:var(--gold2);transform:translateY(-1px)}.btn.outline{background:transparent;color:var(--gold2)}.btn.dark{background:var(--ink);color:var(--gold2);border-color:var(--ink)}.menu{display:none;background:none;border:1px solid var(--line);color:white;padding:9px 12px;border-radius:3px}
@@ -278,8 +278,8 @@ footer,.footer{background:#705157!important;color:#fff2ed!important}footer a,.fo
 </div></header>
 <main id="home">
 <section class="hero"><div class="wrap heroGrid">
-<div><div class="eyebrow">Melihat lebih jernih, melangkah lebih percaya diri</div><h1>Temukan gaya.<br><em>Lihat lebih jelas.</em></h1><p>Pilihan frame dan lensa untuk menemani aktivitas Anda. Temukan kenyamanan melihat dengan pelayanan yang hangat dan terpercaya dari OPTIK LENTERA.</p><div class="heroNote">OPTICAL CARE · PERSONAL SERVICE · EVERYDAY STYLE</div></div>
-<div class="heroVisual"><img class="heroPhoto" src="https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=1200&q=85" alt="Close-up frame kacamata elegan"><div class="heroStamp"><strong>Jelas Lihatnya.</strong><span>Jelas Rejekinya.</span></div></div>
+<div class="heroCopy"><div class="eyebrow">OPTICAL CARE · PERSONAL STYLE · EVERYDAY CONFIDENCE</div><h1>Lihat dunia<br><em>dengan cara yang lebih indah.</em></h1><p>Bukan sekadar kacamata. Ini tentang bagaimana kamu melihat dunia dan bagaimana dunia melihatmu.</p><div class="heroActions"><a class="btn" href="#koleksi">TEMUKAN GAYAMU ↗</a><a class="btn outline" id="heroWhatsApp" href="https://wa.me/6285893128257">KONSULTASI VIA WHATSAPP</a></div><div class="heroNote">SEE CLEARLY. LIVE BEAUTIFULLY.</div></div>
+<div class="heroVisual"><div class="heroPhotoFrame"><img class="heroPhoto" src="https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=1200&q=85" alt="Koleksi kacamata elegan OPTIK LENTERA"></div><div class="heroStamp"><strong>Jelas Lihatnya.</strong><span>Jelas Rejekinya.</span></div><div class="heroOrbit" aria-hidden="true">LENTERA · SEE YOUR BEAUTY ·</div></div>
 </div></section>
 <section class="trust"><div class="wrap trustin"><div class="trustitem"><span class="trusticon">✦</span><span><b>Kurasi Produk</b>Pilihan frame dan lensa</span></div><div class="trustitem"><span class="trusticon">◎</span><span><b>Layanan Personal</b>Dibantu sesuai kebutuhan</span></div><div class="trustitem"><span class="trusticon">⌖</span><span><b>Pendampingan Pesanan</b>Informasi jelas dari tim kami</span></div></div></section>
 <section class="section catalog" id="koleksi"><div class="wrap">
@@ -589,4 +589,7 @@ renderProducts();loadLiveCatalog();
   <a href="#tracking"><span>⌕</span> PESANAN</a>
 </nav>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+<script src="./motion.js" defer></script>
 </body></html>
