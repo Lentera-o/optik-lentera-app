@@ -3202,6 +3202,22 @@ class _DocumentNotificationsScreenState extends State<DocumentNotificationsScree
     widget.onDismissed?.call(next);
   }
 
+  // Menyembunyikan seluruh notifikasi hanya di APK. Baris transaksi Google Sheets
+  // tidak disentuh; daftar notifikasi tetap tersimpan sebagai ID lokal agar tidak muncul lagi.
+  void _dismissAllVisible() {
+    final ids = _notices.map((notice) => notice.id).toSet();
+    if (ids.isEmpty) return;
+    final next = <String>{..._dismissedIds, ...ids};
+    setState(() {
+      _dismissedIds = next;
+      _selectedIds.clear();
+    });
+    widget.onDismissed?.call(next);
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Semua notifikasi disembunyikan dari APK. Data transaksi tetap aman.')),
+    );
+  }
+
   Future<void> _open(_DocumentNotice notice) async {
     if (notice.url.trim().isEmpty) {
       if (!mounted) return;
@@ -3243,6 +3259,12 @@ class _DocumentNotificationsScreenState extends State<DocumentNotificationsScree
           Expanded(child: Text('$unread belum dibaca · $pending dokumen perlu ditindaklanjuti', style: const TextStyle(color: _darkGold, fontWeight: FontWeight.w700))),
           if (_selectedIds.isNotEmpty)
             TextButton.icon(onPressed: _dismissSelected, icon: const Icon(Icons.delete_outline), label: const Text('Hapus pilihan')),
+          if (visibleNotices.isNotEmpty)
+            TextButton.icon(
+              onPressed: _loading ? null : _dismissAllVisible,
+              icon: const Icon(Icons.delete_sweep_outlined),
+              label: const Text('Hapus semua'),
+            ),
           IconButton(onPressed: _loading ? null : _load, tooltip: 'Segarkan', icon: const Icon(Icons.sync)),
         ]),
         if (_loading) const Padding(padding: EdgeInsets.all(28), child: Center(child: CircularProgressIndicator()))
