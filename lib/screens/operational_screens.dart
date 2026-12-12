@@ -3153,56 +3153,16 @@ class _DocumentNotificationsScreenState extends State<DocumentNotificationsScree
           title: receipt.isEmpty ? (invoice.isEmpty ? 'Kuitansi pembayaran' : invoice) : receipt,
           detail: invoice.isEmpty ? 'Dokumen pembayaran resmi' : 'Invoice ' + invoice, url: url, row: Map<String, String>.from(payment)));
       }
-      // Track changes in the dedicated Status Pengerjaan column without
-      // writing anything back to Google Sheets. The first read establishes a
-      // baseline; later reads create one local notification per real change.
+      // Status changes are detected centrally by the dashboard poller.
+      // This screen only reads the saved event history to avoid duplicate events.
       final prefs = await SharedPreferences.getInstance();
-      final rawSnapshot = prefs.getString('ol_order_status_snapshot');
-      final rawEvents = prefs.getString('ol_order_status_events') ?? '[]';
-      final previousSnapshot = <String, String>{};
-      if (rawSnapshot != null && rawSnapshot.isNotEmpty) {
-        final decoded = jsonDecode(rawSnapshot);
-        if (decoded is Map) {
-          decoded.forEach((key, value) {
-            previousSnapshot[key.toString()] = value.toString();
-          });
-        }
-      }
-      final currentSnapshot = <String, String>{};
       final statusEvents = <Map<String, dynamic>>[];
-      final decodedEvents = jsonDecode(rawEvents);
+      final decodedEvents = jsonDecode(prefs.getString('ol_order_status_events') ?? '[]');
       if (decodedEvents is List) {
         for (final item in decodedEvents) {
           if (item is Map) statusEvents.add(Map<String, dynamic>.from(item));
         }
       }
-      final hasBaseline = rawSnapshot != null && rawSnapshot.isNotEmpty;
-      for (final order in tables[0]) {
-        final invoice = _cell(order, ['No Invoice', 'Nomor Invoice', 'No. Invoice', 'Invoice', 'Nomor Tagihan']);
-        if (invoice.isEmpty) continue;
-        final status = _cell(order, ['Status Pengerjaan']);
-        if (status.isEmpty) continue;
-        currentSnapshot[invoice] = status;
-        final oldStatus = previousSnapshot[invoice];
-        if (hasBaseline && oldStatus != null && oldStatus != status) {
-          final changedAt = DateTime.now().toIso8601String();
-          final eventId = 'status:$invoice:$changedAt';
-          statusEvents.add(<String, dynamic>{
-            'id': eventId,
-            'invoice': invoice,
-            'name': _cell(order, ['Nama', 'Nama Pelanggan', 'Nama pelanggan', 'Pelanggan']),
-            'oldStatus': oldStatus,
-            'newStatus': status,
-            'changedAt': changedAt,
-            'row': Map<String, String>.from(order),
-          });
-        }
-      }
-      await prefs.setString('ol_order_status_snapshot', jsonEncode(currentSnapshot));
-      if (statusEvents.length > 100) {
-        statusEvents.removeRange(0, statusEvents.length - 100);
-      }
-      await prefs.setString('ol_order_status_events', jsonEncode(statusEvents));
       for (final event in statusEvents) {
         final rowValue = event['row'];
         final eventRow = rowValue is Map
